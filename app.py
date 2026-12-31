@@ -819,15 +819,19 @@ with tabs[1]:
             return s if len(s) >= 3 else (name or "")[:14]
 
         lb_rows = []
-        for c in filt_cos:
-            s = stocks_map.get(c["id"], {})
+        for s in stocks_raw:
+            sid = s.get("id", "")
+            c = comp_by_id.get(sid, {})
+            full_layer = c.get("bucket") or c.get("layer") or s.get("layer") or "Other"
+            if selected_layers and full_layer not in selected_layers:
+                continue
             vr = s.get("vol_ratio_20d")
             abv50 = s.get("above_50dma")
             badge_50 = "Y" if abv50 is True else ("N" if abv50 is False else "—")
             lb_rows.append({
-                "Ticker": c["id"],
-                "Company": _short_co(c["name"]),
-                "Layer": _short_layer(c.get("bucket") or c.get("layer") or "Other"),
+                "Ticker": sid,
+                "Company": _short_co(c.get("name") or s.get("name") or sid),
+                "Layer": _short_layer(full_layer),
                 "Close": s.get("last_price"),
                 "1D": s.get("ret_1d"),
                 "1M": s.get("ret_1m"),
