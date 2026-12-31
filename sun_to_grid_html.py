@@ -213,7 +213,7 @@ const NODES = {
     money: 'Sells panels (₹/W) to EPC builders, rooftops & exporters.',
     margin: '10–20% EBITDA (higher for integrated cell makers & US exports).',
     risk: 'Standalone module overcapacity; real moat is captive Cells & Wafers.',
-    tickers: ['WAAREEENER', 'PREMIERENE', 'EMMVEE', 'VIKRAMSOLR', 'SAATVIKGL', 'WEBELSOLAR', 'ALPEXSOLAR', 'INA', 'SOLEX', 'BORORENEW'],
+    tickers: ['WAAREEENER', 'PREMIERENE', 'EMMVEE', 'VIKRAMSOLR', 'SAATVIKGL', 'WEBELSOLAR', 'ALPEXSOLAR', 'INA', 'SOLEX · SWELECTES', 'BORORENEW'],
     extra: `
       <div class="mini-vis">
         <div class="mini-lbl">Illustrative India DCR Module Cost Stack (₹/W)</div>
@@ -301,7 +301,7 @@ const NODES = {
     money: 'Mfg sells packs/containers (₹/kWh); IPPs earn peak tariffs & VGF subsidies.',
     margin: 'BESS integration ~10–16% EBITDA; VGF ₹9,160 Cr accelerates adoption.',
     risk: 'LFP cell imports from China; execution lag (1.06 GWh live vs 12.2 GWh awarded).',
-    tickers: ['WAAREEENER', 'ADANIGREEN', 'NTPCGREEN', 'ACMESOLAR', 'KPIGREEN'],
+    tickers: ['WAAREEENER', 'ADANIGREEN', 'NTPCGREEN', 'ACMESOLAR', 'KPIGREEN · CLEANMAX'],
     extra: `
       <div class="mini-vis">
         <div class="mini-lbl">Day vs. Night Function (Try the Toggle Above!)</div>
@@ -338,7 +338,7 @@ const NODES = {
     money: 'Long-term contracted electricity tariffs (₹2.5–3.5/kWh vanilla; higher for FDRE).',
     margin: '80–90% EBITDA margin (zero fuel cost), capital-intensive & interest-rate sensitive.',
     risk: 'Grid evacuation delays, unsigned PPAs, and DISCOM payment delays.',
-    tickers: ['ADANIGREEN', 'NTPCGREEN', 'ACMESOLAR', 'KPIGREEN'],
+    tickers: ['ADANIGREEN', 'NTPCGREEN', 'ACMESOLAR', 'KPIGREEN · CLEANMAX'],
     extra: `
       <div class="mini-vis">
         <div class="mini-lbl">25-Year IPP Money &amp; Power Loop</div>
@@ -357,7 +357,7 @@ const NODES = {
     money: 'Lower power bills (rooftop/C&I) and zero-diesel farm irrigation (pumps).',
     margin: 'Policy-driven volume growth (₹75k Cr PM-Surya Ghar + ₹34k Cr PM-KUSUM).',
     risk: 'Subsidy pauses, net-metering rule changes & state DISCOM pushback.',
-    tickers: ['SHAKTIPUMP', 'WAAREEENER', 'PREMIERENE', 'WAAREERTL', 'ORIANA'],
+    tickers: ['SHAKTIPUMP · OSWALPUMPS · GKENERGY', 'WAAREEENER', 'PREMIERENE', 'WAAREERTL', 'ORIANA'],
     extra: `
       <div class="mini-vis">
         <div class="mini-lbl">4 Solar Demand Engines in India</div>

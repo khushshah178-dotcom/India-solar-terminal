@@ -266,7 +266,7 @@ def main() -> None:
 
     # Save compact daily stock close history CSV for 0%-AI Policy Event-Studies
     if not close_all.empty:
-        hist_df = close_all.tail(1800).copy()
+        hist_df = close_all.tail(2520).copy()
         if not bench500_close.empty:
             hist_df["NIFTY500"] = bench500_close.reindex(hist_df.index).ffill()
         if not bench50_close.empty:

@@ -30,16 +30,29 @@ from ic_debate import run_ic_debate
 from ingest_event import (
     RUBRIC_CATEGORIES,
     answer_concall_question,
+    answer_concall_question_v16,
     append_capacity_history,
     append_changelog,
+    build_terminal_context,
+    generate_company_living_memo,
+    generate_sector_pulse_memo,
     ingest_company_document,
     ingest_research_paper,
+    reconcile_guidance_vs_actuals,
 )
 from memory_store import (
-    get_company_doc_count, get_filing_deep_notes, get_ingested_periods,
-    get_management_promises, list_documents, query_topic_entries, search_memory,
+    get_available_quarters,
+    get_company_doc_count,
+    get_filing_deep_notes,
+    get_ingested_periods,
+    get_management_promises,
+    get_sector_period_summary,
+    list_documents,
+    query_topic_entries,
+    search_memory,
 )
 from nse_fetcher import download_nse_pdf, fetch_nse_announcements
+from period_utils import is_older_period, parse_period_rank, sort_periods_desc, sort_rows_by_period_desc
 from sun_to_grid_html import SUN_TO_GRID_HTML
 
 ROOT = Path(__file__).resolve().parent
@@ -373,7 +386,7 @@ def show_scheme_modal(e: dict[str, Any]) -> None:
         st.markdown(f"🔗 **Official Source:** [{e.get('source', 'Open Official Document')}]({e['source_url']})")
 
 
-def render_topic_matrix(company_id: str | None = None) -> None:
+def render_topic_matrix(company_id: str | None = None, key_prefix: str = "tm") -> None:
     rows = query_topic_entries(company_id=company_id)
     if not rows:
         t_companies = thesis_db.get("companies", {})
@@ -386,30 +399,91 @@ def render_topic_matrix(company_id: str | None = None) -> None:
         return
 
     tdf = pd.DataFrame(rows)
-    quarters = sorted(tdf["quarter"].dropna().unique().tolist(), reverse=True)
-    matrix_rows = []
-    for cat in RUBRIC_CATEGORIES:
-        rdict: dict[str, str] = {"Category (12-Point Rubric)": cat}
-        cat_sub = tdf[tdf["category"].str.lower().str.contains(_re.escape(cat.split(". ")[-1][:10].lower()), na=False)]
+    quarters = sort_periods_desc(tdf["quarter"].dropna().unique().tolist())
+
+    view_mode = st.radio(
+        "View Mode",
+        ["Single Topic Timeline", "Compare 2 Quarters", "Single Quarter Tearsheet"],
+        horizontal=True,
+        key=f"{key_prefix}_mode_{company_id or 'ALL'}",
+    )
+
+    def _fmt_cell_txt(q_sub: pd.DataFrame) -> str:
+        if q_sub.empty:
+            return "—"
+        parts = []
+        for _, item in q_sub.head(2).iterrows():
+            kn = str(item.get("key_numbers", "")).strip()
+            sm = str(item.get("summary", "")).strip()
+            cit = str(item.get("citation", "")).strip()
+            basis = str(item.get("metric_basis", "")).strip()
+            prefix = f"[{item.get('company_id')}] " if (not company_id or company_id == "ALL") else ""
+            btag = f" ({basis})" if basis and basis != "ACTUAL" else ""
+            parts.append(f"{prefix}{kn + ' — ' if kn else ''}{sm}{btag} {cit}".strip())
+        return " | ".join(parts)
+
+    if view_mode == "Single Topic Timeline":
+        sel_cat = st.selectbox("Select Rubric Topic", options=RUBRIC_CATEGORIES, key=f"{key_prefix}_cat_{company_id or 'ALL'}")
+        cat_sub = tdf[tdf["category"].str.lower().str.contains(_re.escape(sel_cat.split(". ")[-1][:10].lower()), na=False)]
+        found_any = False
         for q in quarters:
             q_sub = cat_sub[cat_sub["quarter"] == q]
-            if q_sub.empty:
-                rdict[q] = "—"
-            else:
-                parts = []
-                for _, item in q_sub.head(2).iterrows():
+            if not q_sub.empty:
+                found_any = True
+                for _, item in q_sub.head(3).iterrows():
                     kn = str(item.get("key_numbers", "")).strip()
                     sm = str(item.get("summary", "")).strip()
                     cit = str(item.get("citation", "")).strip()
                     basis = str(item.get("metric_basis", "")).strip()
-                    prefix = f"[{item.get('company_id')}] " if (not company_id or company_id == "ALL") else ""
-                    btag = f" ({basis})" if basis and basis != "ACTUAL" else ""
-                    txt = f"{prefix}{kn + ' — ' if kn else ''}{sm}{btag} {cit}".strip()
-                    parts.append(txt)
-                rdict[q] = " | ".join(parts)
-        matrix_rows.append(rdict)
-
-    st.dataframe(pd.DataFrame(matrix_rows), use_container_width=True, hide_index=True, height=440)
+                    btag = f" <span class='pill pill-amber'>{basis}</span>" if basis and basis != "ACTUAL" else ""
+                    co_tag = f"<span class='pill pill-slate'>{item.get('company_id')}</span> " if (not company_id or company_id == "ALL") else ""
+                    st.markdown(
+                        f"<div class='dark-card' style='padding:8px 12px; margin-bottom:6px; font-size:12.5px; line-height:1.45;'>"
+                        f"<span class='pill pill-blue'>{q}</span> {co_tag}{btag} "
+                        f"<b>{kn}</b>{' — ' if kn and sm else ''}{sm} "
+                        f"<span style='color:#64748b; font-size:11px;'>{cit}</span></div>",
+                        unsafe_allow_html=True,
+                    )
+        if not found_any:
+            st.info(f"No entries logged yet for {sel_cat}.")
+    elif view_mode == "Compare 2 Quarters":
+        if len(quarters) < 2:
+            st.info("Ingest at least 2 quarters to compare side-by-side.")
+            return
+        cc1, cc2 = st.columns(2)
+        q_new = cc1.selectbox("Newer / Target Quarter", options=quarters, index=0, key=f"{key_prefix}_qnew_{company_id or 'ALL'}")
+        q_old = cc2.selectbox("Prior / Comparison Quarter", options=quarters, index=min(1, len(quarters) - 1), key=f"{key_prefix}_qold_{company_id or 'ALL'}")
+        rows_html = []
+        for cat in RUBRIC_CATEGORIES:
+            cat_sub = tdf[tdf["category"].str.lower().str.contains(_re.escape(cat.split(". ")[-1][:10].lower()), na=False)]
+            t_old = _fmt_cell_txt(cat_sub[cat_sub["quarter"] == q_old])
+            t_new = _fmt_cell_txt(cat_sub[cat_sub["quarter"] == q_new])
+            rows_html.append(
+                f"<tr><td style='font-weight:600; width:22%; padding:7px 8px; border-bottom:1px solid #e2e8f0; vertical-align:top;'>{cat}</td>"
+                f"<td style='width:39%; padding:7px 8px; border-bottom:1px solid #e2e8f0; vertical-align:top; color:#334155;'>{t_old}</td>"
+                f"<td style='width:39%; padding:7px 8px; border-bottom:1px solid #e2e8f0; vertical-align:top; color:#0f172a;'>{t_new}</td></tr>"
+            )
+        st.markdown(
+            f"<table style='width:100%; border-collapse:collapse; font-size:12px; background:#fff; border:1px solid #e2e8f0; border-radius:6px;'>"
+            f"<thead><tr style='background:#f8fafc; text-align:left;'>"
+            f"<th style='padding:8px; border-bottom:1px solid #cbd5e1;'>Category</th>"
+            f"<th style='padding:8px; border-bottom:1px solid #cbd5e1;'>{q_old}</th>"
+            f"<th style='padding:8px; border-bottom:1px solid #cbd5e1;'>{q_new}</th></tr></thead>"
+            f"<tbody>{''.join(rows_html)}</tbody></table>",
+            unsafe_allow_html=True,
+        )
+    else:
+        sel_q = st.selectbox("Select Quarter", options=quarters, index=0, key=f"{key_prefix}_sq_{company_id or 'ALL'}")
+        q_df = tdf[tdf["quarter"] == sel_q]
+        for cat in RUBRIC_CATEGORIES:
+            cat_sub = q_df[q_df["category"].str.lower().str.contains(_re.escape(cat.split(". ")[-1][:10].lower()), na=False)]
+            txt = _fmt_cell_txt(cat_sub)
+            if txt != "—":
+                st.markdown(
+                    f"<div class='dark-card' style='padding:8px 12px; margin-bottom:5px; font-size:12.5px; line-height:1.45;'>"
+                    f"<b>{cat}:</b> {txt}</div>",
+                    unsafe_allow_html=True,
+                )
 
 
 # --- Load Datasets ---
@@ -444,7 +518,7 @@ LATEST_QTR_UTIL_NOTES = {
 # --- Sidebar ---
 with st.sidebar:
     st.markdown("### ☀️ India Solar Terminal")
-    st.caption("v1.5 · Clean Light Research Desk · Append-Only DB")
+    st.caption("v1.6 · 32-Stock Universe · AI Intelligence Layer")
 
     gemini_model = st.selectbox(
         "Gemini Model",
@@ -458,10 +532,12 @@ with st.sidebar:
         key="gemini_api_key_input",
         placeholder="Uses Streamlit Secrets if blank",
     )
+    _default_layers = [l for l in all_layers if "diversified" not in l.lower()]
     selected_layers = st.multiselect(
         "Filter Value Chain Layers",
         options=all_layers,
-        default=all_layers,
+        default=_default_layers,
+        help="Diversified Giants (Reliance, Tata Power, JSW Energy, NTPC) are unchecked by default so they don't skew pure-play Solar Sub-Index math.",
     )
     pending_count = sum(1 for x in pending_db.get("proposed_updates", []) if x.get("status") == "PENDING")
     contra_count = sum(1 for x in pending_db.get("contradictions", []) if x.get("status") == "PENDING")
@@ -478,7 +554,7 @@ with st.sidebar:
     )
 
 # --- Header ---
-st.markdown("## India Solar Intelligence Terminal <span class='pill pill-blue'>v1.4 LIVE</span>", unsafe_allow_html=True)
+st.markdown("## India Solar Intelligence Terminal <span class='pill pill-blue'>v1.6 LIVE</span>", unsafe_allow_html=True)
 
 tabs = st.tabs([
     "1. Overview & Value Chain",
@@ -608,6 +684,22 @@ with tabs[0]:
             ]),
             use_container_width=True,
             hide_index=True,
+        )
+
+    with st.expander("📋 Universe Methodology & Exclusion Policy (32 Active / 12 Documented Exclusions)"):
+        st.markdown(
+            "**Pure-Play Solar Core (28 Stocks):** Included across all charts, sub-indices & leaderboards. "
+            "Added in v1.6: `CLEANMAX` (₹15,177 Cr), `UTLSOLAR` (Fujiyama Power Systems, ₹7,898 Cr), `OSWALPUMPS` (₹2,264 Cr), "
+            "`GKENERGY` (₹1,523 Cr), `SWELECTES` (₹889 Cr), `ZODIAC` (₹277 Cr).\n\n"
+            "**Toggleable Diversified Giants Bucket (4 Stocks, unchecked by default in sidebar):** "
+            "`RELIANCE`, `TATAPOWER` (₹1,02,826 Cr), `JSWENERGY` (₹89,378 Cr), `NTPC` (₹3,06,415 Cr) — "
+            "kept separate so mega-cap fossil/telecom/retail balance sheets don't distort pure-play Solar Sub-Index math.\n\n"
+            "**Documented Exclusions:**\n"
+            "- **Distress / Surveillance:** `GENSOL` (₹33 Cr, BZ/GSM distress)\n"
+            "- **Micro-Cap / SME (< ₹400 Cr low liquidity):** `APS` (₹351 Cr SME), `GGBL` (₹307 Cr SME), `SAHAJSOLAR` (₹160 Cr SME), `SURANASOL` (₹105 Cr)\n"
+            "- **Subsidiary Duplicate:** `WAAREEINDO` (Waaree Group duplicate of `WAAREEENER`/`WAAREERTL`)\n"
+            "- **Non-Solar / Wind / EV Pivot:** `NHPC`, `TORNTPOWER`, `UEL`, `KPEL`, `ORIENTGREEN`\n"
+            "- **Name-Trap:** `SOLARINDS` (industrial explosives, not PV solar)"
         )
 
     with st.expander("📜 Append-Only Capacity History Timeline (`capacity_history.jsonl`)"):
@@ -825,7 +917,7 @@ with tabs[1]:
             full_layer = c.get("bucket") or c.get("layer") or s.get("layer") or "Other"
             if selected_layers and full_layer not in selected_layers:
                 continue
-            vr = s.get("vol_ratio_20d")
+            vr = s.get("vol_vs_20d")
             abv50 = s.get("above_50dma")
             badge_50 = "Y" if abv50 is True else ("N" if abv50 is False else "—")
             lb_rows.append({
@@ -1047,8 +1139,22 @@ with tabs[2]:
                     "DCR ₹": pdf_show["india_dcr_module_inr_w"].round(1),
                     "FX": pdf_show["usd_inr"].round(1),
                 })
-            auto_h = 38 + 35 * max(1, len(tbl_df)) if not show_all_hist else 360
-            st.dataframe(tbl_df, use_container_width=True, hide_index=True, height=auto_h)
+            if show_all_hist:
+                st.dataframe(tbl_df, use_container_width=True, hide_index=True, height=360)
+            else:
+                _ths = "".join(f"<th style='padding:6px 8px; text-align:right; border-bottom:1px solid #cbd5e1; background:#f8fafc; font-weight:600; color:#334155;'>{c}</th>" for c in tbl_df.columns)
+                _trs = []
+                for _, _r in tbl_df.iterrows():
+                    _tds = "".join(
+                        f"<td style='padding:5px 8px; text-align:{'left' if idx==0 else 'right'}; border-bottom:1px solid #f1f5f9; color:#0f172a;'>{_r[c]}</td>"
+                        for idx, c in enumerate(tbl_df.columns)
+                    )
+                    _trs.append(f"<tr>{_tds}</tr>")
+                st.markdown(
+                    f"<table style='width:100%; border-collapse:collapse; font-size:11.5px; background:#fff; border:1px solid #e2e8f0; border-radius:6px; overflow:hidden;'>"
+                    f"<thead><tr>{_ths}</tr></thead><tbody>{''.join(_trs)}</tbody></table>",
+                    unsafe_allow_html=True,
+                )
 
     with right_p:
         st.markdown("### Company-Preset FY28E Projected EBITDA Simulator")
@@ -1094,6 +1200,10 @@ with tabs[2]:
             "Bought Cell Cost ($/W)", 0.020, 0.090, 0.032, 0.002, format="%.3f",
             help="FOB import price of third-party solar cells in $/W before 27.5% BCD+AIDC duty. Track via Bernreuter/IMARC/InfoLink or Concalls.",
         )
+        cell_duty_pct = st.slider(
+            "Cell Import Duty % (BCD + SWS)", 0.0, 45.0, 27.5, 0.5,
+            help="Effective customs duty applied on imported solar cells (default 27.5% = 25% BCD + 2.5% SWS).",
+        )
         usd_inr = st.slider(
             "USD / INR", 78.0, 92.0, 84.8, 0.2,
             help="Exchange rate used to convert imported cell $/W cost into ₹/W.",
@@ -1111,7 +1221,7 @@ with tabs[2]:
         sales_gw = cap_gw * (eff_util / 100.0)
         rev_cr = sales_gw * module_asp * 100.0
         captive_cell_inr_w = 5.5 + other_bom_move * 0.4
-        bought_cell_inr_w = bought_cell_usd * usd_inr * 1.275
+        bought_cell_inr_w = bought_cell_usd * usd_inr * (1.0 + cell_duty_pct / 100.0)
         blended_cell_inr_w = (captive_pct / 100.0) * captive_cell_inr_w + (1.0 - captive_pct / 100.0) * bought_cell_inr_w
         non_cell_bom_inr_w = 6.2 + other_bom_move
         total_cost_inr_w = blended_cell_inr_w + non_cell_bom_inr_w + opex_inr_w
@@ -1315,55 +1425,74 @@ with tabs[3]:
                     st.info("Selected milestone date is after the latest trading close.")
                 else:
                     t0_idx = shdf.index.get_loc(after.index[0])
-                    tickers_ev = [t for t in (ev_obj.get("winners_tickers", []) + ev_obj.get("pressured_tickers", [])) if t in shdf.columns]
-                    tickers_ev = list(dict.fromkeys(tickers_ev)) + [b for b in ("NIFTY500", "NIFTY50") if b in shdf.columns]
-                    ev_rows = []
-                    for tk in tickers_ev:
-                        p0 = shdf[tk].iloc[t0_idx]
-                        if pd.isna(p0) or p0 <= 0:
-                            continue
-                        rrow = {"Ticker": tk, "Base Date": fmt_human_date(after.index[0].strftime("%Y-%m-%d"))}
-                        for lbl, offset in [("1D %", 1), ("1W %", 5), ("1M %", 21), ("3M %", 63), ("6M %", 126)]:
-                            if t0_idx + offset < len(shdf) and pd.notna(shdf[tk].iloc[t0_idx + offset]):
-                                rrow[lbl] = f"{((shdf[tk].iloc[t0_idx + offset] / p0) - 1.0) * 100.0:+.1f}%"
-                            else:
-                                rrow[lbl] = "—"
-                        ev_rows.append(rrow)
-                    if ev_rows:
-                        ev_df = pd.DataFrame(ev_rows)
-                        st.dataframe(ev_df, use_container_width=True, hide_index=True)
-                        computed_ev_summary = ev_df.to_string(index=False)
+                    t0_date = after.index[0]
+                    gap_days = (t0_date - target_dt).days
+                    if gap_days > 10:
+                        st.warning(
+                            f"⚠️ History for this dataset starts on **{fmt_human_date(t0_date.strftime('%Y-%m-%d'))}** "
+                            f"({gap_days} days after **{fmt_human_date(ev_date_str)}**). "
+                            f"Blocked silent base-date jump so unrelated market crashes aren't misattributed. "
+                            f"Re-run **Daily Solar Market Update** GitHub Action for 10Y history."
+                        )
                     else:
-                        st.info("Selected tickers did not have trading history on that milestone date (pre-IPO).")
+                        base_idx = max(0, t0_idx - 1)
+                        base_dt_str = fmt_human_date(shdf.index[base_idx].strftime("%Y-%m-%d"))
+                        tickers_ev = [t for t in (ev_obj.get("winners_tickers", []) + ev_obj.get("pressured_tickers", [])) if t in shdf.columns]
+                        tickers_ev = list(dict.fromkeys(tickers_ev)) + [b for b in ("NIFTY500", "NIFTY50") if b in shdf.columns]
+                        ev_rows = []
+                        for tk in tickers_ev:
+                            p_base = shdf[tk].iloc[base_idx]
+                            if pd.isna(p_base) or p_base <= 0:
+                                continue
+                            rrow = {"Ticker": tk, "Base (t-1)": base_dt_str}
+                            for lbl, offset in [("Day 0 %", 0), ("+1D %", 1), ("1W %", 5), ("1M %", 21), ("3M %", 63), ("6M %", 126)]:
+                                idx_check = t0_idx + offset
+                                if idx_check < len(shdf) and pd.notna(shdf[tk].iloc[idx_check]):
+                                    rrow[lbl] = f"{((shdf[tk].iloc[idx_check] / p_base) - 1.0) * 100.0:+.1f}%"
+                                else:
+                                    rrow[lbl] = "—"
+                            ev_rows.append(rrow)
+                        if ev_rows:
+                            ev_df = pd.DataFrame(ev_rows)
+                            st.dataframe(ev_df, use_container_width=True, hide_index=True)
+                            computed_ev_summary = ev_df.to_string(index=False)
+                        else:
+                            st.info("Selected tickers did not have trading history on that milestone date (pre-IPO).")
             except Exception as ex:
                 st.warning(f"Could not compute event study: {ex}")
         else:
             st.info("Run **Daily Solar Market Update** GitHub Action once to generate `data/prices_history_stocks.csv` for live 0%-AI Event Studies.")
 
     with ev_c2:
-        st.caption("On-Demand Policy AI Analyst (Gemini)")
+        st.caption("Cross-Tab Policy AI Analyst (Gemini)")
+        pol_followup = st.text_input("Optional follow-up question on this scheme", placeholder="e.g. How does this impact DCR module spreads vs exports?", key="pol_followup_q")
         if st.button("🧠 Analyze Scheme Impact", key="pol_ai_btn", type="primary"):
             api_key = get_api_key()
             if not api_key:
                 st.error("Add a Gemini API Key in the sidebar or Secrets first.")
             else:
-                with st.spinner(f"Analyzing {ev_choice} with `{gemini_model}`..."):
+                with st.spinner(f"Analyzing {ev_choice} with live terminal context ({gemini_model})..."):
                     try:
                         client = genai.Client(api_key=api_key)
-                        ret_ctx = f"\nACTUAL POST-EVENT STOCK RETURNS (0% AI Python):\n{computed_ev_summary}\n" if computed_ev_summary else ""
+                        term_ctx = build_terminal_context(company_id=None)
+                        ret_ctx = f"\nEVENT-STUDY RETURNS (base = t-1 close):\n{computed_ev_summary}\n" if computed_ev_summary else ""
+                        q_extra = f"\nUSER FOLLOW-UP QUESTION: {pol_followup.strip()}\nAnswer this directly too." if pol_followup.strip() else ""
                         p_prompt = (
-                            f"You are an Indian solar policy & equity research analyst. Give a crisp 4-bullet brief on:\n"
+                            f"You are a senior Indian solar policy & equity research analyst. "
+                            f"DO NOT parrot raw return tables back verbatim—explain the ECONOMIC MECHANISM, supply-demand impact, and who actually captures the margin.\n"
                             f"Scheme: {ev_obj['title']} ({ev_obj['status']})\n"
                             f"Milestone: {ms_choice} ({fmt_human_date(ev_date_str)})\n"
                             f"Summary: {ev_obj.get('why_it_matters', ev_obj['summary'])}\n"
                             f"Outlay: {ev_obj['budget_outlay']} | Target: {ev_obj['target_capacity']} | Actual: {ev_obj.get('actual_delivered','')}\n"
                             f"Winners: {ev_obj.get('winners_tickers', [])} | Pressured: {ev_obj.get('pressured_tickers', [])}\n"
-                            f"{ret_ctx}"
-                            f"Cover: (1) What happened/changed, (2) Why the stocks moved that way (cite exact numbers above if provided), "
-                            f"(3) Who wins vs pressured, (4) Key expiry/extension catalyst to watch."
+                            f"{ret_ctx}\nLIVE TERMINAL CONTEXT (Spot prices, capacities, concall memory):\n{term_ctx[:5000]}\n{q_extra}\n"
+                            f"Give 4 crisp, plain-English bullet points covering: (1) Mechanism & Rule Change, "
+                            f"(2) Margin/Volume Winners vs Losers (explain relative move vs NIFTY500 if relevant), "
+                            f"(3) Execution Bottleneck / Capex Risk, (4) Next Catalyst / Expiry Date. Use clean formatting without stray asterisks."
                         )
                         ai_resp = client.models.generate_content(model=gemini_model, contents=p_prompt)
-                        st.markdown(f"<div class='dark-card' style='font-size:12.5px; line-height:1.5;'>{ai_resp.text}</div>", unsafe_allow_html=True)
+                        clean_txt = (ai_resp.text or "").replace("* **", "- **")
+                        st.markdown(f"<div class='dark-card' style='font-size:12.5px; line-height:1.5;'>{clean_txt}</div>", unsafe_allow_html=True)
                     except Exception as ex:
                         st.error(f"Policy AI failed: {ex}")
 
@@ -1494,7 +1623,8 @@ with tabs[4]:
                         comp_by_id[sel_co_id]["ticker_yf"], sel_doc_type, quarter=q, fy=sel_fy
                     )
                     if ferr or not fls:
-                        batch_logs.append(f"⏭ **{p_lbl}**: Not filed / not found on NSE — skipped.")
+                        _why = "Pre-IPO / before listing date" if sel_fy in ("FY23", "FY24") else "Not filed yet / pre-IPO window on NSE"
+                        batch_logs.append(f"⏭ **{p_lbl}**: {_why} — skipped.")
                         continue
                     chosen = next((x for x in fls if x.get("exact_match")), None)
                     if not chosen:
@@ -1568,7 +1698,7 @@ with tabs[4]:
 
     st.markdown(f"### Quarter-by-Quarter 12-Category Topic Matrix — {sel_co_id}")
     src_caption("**Normalized Database (`solar_memory.db` + `thesis_memory.json`):** Apples-to-apples tracking across all quarters with `[Page X]` citations")
-    render_topic_matrix(company_id=sel_co_id)
+    render_topic_matrix(company_id=sel_co_id, key_prefix="t5")
 
     with st.expander("🔍 Cross-Company Topic Comparison (All Ingested Companies)"):
         cmp_cat = st.selectbox("Compare Topic Across Companies", options=["ALL"] + RUBRIC_CATEGORIES, key="cmp_cat")
@@ -1592,21 +1722,28 @@ with tabs[4]:
         st.info(f"No stance updates logged yet for {sel_co_id}. Upload or auto-fetch a PDF above.")
 
     st.markdown("### Deep Extraction Notes (P&L / Balance Sheet / One-Offs)")
-    src_caption("**Zero-Loss Layer:** Un-boxed variance drivers, working capital, one-offs & direction/driver tags beyond the 12 rubric rows")
-    deep_rows = get_filing_deep_notes(company_id=sel_co_id)
+    src_caption("**Zero-Loss Layer:** Sorted newest → oldest by Indian FY quarter · Expand any quarter to read full drivers & one-offs")
+    deep_rows = sort_rows_by_period_desc(get_filing_deep_notes(company_id=sel_co_id), key="quarter")
     if deep_rows:
-        st.dataframe(
-            pd.DataFrame(deep_rows)[["quarter", "doc_type", "direction_tag", "driver_tags", "pnl_ebitda_pat_drivers", "bs_wc_cf_notes", "one_offs_accounting"]],
-            use_container_width=True,
-            hide_index=True,
-        )
+        for idx_d, dr in enumerate(deep_rows):
+            dtag = str(dr.get("direction_tag", "FLAT") or "FLAT").upper()
+            dpill = "pill-green" if dtag == "UP" else ("pill-red" if dtag == "DOWN" else "pill-amber")
+            hdr = f"{dr.get('quarter','')} · {dr.get('doc_type','')} · {dtag} — {str(dr.get('driver_tags',''))[:80]}"
+            with st.expander(hdr, expanded=(idx_d == 0)):
+                st.markdown(f"<span class='pill {dpill}'>{dtag}</span> **Driver Tags:** {dr.get('driver_tags','—')}", unsafe_allow_html=True)
+                st.markdown(f"**P&L / EBITDA / PAT Drivers:** {dr.get('pnl_ebitda_pat_drivers') or '—'}")
+                st.markdown(f"**Balance Sheet / WC / Cash Flow:** {dr.get('bs_wc_cf_notes') or '—'}")
+                st.markdown(f"**One-Offs & Accounting:** {dr.get('one_offs_accounting') or '—'}")
     else:
         st.info(f"No deep extraction notes yet for {sel_co_id}. Ingest a filing above to populate variance drivers & tags.")
 
     st.markdown(f"### Ask the Concall Analyst — {sel_co_id} (Grounded AI Bot)")
-    src_caption("**Uses your saved SQLite FTS5 page-by-page transcripts + deep notes + promises.** Every answer cites `[Company | Quarter | Doc | Page X]`.")
-    qa_scope = st.radio("Search Scope", [sel_co_id, "ALL"], horizontal=True, key="qa_scope_t5")
-    qa_q = st.text_input("Ask any question across P&L, balance sheet, margins, tariffs, capex, or management promises", placeholder=f"e.g. Why did EBITDA move in Q2 FY27? What changed in receivables or capex?", key="qa_input_t5")
+    src_caption("**Uses your saved SQLite FTS5 page-by-page transcripts + deep notes + promises.** Filter to one quarter or search ALL. Every answer cites `[Company | Quarter | Doc | Page X]`.")
+    qac1, qac2 = st.columns([1.2, 1])
+    qa_scope = qac1.radio("Search Scope", [sel_co_id, "ALL"], horizontal=True, key="qa_scope_t5")
+    avail_qtrs = get_available_quarters(None if qa_scope == "ALL" else qa_scope)
+    qa_qtr = qac2.selectbox("Quarter Filter", options=["ALL"] + avail_qtrs, index=0, key="qa_qtr_t5")
+    qa_q = st.text_input("Ask any question across P&L, balance sheet, margins, tariffs, capex, or management promises", placeholder=f"e.g. Why did prices or margin fall in this quarter?", key="qa_input_t5")
     if st.button("Ask Analyst Bot", key="qa_btn_t5", type="primary"):
         api_key = get_api_key()
         if not api_key:
@@ -1614,17 +1751,35 @@ with tabs[4]:
         elif not qa_q.strip():
             st.warning("Type a question first.")
         else:
-            with st.spinner(f"Searching saved transcripts for {qa_scope} and drafting cited answer..."):
+            with st.spinner(f"Searching saved transcripts ({qa_scope} · {qa_qtr}) and drafting cited answer..."):
                 try:
-                    ans = answer_concall_question(api_key, qa_scope, qa_q.strip(), model_name=gemini_model)
+                    ans = answer_concall_question_v16(
+                        api_key, qa_scope, qa_q.strip(),
+                        quarter_filter=(None if qa_qtr == "ALL" else qa_qtr),
+                        model_name=gemini_model,
+                    )
                     st.markdown(f"<div class='dark-card' style='line-height:1.55; font-size:13.5px;'>{ans}</div>", unsafe_allow_html=True)
                 except Exception as ex:
                     st.error(f"Could not answer question: {ex}")
 
     st.markdown("### Guidance vs. Actuals Ledger")
+    gl_c1, gl_c2 = st.columns([3, 1.2])
+    gl_c1.caption("Tracks management targets against reported actuals. Click **Reconcile** after ingesting a Q4 / full-year filing to auto-match open targets.")
+    if gl_c2.button("🔄 Reconcile Guidance vs. Actuals", key="rec_guid_btn"):
+        api_key = get_api_key()
+        if not api_key:
+            st.error("Add a Gemini API Key in the sidebar or Secrets first.")
+        else:
+            with st.spinner(f"Reconciling open guidance against actuals for {sel_co_id}..."):
+                try:
+                    rec_res = reconcile_guidance_vs_actuals(api_key, sel_co_id, model_name=gemini_model)
+                    st.success(f"Reconciled {rec_res.get('updated', 0)} item(s)!")
+                    st.rerun()
+                except Exception as ex:
+                    st.error(f"Reconciliation failed: {ex}")
     gl = co_mem.get("guidance_ledger", [])
     if gl:
-        st.dataframe(pd.DataFrame(gl).iloc[::-1], use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(sort_rows_by_period_desc(gl, key="period")), use_container_width=True, hide_index=True)
     else:
         st.info("Guidance commitments will accumulate here quarter by quarter.")
 
@@ -1633,46 +1788,122 @@ with tabs[4]:
 # TAB 6: COMPANY DEEP-DIVE & FORENSIC STRIP
 # ==============================================================================
 with tabs[5]:
-    dd_id = st.selectbox("Select Company for Deep-Dive", options=[c["id"] for c in companies], format_func=lambda x: f"{x} — {comp_by_id[x]['name']}", key="dd_co")
-    dd_co = comp_by_id[dd_id]
-    dd_cap = next((r for r in capacity_db.get("manufacturing", []) if r["id"] == dd_id), None) or next((r for r in capacity_db.get("ipp", []) if r["id"] == dd_id), {})
-    dd_mem = thesis_db.get("companies", {}).get(dd_id, {})
-    dd_for = forensics_db.get("companies", {}).get(dd_id, {})
+    t6_mode = st.radio("Mode", ["Company Deep-Dive", "Sector Earnings Pulse"], horizontal=True, key="t6_mode")
 
-    st.markdown(f"### {dd_co['name']} (`{dd_co['ticker_yf']}`) — {(dd_co.get('bucket') or dd_co.get('layer') or 'Other')}")
-    src_caption("**Sources:** `companies.json`, `capacity_gw.json`, `forensics.json`, `thesis_memory.json`, `solar_memory.db`")
-    dc1, dc2, dc3, dc4 = st.columns(4)
-    dd_doc_cnt = get_company_doc_count(dd_id, len(dd_mem.get("ingested_docs", [])))
-    kpi_card(dc1, "Living Stance", dd_mem.get("stance", "Neutral"), f"Docs ingested: {dd_doc_cnt}", "mut")
-    kpi_card(dc2, "Module Live (GW)", fmt_cell(dd_cap.get("module_gw_live", dd_cap.get("operational_mw"))), f"Last verified: {dd_cap.get('last_verified_date', 'N/A')}")
-    kpi_card(dc3, "Cell Live (GW)", fmt_cell(dd_cap.get("cell_gw_live", dd_cap.get("solar_mw"))), f"UC/Planned: {fmt_cell(dd_cap.get('cell_gw_uc_planned', dd_cap.get('uc_mw')))}")
-    kpi_card(dc4, "BESS", fmt_cell(dd_cap.get("bess_gwh_live", dd_cap.get("deployed_bess_mwh"))), "Mfg GWh / IPP MWh", "amb")
+    if t6_mode == "Sector Earnings Pulse":
+        st.markdown("### Sector Earnings Pulse (Live Compilation Across Ingested Companies)")
+        src_caption("**0% AI Compilation + Optional Gemini Synthesis:** Auto-updates every time you ingest a new company or quarter in Tab 5.")
+        all_qtrs_sec = get_available_quarters(None)
+        sec_opts = ["ALL"] + all_qtrs_sec
+        sel_sec_p = st.selectbox("Select Quarter / Period", options=sec_opts, index=0, key="t6_sec_period")
+        sec_sum = get_sector_period_summary(period_filter=(None if sel_sec_p == "ALL" else sel_sec_p))
+        dir_c = sec_sum.get("direction_counts", {})
+        sc1, sc2, sc3, sc4 = st.columns(4)
+        kpi_card(sc1, "Companies Covered", str(len(sec_sum.get("companies_covered", []))), f"Docs: {sec_sum.get('total_docs', 0)}", "mut")
+        kpi_card(sc2, "UP Quarters", str(dir_c.get("UP", 0)), "Positive momentum", "pos")
+        kpi_card(sc3, "FLAT Quarters", str(dir_c.get("FLAT", 0)), "Mixed / steady", "amb")
+        kpi_card(sc4, "DOWN Quarters", str(dir_c.get("DOWN", 0)), "Margin / rev pressure", "neg")
 
-    st.markdown("#### Forensic Red-Flag Strip")
-    src_caption("**Thresholds:** CFO/EBITDA >0.70x · WC Days rising >+25d flagged · CWIP/Gross Block >40% · RPT >10% · Pledge >10%")
-    defs = forensics_db.get("metrics_definition", {})
-    f_cols = st.columns(6)
-    f_keys = ["cfo_to_ebitda", "wc_days", "cwip_to_gross_block_pct", "rpt_pct_revenue", "promoter_pledge_pct", "auditor_kmp_flag"]
-    f_labels = ["CFO / EBITDA", "WC Days", "CWIP / GB %", "RPT % Rev", "Pledge %", "Auditor / KMP"]
-    for col, fk, fl in zip(f_cols, f_keys, f_labels):
-        val = dd_for.get(fk)
-        is_red = (fk == "promoter_pledge_pct" and isinstance(val, (int, float)) and val > 10)
-        kpi_card(col, fl, f"{val}" if val is not None else "Unverified", defs.get(fk, "")[:26], "neg" if is_red else "mut")
+        if sec_sum.get("top_drivers"):
+            st.markdown("#### Top Sector Drivers Mentioned")
+            st.markdown(
+                " ".join(f"<span class='pill pill-blue'>{d} ({c})</span>" for d, c in sec_sum["top_drivers"][:10]),
+                unsafe_allow_html=True,
+            )
+        if sec_sum.get("rows"):
+            st.markdown(f"#### Earnings Scorecard — {sel_sec_p}")
+            st.dataframe(
+                pd.DataFrame(sec_sum["rows"])[["company_id", "quarter", "doc_type", "direction_tag", "driver_tags", "pnl_ebitda_pat_drivers"]],
+                use_container_width=True,
+                hide_index=True,
+            )
+        else:
+            st.info("Ingest concalls in Tab 5 to populate the live Sector Earnings Pulse.")
 
-    st.markdown(f"#### 12-Category Concall Topic Evolution — {dd_id}")
-    render_topic_matrix(company_id=dd_id)
-
-    st.markdown(f"#### Management Promises & Deadlines Ledger — {dd_id}")
-    src_caption("**Tracks commitments across quarters:** `OPEN` · `ON_TRACK` · `DELAYED` · `DELIVERED` · `PIVOTED` (with `[Page X]` citations)")
-    dd_proms = get_management_promises(company_id=dd_id)
-    if dd_proms:
-        st.dataframe(
-            pd.DataFrame(dd_proms)[["quarter", "category", "status", "promise", "target_date", "citation"]],
-            use_container_width=True,
-            hide_index=True,
-        )
+        if st.button("🧠 Synthesize Sector Theme & Outliers", key="t6_sec_ai_btn", type="primary"):
+            api_key = get_api_key()
+            if not api_key:
+                st.error("Add a Gemini API Key in the sidebar or Secrets first.")
+            else:
+                with st.spinner(f"Synthesizing sector pulse for {sel_sec_p} with `{gemini_model}`..."):
+                    try:
+                        memo = generate_sector_pulse_memo(api_key, period_filter=(None if sel_sec_p == "ALL" else sel_sec_p), model_name=gemini_model)
+                        st.markdown(f"<div class='dark-card' style='font-size:13px; line-height:1.55;'>{memo}</div>", unsafe_allow_html=True)
+                    except Exception as ex:
+                        st.error(f"Sector synthesis failed: {ex}")
     else:
-        st.info(f"No management promises logged yet for {dd_id}. Ingest concalls in Tab 5 to populate deadlines & track delivery.")
+        dd_id = st.selectbox("Select Company for Deep-Dive", options=[c["id"] for c in companies], format_func=lambda x: f"{x} — {comp_by_id[x]['name']}", key="dd_co")
+        dd_co = comp_by_id[dd_id]
+        dd_cap = next((r for r in capacity_db.get("manufacturing", []) if r["id"] == dd_id), None) or next((r for r in capacity_db.get("ipp", []) if r["id"] == dd_id), {})
+        dd_mem = thesis_db.get("companies", {}).get(dd_id, {})
+        dd_for = forensics_db.get("companies", {}).get(dd_id, {})
+
+        st.markdown(f"### {dd_co['name']} (`{dd_co['ticker_yf']}`) — {(dd_co.get('bucket') or dd_co.get('layer') or 'Other')}")
+        src_caption("**Sources:** `companies.json`, `capacity_gw.json`, `forensics.json`, `thesis_memory.json`, `solar_memory.db`")
+        dc1, dc2, dc3, dc4 = st.columns(4)
+        dd_doc_cnt = get_company_doc_count(dd_id, len(dd_mem.get("ingested_docs", [])))
+        kpi_card(dc1, "Living Stance", dd_mem.get("stance", "Neutral"), f"Docs ingested: {dd_doc_cnt}", "mut")
+        kpi_card(dc2, "Module Live (GW)", fmt_cell(dd_cap.get("module_gw_live", dd_cap.get("operational_mw"))), f"Last verified: {dd_cap.get('last_verified_date', 'N/A')}")
+        kpi_card(dc3, "Cell Live (GW)", fmt_cell(dd_cap.get("cell_gw_live", dd_cap.get("solar_mw"))), f"UC/Planned: {fmt_cell(dd_cap.get('cell_gw_uc_planned', dd_cap.get('uc_mw')))}")
+        kpi_card(dc4, "BESS", fmt_cell(dd_cap.get("bess_gwh_live", dd_cap.get("deployed_bess_mwh"))), "Mfg GWh / IPP MWh", "amb")
+
+        if st.button("🧠 Generate Living Investment Memo", key="t6_memo_btn", type="primary"):
+            api_key = get_api_key()
+            if not api_key:
+                st.error("Add a Gemini API Key in the sidebar or Secrets first.")
+            else:
+                with st.spinner(f"Drafting living investment memo for {dd_id} with `{gemini_model}`..."):
+                    try:
+                        memo_txt = generate_company_living_memo(api_key, dd_id, dd_co["name"], model_name=gemini_model)
+                        st.markdown(f"<div class='dark-card' style='font-size:13px; line-height:1.55;'>{memo_txt}</div>", unsafe_allow_html=True)
+                    except Exception as ex:
+                        st.error(f"Living memo failed: {ex}")
+
+        st.markdown("#### Forensic Red-Flag Strip")
+        src_caption("**Thresholds:** CFO/EBITDA >0.70x · WC Days rising >+25d flagged · CWIP/Gross Block >40% · RPT >10% · Pledge >10% · Auto-staged from Annual Reports / Reg 33 to Tab 8")
+        defs = forensics_db.get("metrics_definition", {})
+        f_cols = st.columns(6)
+        f_keys = ["cfo_to_ebitda", "wc_days", "cwip_to_gross_block_pct", "rpt_pct_revenue", "promoter_pledge_pct", "auditor_kmp_flag"]
+        f_labels = ["CFO / EBITDA", "WC Days", "CWIP / GB %", "RPT % Rev", "Pledge %", "Auditor / KMP"]
+        for col, fk, fl in zip(f_cols, f_keys, f_labels):
+            val = dd_for.get(fk)
+            cls = "mut"
+            if isinstance(val, (int, float)):
+                if fk == "cfo_to_ebitda":
+                    cls = "neg" if val < 0.70 else "pos"
+                elif fk == "cwip_to_gross_block_pct":
+                    cls = "neg" if val > 40 else "pos"
+                elif fk == "rpt_pct_revenue":
+                    cls = "neg" if val > 10 else "pos"
+                elif fk == "promoter_pledge_pct":
+                    cls = "neg" if val > 10 else "pos"
+            elif fk == "auditor_kmp_flag" and val not in (None, "", "Unverified", "None", "Clean"):
+                cls = "neg"
+            kpi_card(col, fl, f"{val}" if val is not None else "Unverified", defs.get(fk, "")[:26], cls)
+
+        st.markdown(f"#### 12-Category Concall Topic Evolution — {dd_id}")
+        render_topic_matrix(company_id=dd_id, key_prefix="t6")
+
+        st.markdown(f"#### Management Promises & Deadlines Ledger — {dd_id}")
+        src_caption("**Tracks commitments across quarters:** `OPEN` · `ON_TRACK` · `DELAYED` · `DELIVERED` · `PIVOTED` (with `[Page X]` citations)")
+        dd_proms = sort_rows_by_period_desc(get_management_promises(company_id=dd_id), key="quarter")
+        if dd_proms:
+            p_statuses = sorted({str(x.get("status", "OPEN")) for x in dd_proms})
+            sel_ps = st.multiselect("Filter Promise Status", options=p_statuses, default=p_statuses, key="t6_prom_status")
+            filt_proms = [x for x in dd_proms if str(x.get("status", "OPEN")) in sel_ps]
+            for pr in filt_proms:
+                pst = str(pr.get("status", "OPEN")).upper()
+                ppill = "pill-green" if pst == "DELIVERED" else ("pill-red" if pst == "DELAYED" else ("pill-blue" if pst == "ON_TRACK" else "pill-amber"))
+                st.markdown(
+                    f"<div class='dark-card' style='padding:7px 11px; margin-bottom:4px; font-size:12px;'>"
+                    f"<span class='pill pill-slate'>{pr.get('quarter','')}</span> "
+                    f"<span class='pill {ppill}'>{pst}</span> "
+                    f"<b>{pr.get('category','')}</b>: {pr.get('promise','')} "
+                    f"<span style='color:#64748b;'>(Target: {pr.get('target_date','—')} · {pr.get('citation','')})</span></div>",
+                    unsafe_allow_html=True,
+                )
+        else:
+            st.info(f"No management promises logged yet for {dd_id}. Ingest concalls in Tab 5 to populate deadlines & track delivery.")
 
 
 # ==============================================================================
@@ -1787,6 +2018,72 @@ with tabs[7]:
             and item.get("priority", default_prio) in f_prio
         )
 
+    # Smart Triage Bar (v1.6) — Auto-apply safe fill-ins & archive provably older-quarter duplicates
+    st.markdown("#### ⚡ Smart Triage (Safe Rule-Based Automation)")
+    st.caption("Never lets an older Indian FY quarter overwrite a newer one. Unparseable period labels are never auto-archived.")
+    tr1, tr2, _ = st.columns([1.4, 1.6, 1.2])
+    if tr1.button("⚡ Auto-Apply Safe Fill-Ins", key="triage_fill_btn", help="Fills only Unverified / None fields with cited [Page X] values from pending updates."):
+        applied_n = 0
+        cap_live = load_json("capacity_gw.json", {"manufacturing": [], "ipp": []})
+        for_live = load_json("forensics.json", {"companies": {}, "metrics_definition": {}})
+        for p in props:
+            if p.get("status") != "PENDING":
+                continue
+            cur_v = str(p.get("current_value") or "").strip().lower()
+            cit_v = str(p.get("citation") or "").strip()
+            if cur_v in ("", "none", "unverified", "n/a") and ("page" in cit_v.lower() or "p." in cit_v.lower()):
+                tgt = p.get("target_file")
+                if tgt == "capacity_gw.json":
+                    for grp in ("manufacturing", "ipp"):
+                        for row in cap_live.get(grp, []):
+                            if row.get("id") == p.get("entity_id"):
+                                row[p["field"]] = p["proposed_value"]
+                                row["last_verified_date"] = datetime.now(IST).strftime("%Y-%m-%d")
+                                append_capacity_history(p["entity_id"], p["field"], p.get("current_value"), p["proposed_value"], cit_v, quarter=p.get("quarter", "Q3 FY27"))
+                                p["status"] = "APPROVED"
+                                applied_n += 1
+                elif tgt == "forensics.json":
+                    co_f = for_live.setdefault("companies", {}).setdefault(p.get("entity_id", ""), {})
+                    co_f[p["field"]] = p["proposed_value"]
+                    co_f["last_verified_date"] = datetime.now(IST).strftime("%Y-%m-%d")
+                    p["status"] = "APPROVED"
+                    applied_n += 1
+        if applied_n:
+            save_json("capacity_gw.json", cap_live)
+            save_json("forensics.json", for_live)
+            save_json("pending_updates.json", pending_db)
+            append_changelog("SMART_TRIAGE_FILL", "multiple", "BATCH", f"Auto-applied {applied_n} safe Unverified->Verified fill-ins.")
+            st.success(f"Auto-applied {applied_n} safe fill-ins!")
+            st.rerun()
+        else:
+            st.info("No safe Unverified → Verified fill-ins with [Page X] citations found.")
+
+    if tr2.button("🧹 Archive Stale Older-Quarter Duplicates", key="triage_stale_btn", help="Archives pending updates whose Indian FY quarter is strictly older than another pending/approved update for the same company+field."):
+        best_qtr: dict[tuple[str, str], str] = {}
+        for p in props:
+            if p.get("status") in ("PENDING", "APPROVED") and p.get("entity_id") and p.get("field"):
+                key_ef = (str(p.get("entity_id")), str(p.get("field")))
+                qp = str(p.get("quarter") or "")
+                if parse_period_rank(qp) is not None:
+                    if key_ef not in best_qtr or is_older_period(best_qtr[key_ef], qp):
+                        best_qtr[key_ef] = qp
+        archived_n = 0
+        for p in props:
+            if p.get("status") != "PENDING":
+                continue
+            key_ef = (str(p.get("entity_id")), str(p.get("field")))
+            qp = str(p.get("quarter") or "")
+            if key_ef in best_qtr and is_older_period(qp, best_qtr[key_ef]):
+                p["status"] = "ARCHIVED_STALE"
+                archived_n += 1
+        if archived_n:
+            save_json("pending_updates.json", pending_db)
+            append_changelog("SMART_TRIAGE_ARCHIVE", "pending_updates.json", "BATCH", f"Archived {archived_n} stale older-quarter duplicates.")
+            st.success(f"Archived {archived_n} stale older-quarter updates! Remaining items are latest-quarter / real conflicts.")
+            st.rerun()
+        else:
+            st.info("No provably older-quarter duplicates found.")
+
     pending_props = [p for p in props if p.get("status") == "PENDING" and matches_filter(p, "CAPACITY_UPDATE")]
     st.markdown(f"#### 1. Proposed Updates & Signals ({len(pending_props)} Shown / {sum(1 for p in props if p.get('status')=='PENDING')} Total Pending)")
     if pending_props:
@@ -1829,6 +2126,12 @@ with tabs[7]:
                             except Exception:
                                 yrow[p["field"]] = p["proposed_value"]
                     save_json("demand_supply_bridge.json", br_live)
+                elif tgt == "forensics.json":
+                    for_live = load_json("forensics.json", {"companies": {}, "metrics_definition": {}})
+                    co_f = for_live.setdefault("companies", {}).setdefault(p.get("entity_id", ""), {})
+                    co_f[p["field"]] = p["proposed_value"]
+                    co_f["last_verified_date"] = datetime.now(IST).strftime("%Y-%m-%d")
+                    save_json("forensics.json", for_live)
                 elif tgt == "policy_events.json":
                     pol_live = load_json("policy_events.json", [])
                     pol_live.insert(0, {

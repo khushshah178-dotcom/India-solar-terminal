@@ -17,6 +17,8 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any
 
+from period_utils import sort_rows_by_period_desc
+
 from google import genai
 from google.genai import types
 from pypdf import PdfReader
@@ -24,7 +26,7 @@ from pypdf import PdfReader
 from memory_store import (
     index_document, insert_topic_entries,
     save_filing_deep_notes, save_management_promises,
-    search_memory, query_topic_entries, get_filing_deep_notes, get_management_promises,
+    search_memory, query_topic_entries, get_filing_deep_notes, get_management_promises, get_sector_period_summary,
 )
 
 ROOT = Path(__file__).resolve().parent
@@ -32,6 +34,7 @@ DATA_DIR = ROOT / "data"
 THESIS_FILE = DATA_DIR / "thesis_memory.json"
 CLAIMS_FILE = DATA_DIR / "research_claims.json"
 CAPACITY_FILE = DATA_DIR / "capacity_gw.json"
+FORENSICS_FILE = DATA_DIR / "forensics.json"
 BRIDGE_FILE = DATA_DIR / "demand_supply_bridge.json"
 PENDING_FILE = DATA_DIR / "pending_updates.json"
 CHANGELOG_FILE = DATA_DIR / "changelog.json"
@@ -291,6 +294,15 @@ Return STRICT JSON with this exact schema:
   "pnl_ebitda_pat_drivers": "2-4 crisp sentences on WHY Revenue, EBITDA, EBITDA %, and PAT moved (explicitly noting anything outside the 12 boxes, with [Page X])",
   "bs_wc_cf_notes": "1-3 sentences on Balance Sheet, receivables, inventory, debt, CWIP, and CFO/cash flow shifts with [Page X]",
   "one_offs_accounting": "Any one-off gains/losses, warranty provisions, depreciation/accounting policy changes, or 'None disclosed'",
+  "forensics_extract": {{
+    "cfo_to_ebitda": null,
+    "wc_days": null,
+    "cwip_to_gross_block_pct": null,
+    "rpt_pct_revenue": null,
+    "promoter_pledge_pct": null,
+    "auditor_kmp_flag": null,
+    "citation": "[Page X] (populate ONLY if explicitly disclosed in Annual Report / Reg 33; otherwise leave null)"
+  }},
   "management_promises": [
     {{"promise": "Specific commitment/deadline made by management (e.g. '6 GW cell line live by Jan 2027')", "target_date": "e.g. Jan 2027 / Q4 FY27", "category": "Capacity / Capex / Revenue / Margin / Export", "status": "OPEN / ON_TRACK / DELAYED / DELIVERED / PIVOTED", "citation": "[Page X]"}}
   ]
@@ -429,6 +441,29 @@ Return STRICT JSON with this exact schema:
                 "citation": f"[{company_id} | {period} | {doc_type} | {dp.get('citation', '')}]",
                 "note": "Disclosed management price benchmark — append to Tab 3 if verified.",
             })
+
+    fx = parsed.get("forensics_extract") or {}
+    if isinstance(fx, dict) and doc_type in ("annual_report", "reg33_result"):
+        fx_cit = fx.get("citation", "[Page ?]")
+        for fkey in ["cfo_to_ebitda", "wc_days", "cwip_to_gross_block_pct", "rpt_pct_revenue", "promoter_pledge_pct", "auditor_kmp_flag"]:
+            fval = fx.get(fkey)
+            if fval is not None and str(fval).strip() != "" and str(fval).lower() != "null":
+                proposals.append({
+                    "id": f"for_{doc_id}_{fkey}",
+                    "created_at_ist": _now_ist(),
+                    "quarter": period,
+                    "origin_tab": "Tab 5",
+                    "item_type": "FORENSICS_UPDATE",
+                    "priority": "HIGH",
+                    "status": "PENDING",
+                    "target_file": "forensics.json",
+                    "entity_id": company_id,
+                    "field": fkey,
+                    "current_value": "Unverified",
+                    "proposed_value": fval,
+                    "citation": f"[{company_id} | {period} | {doc_type} | {fx_cit}]",
+                    "note": "Extracted audited forensic ratio from Annual Report / Reg 33.",
+                })
 
     contradictions = [
         {
@@ -701,6 +736,283 @@ Rules:
 
 === 12-CATEGORY TOPIC SNAPSHOTS ===
 {topic_ctx or 'None yet.'}
+"""
+    client = genai.Client(api_key=api_key)
+    resp = client.models.generate_content(model=model_name, contents=prompt)
+    return resp.text or "No response returned."
+
+def build_terminal_context(company_id: str = "ALL") -> str:
+    """
+    Shared Cross-Tab AI Brain Packet (v1.6).
+    Gives EVERY AI button (Tab 4 Policy, Tab 6 Company Memo & Sector Pulse, Tab 7 CIO Debate)
+    live visibility into Tab 2 prices, Tab 3 Poly/Cell/DCR spot, Tab 4 policies & bridge,
+    and Tab 5 ingested concall notes/promises.
+    """
+    parts: list[str] = []
+
+    # Tab 2: Live stock prices & sub-index
+    prices_file = DATA_DIR / "prices_daily.json"
+    if prices_file.exists():
+        pdb = _load_json(prices_file, {})
+        idx = (pdb.get("indices") or {}).get("all_solar_ew") or {}
+        if idx:
+            parts.append(
+                f"TAB 2 PURE-PLAY SOLAR INDEX (as of {pdb.get('last_trade_date', 'N/A')}): "
+                f"1D={idx.get('ret_1d')}% | 1M={idx.get('ret_1m')}% | 3M={idx.get('ret_3m')}% | "
+                f"1Y={idx.get('ret_1y')}% (N500={idx.get('nifty500_ret_1y')}%) | DD52W={idx.get('drawdown_52w_pct')}% | "
+                f">50DMA={idx.get('pct_above_50dma')}%"
+            )
+        if company_id != "ALL":
+            st_row = next((s for s in pdb.get("stocks", []) if s.get("id") == company_id), None)
+            if st_row:
+                parts.append(
+                    f"STOCK {company_id}: Close ₹{st_row.get('last_price')} | "
+                    f"1D={st_row.get('ret_1d')}% | 1M={st_row.get('ret_1m')}% | 3M={st_row.get('ret_3m')}% | "
+                    f"1Y={st_row.get('ret_1y')}% | DD52W={st_row.get('drawdown_52w_pct')}% | Vol/20D={st_row.get('vol_vs_20d')}x"
+                )
+
+    # Tab 3: Latest input spot prices
+    ip_file = DATA_DIR / "input_prices.csv"
+    if ip_file.exists():
+        try:
+            lines = [ln.strip() for ln in ip_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            if len(lines) >= 2:
+                parts.append(f"TAB 3 INPUT PRICES (header + latest): {lines[0]} || {lines[-1]}")
+        except Exception:
+            pass
+
+    # Tab 4: Overcapacity Bridge + active policy summary
+    br = _load_json(BRIDGE_FILE, {"years": []})
+    if br.get("years"):
+        parts.append("TAB 4 OVERCAPACITY BRIDGE: " + json.dumps(br.get("years", []), ensure_ascii=False)[:900])
+    pe = _load_json(DATA_DIR / "policy_events.json", [])
+    if pe:
+        p_sum = "; ".join(f"{e.get('title')} ({e.get('status')}, Outlay={e.get('outlay', 'N/A')})" for e in pe[:6])
+        parts.append(f"TAB 4 KEY POLICIES: {p_sum}")
+
+    # Tab 5: Recent deep notes & promises
+    scope = None if company_id == "ALL" else company_id
+    dnotes = sort_rows_by_period_desc(get_filing_deep_notes(company_id=scope), key="quarter")[:8]
+    if dnotes:
+        dn_txt = " | ".join(
+            f"{d['company_id']} {d['quarter']} [{d['direction_tag']}] {d['driver_tags']}: {d['pnl_ebitda_pat_drivers'][:140]}"
+            for d in dnotes
+        )
+        parts.append(f"TAB 5 RECENT CONCALL NOTES: {dn_txt}")
+
+    return "\n".join(parts)
+
+
+def answer_concall_question_v16(
+    api_key: str,
+    company_id: str,
+    question: str,
+    quarter_filter: str = "ALL",
+    model_name: str = "gemini-3.5-flash-lite",
+) -> str:
+    """Grounded Q&A analyst over saved FTS5 full-page transcripts + deep notes + promises with Quarter Filter."""
+    scope = None if company_id == "ALL" else company_id
+    q_scope = None if quarter_filter == "ALL" else quarter_filter
+    fts_hits = search_memory(question, company_id=scope, period=q_scope, limit=12)
+
+    all_topics = query_topic_entries(company_id=scope)
+    if q_scope:
+        all_topics = [t for t in all_topics if str(t.get("quarter", "")).strip().upper() == q_scope.strip().upper()]
+    topics = sort_rows_by_period_desc(all_topics, key="quarter")[:24]
+
+    all_deep = get_filing_deep_notes(company_id=scope)
+    if q_scope:
+        all_deep = [d for d in all_deep if str(d.get("quarter", "")).strip().upper() == q_scope.strip().upper()]
+    deep_notes = sort_rows_by_period_desc(all_deep, key="quarter")[:10]
+
+    all_proms = get_management_promises(company_id=scope)
+    if q_scope:
+        all_proms = [p for p in all_proms if str(p.get("quarter", "")).strip().upper() == q_scope.strip().upper()]
+    promises = sort_rows_by_period_desc(all_proms, key="quarter")[:20]
+
+    if not fts_hits and not topics and not deep_notes:
+        return (
+            f"No ingested filings found for **{company_id}** / **{quarter_filter}** in `solar_memory.db`. "
+            "Upload or auto-fetch that filing in Tab 5 first."
+        )
+
+    chunks_ctx = "\n\n".join(
+        f"[{h['company_id']} | {h['period']} | {h['doc_type']} | Page {h['page_num']}]\n{h['content'][:950]}"
+        for h in fts_hits
+    )
+    deep_ctx = "\n".join(
+        f"- {d['company_id']} {d['quarter']} ({d['doc_type']}) [{d['direction_tag']} | {d['driver_tags']}]: "
+        f"P&L={d['pnl_ebitda_pat_drivers']} | BS/WC={d['bs_wc_cf_notes']} | OneOffs={d['one_offs_accounting']}"
+        for d in deep_notes
+    )
+    prom_ctx = "\n".join(
+        f"- {pr['company_id']} {pr['quarter']} [{pr['status']}] {pr['promise']} (Target: {pr['target_date']}) {pr['citation']}"
+        for pr in promises
+    )
+    topic_ctx = "\n".join(
+        f"- {t['company_id']} {t['quarter']} | {t['category']}: {t['key_numbers']} — {t['summary']} {t['citation']}"
+        for t in topics
+    )
+
+    prompt = f"""You are a senior Indian Solar Buy-Side Equity Research Analyst answering strictly from the saved archive.
+
+Scope: Company={company_id} | Quarter={quarter_filter}
+Question: {question}
+
+Rules:
+1. Ground every number & claim in the retrieved text below. Cite inline as `[Company | Quarter | Document | Page X]`.
+2. If Quarter is restricted (e.g. Q4 FY26), ONLY answer using that quarter's data.
+3. Be crisp, concrete, and analytical. Never invent figures.
+
+=== FULL-TEXT ARCHIVE HITS (FTS5) ===
+{chunks_ctx or 'None matched directly.'}
+
+=== DEEP EXTRACTION NOTES ===
+{deep_ctx or 'None yet.'}
+
+=== MANAGEMENT PROMISES & DEADLINES ===
+{prom_ctx or 'None yet.'}
+
+=== 12-CATEGORY TOPIC SNAPSHOTS ===
+{topic_ctx or 'None yet.'}
+"""
+    client = genai.Client(api_key=api_key)
+    resp = client.models.generate_content(model=model_name, contents=prompt)
+    return resp.text or "No response returned."
+
+
+def reconcile_guidance_vs_actuals(
+    api_key: str,
+    company_id: str,
+    model_name: str = "gemini-3.5-flash-lite",
+) -> int:
+    """
+    Scans already-ingested topic_entries & deep_notes for company_id and resolves
+    OPEN guidance_ledger rows into BEAT / MET / MISSED with actual_value & citation.
+    """
+    thesis_db = _load_json(THESIS_FILE, {"companies": {}})
+    comp_mem = thesis_db.get("companies", {}).get(company_id)
+    if not comp_mem:
+        return 0
+    ledger = comp_mem.get("guidance_ledger", [])
+    open_rows = [(i, g) for i, g in enumerate(ledger) if str(g.get("status", "OPEN")).upper() == "OPEN"]
+    if not open_rows:
+        return 0
+
+    topics = sort_rows_by_period_desc(query_topic_entries(company_id=company_id), key="quarter")[:40]
+    deep = sort_rows_by_period_desc(get_filing_deep_notes(company_id=company_id), key="quarter")[:12]
+
+    ctx_topics = "\n".join(f"- {t['quarter']} | {t['category']}: {t['key_numbers']} — {t['summary']} {t['citation']}" for t in topics)
+    ctx_deep = "\n".join(f"- {d['quarter']} [{d['direction_tag']}]: {d['pnl_ebitda_pat_drivers']}" for d in deep)
+    open_json = json.dumps([{"idx": i, **g} for i, g in open_rows], ensure_ascii=False)
+
+    prompt = f"""You are reconciling a company's OPEN management guidance rows against ACTUAL results already stored in our database.
+Company: {company_id}
+
+OPEN GUIDANCE ROWS:
+{open_json}
+
+ACTUAL REPORTED RESULTS FROM SAVED FILINGS:
+{ctx_topics}
+{ctx_deep}
+
+For each row where the target period (e.g. FY26) has ALREADY been reported in the filings above:
+- Return its `idx`, exact `actual_value` (e.g. "₹6,617 Cr Reported / ₹5,909 Cr Operating"), `status` (`BEAT`, `MET`, or `MISSED`), and `resolution_note` with `[Quarter | Page X]`.
+- Leave future/unreported targets (like ongoing FY27) untouched.
+
+Return STRICT JSON:
+{{"resolutions": [{{"idx": 0, "actual_value": "...", "status": "BEAT/MET/MISSED", "resolution_note": "..."}}]}}
+"""
+    client = genai.Client(api_key=api_key)
+    resp = client.models.generate_content(model=model_name, contents=prompt)
+    parsed = _extract_json_block(resp.text or "{}")
+    updated = 0
+    for res in parsed.get("resolutions") or []:
+        idx = res.get("idx")
+        if isinstance(idx, int) and 0 <= idx < len(ledger):
+            ledger[idx]["actual_value"] = res.get("actual_value")
+            ledger[idx]["status"] = str(res.get("status", "OPEN")).upper()
+            ledger[idx]["resolution_note"] = res.get("resolution_note", "")
+            updated += 1
+    if updated:
+        _save_json(THESIS_FILE, thesis_db)
+        append_changelog("RECONCILE_GUIDANCE", "thesis_memory.json", company_id, f"Resolved {updated} guidance rows vs reported actuals.")
+    return updated
+
+
+def generate_company_living_memo(
+    api_key: str,
+    company_id: str,
+    company_name: str,
+    model_name: str = "gemini-3.5-flash-lite",
+) -> str:
+    """Tab 6: Synthesizes ALL ingested quarters + live prices/spot + promises into a living buy-side memo."""
+    term_ctx = build_terminal_context(company_id=company_id)
+    deep = sort_rows_by_period_desc(get_filing_deep_notes(company_id=company_id), key="quarter")[:10]
+    proms = sort_rows_by_period_desc(get_management_promises(company_id=company_id), key="quarter")[:16]
+    topics = sort_rows_by_period_desc(query_topic_entries(company_id=company_id), key="quarter")[:30]
+
+    if not deep and not topics:
+        return f"No ingested filings yet for **{company_id}**. Ingest at least 1 concall in Tab 5 first!"
+
+    prompt = f"""Write a crisp, institutional-grade **Living Equity Research Memo** for **{company_name} ({company_id})**.
+Synthesize ALL available quarters chronologically AND connect with live market/spot prices below.
+
+{term_ctx}
+
+DEEP NOTES (newest first):
+{json.dumps(deep, ensure_ascii=False)[:8000]}
+
+MANAGEMENT PROMISES & DEADLINES:
+{json.dumps(proms, ensure_ascii=False)[:4000]}
+
+12-CATEGORY TOPIC HIGHLIGHTS:
+{chr(10).join(f"- {t['quarter']} | {t['category']}: {t['key_numbers']} — {t['summary']} {t['citation']}" for t in topics)}
+
+Structure into 5 razor-sharp markdown sections (cite `[Quarter | Page X]` inline; NEVER invent numbers):
+1. **Thesis Snapshot & Trajectory** (How revenue, EBITDA, margins & order book evolved across quarters)
+2. **Execution & Credibility Check** (Commitments met vs. delayed vs. capex pivots)
+3. **Key Bull Case** (2–3 concrete data-backed points)
+4. **Key Bear Case & Red Flags** (2–3 concrete risks—tariffs, working capital, cell sourcing, overcapacity)
+5. **What Changes the Call Next Quarter** (Exact KPI / price / deadline to monitor)
+"""
+    client = genai.Client(api_key=api_key)
+    resp = client.models.generate_content(model=model_name, contents=prompt)
+    return resp.text or "No response returned."
+
+
+def generate_sector_pulse_memo(
+    api_key: str,
+    period_filter: str,
+    model_name: str = "gemini-3.5-flash-lite",
+) -> str:
+    """Tab 6 Sector Earnings Pulse: synthesizes ALL ingested companies in a quarter/FY to spot themes & outliers."""
+    summary = get_sector_period_summary(period_filter)
+    if summary["companies_count"] == 0:
+        return f"No companies ingested yet for **{period_filter}**. Ingest filings in Tab 5 first!"
+    term_ctx = build_terminal_context(company_id="ALL")
+    rows_txt = "\n".join(
+        f"- {r['company_id']} ({r['quarter']}) [{r['direction_tag']} | {r['driver_tags']}]: "
+        f"P&L={r['pnl_ebitda_pat_drivers']} | BS/WC={r['bs_wc_cf_notes']} | OneOffs={r['one_offs_accounting']}"
+        for r in summary["rows"]
+    )
+    prompt = f"""You are the Head of Research for an Indian Solar Equity Desk.
+Write a crisp **Sector Earnings Pulse** for **{period_filter}** across the **{summary['companies_count']}** ingested companies below.
+
+LIVE SCOREBOARD (0% AI SQLite): UP={summary['direction_counts']['UP']} | FLAT={summary['direction_counts']['FLAT']} | DOWN={summary['direction_counts']['DOWN']}
+TOP SHARED DRIVERS: {summary['top_drivers']}
+
+CROSS-TAB MARKET & SPOT CONTEXT:
+{term_ctx}
+
+COMPANY-BY-COMPANY EXTRACTED NOTES ({period_filter}):
+{rows_txt}
+
+Output 4 razor-sharp sections (cite exact tickers & quarters):
+1. **Consensus Sector Theme** — What drove the majority of companies in {period_filter}?
+2. **Divergence & Outliers** — Who outperformed or underperformed the pack, and the exact reason management cited differently?
+3. **Read-Through From Spot Prices & Policy** — How DCR/cell/poly costs, tariffs, or ALMM/PM-Surya Ghar/KUSUM show up in these results.
+4. **Key Watchpoints Going Into Next Quarter** — Shared risks & what flips sentiment next.
 """
     client = genai.Client(api_key=api_key)
     resp = client.models.generate_content(model=model_name, contents=prompt)

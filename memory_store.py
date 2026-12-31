@@ -14,6 +14,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from period_utils import period_matches_fy, sort_periods_desc, sort_rows_by_period_desc
+
 ROOT = Path(__file__).resolve().parent
 DB_PATH = ROOT / "data" / "solar_memory.db"
 
@@ -229,6 +231,9 @@ def query_topic_entries(
         if company_id and company_id != "ALL":
             where.append("company_id = ?")
             params.append(company_id)
+        if period and period != "ALL":
+            where.append("period = ?")
+            params.append(period)
         if category and category != "ALL":
             where.append("category = ?")
             params.append(category)
@@ -253,6 +258,7 @@ def search_memory(
     query: str,
     doc_types: list[str] | None = None,
     company_id: str | None = None,
+    period: str | None = None,
     limit: int = 10,
 ) -> list[dict[str, Any]]:
     """Searches indexed transcripts and solar research papers using FTS5 BM25 ranking."""
@@ -452,3 +458,62 @@ def get_company_doc_count(company_id: str, thesis_docs_count: int = 0) -> int:
         return max(int(d_cnt or 0), int(t_cnt or 0), int(thesis_docs_count or 0))
     finally:
         conn.close()
+
+def get_available_quarters(company_id: str | None = None) -> list[str]:
+    """Returns distinct quarters/periods sorted strictly chronologically (newest first)."""
+    conn = get_conn()
+    try:
+        vals: set[str] = set()
+        if company_id and company_id != "ALL":
+            for tbl, col in [("documents", "period"), ("topic_entries", "quarter"), ("filing_deep_notes", "quarter")]:
+                for r in conn.execute(f"SELECT DISTINCT {col} FROM {tbl} WHERE company_id = ?", (company_id,)).fetchall():
+                    if r[0]:
+                        vals.add(str(r[0]).strip())
+        else:
+            for tbl, col in [("documents", "period"), ("topic_entries", "quarter"), ("filing_deep_notes", "quarter")]:
+                for r in conn.execute(f"SELECT DISTINCT {col} FROM {tbl}").fetchall():
+                    if r[0]:
+                        vals.add(str(r[0]).strip())
+        return sort_periods_desc(list(vals))
+    finally:
+        conn.close()
+
+
+def get_sector_period_summary(period_filter: str) -> dict[str, Any]:
+    """
+    Live 0%-AI sector aggregation across all ingested companies for a single quarter
+    (e.g. 'Q2 FY27') or an entire FY (e.g. 'FY26').
+    """
+    all_deep = get_filing_deep_notes(company_id="ALL")
+    if period_filter and period_filter.upper().startswith("FY") and "Q" not in period_filter.upper():
+        matched = [r for r in all_deep if period_matches_fy(r.get("quarter"), period_filter)]
+    else:
+        matched = [r for r in all_deep if str(r.get("quarter", "")).strip().upper() == period_filter.strip().upper()]
+    matched = sort_rows_by_period_desc(matched, key="quarter")
+
+    # Deduplicate to latest filing per company for scoreboard counts
+    latest_by_co: dict[str, dict[str, Any]] = {}
+    for r in matched:
+        cid = r.get("company_id", "")
+        if cid and cid not in latest_by_co:
+            latest_by_co[cid] = r
+
+    dir_counts = {"UP": 0, "FLAT": 0, "DOWN": 0}
+    driver_counts: dict[str, int] = {}
+    for cid, r in latest_by_co.items():
+        d = str(r.get("direction_tag", "FLAT")).strip().upper()
+        if d not in dir_counts:
+            d = "FLAT"
+        dir_counts[d] += 1
+        for tg in [x.strip() for x in str(r.get("driver_tags", "")).split(",") if x.strip()]:
+            driver_counts[tg] = driver_counts.get(tg, 0) + 1
+
+    top_drivers = sorted(driver_counts.items(), key=lambda x: (-x[1], x[0]))[:10]
+    return {
+        "period": period_filter,
+        "companies_count": len(latest_by_co),
+        "direction_counts": dir_counts,
+        "top_drivers": top_drivers,
+        "rows": matched,
+        "latest_by_company": latest_by_co,
+    }
