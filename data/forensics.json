@@ -94,6 +94,195 @@
       "rpt_pct_revenue": null,
       "promoter_pledge_pct": null,
       "auditor_kmp_flag": null
+    },
+    "WAAREEENER": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "PREMIERENE": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "EMMVEE": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "VIKRAMSOLR": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "SAATVIKGL": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "WEBELSOLAR": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "ALPEXSOLAR": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "INA": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "SOLEX": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "BORORENEW": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "SHAKTIPUMP": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "WAAREERTL": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "ORIANA": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "BONDADA": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "SOLARWORLD": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "ADANIGREEN": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "NTPCGREEN": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "ACMESOLAR": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "KPIGREEN": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "TARIL": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
+    },
+    "CGPOWER": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null,
+      "last_verified_date": null
     }
   }
 }

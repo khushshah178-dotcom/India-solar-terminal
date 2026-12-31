@@ -51,9 +51,28 @@
         "note": "₹75,021 Cr approved for 1 Cr rooftop solar households."
       },
       {
+        "date": "2026-12-10",
+        "event": "Portal Registrations First Closed",
+        "date_type": "Pause",
+        "note": "Fresh registrations first halted overnight near 1 Cr active cap (briefly reopened 12 Dec and filled within hours)."
+      },
+      {
+        "date": "2026-12-18",
+        "event": "MNRE Official Pause Press Release",
+        "date_type": "Announcement",
+        "note": "MNRE clarified scheme is NOT discontinued; active pipeline reached 1 Cr target (72L direct + 28L ULA). Key market-moving announcement."
+      },
+      {
         "date": "2026-12-22",
-        "event": "Milestone",
-        "note": "Crossed 75.13 lakh households and ~22 GW commissioned."
+        "event": "Vendor Registrations Halted",
+        "date_type": "Pause",
+        "note": "Fresh vendor registrations stopped from 22 Dec; portal shows closed alert while archiving inactive applications."
+      },
+      {
+        "date": "2027-01-04",
+        "event": "Portal Scheduled to Reopen (4 PM)",
+        "date_type": "Reopening",
+        "note": "Reopening for freed-up slots under tighter 7-day vendor selection / 30-day completion timelines."
       }
     ]
   },
@@ -103,12 +122,14 @@
       {
         "date": "2026-06-01",
         "event": "Enforced",
-        "note": "ALMM List-II cell mandate went live."
+        "note": "ALMM List-II cell mandate went live.",
+        "date_type": "Enforced"
       },
       {
         "date": "2026-12-31",
         "event": "Bridge Ends",
-        "note": "C&I open-access / net-metering bridge expires; full mandate 1 Jan 2027."
+        "note": "C&I open-access / net-metering bridge expires; full mandate 1 Jan 2027.",
+        "date_type": "Deadline"
       }
     ]
   },
@@ -156,12 +177,14 @@
       {
         "date": "2025-02-02",
         "event": "Effective",
-        "note": "BCD+AIDC restructured; nil SWS applied on modules & cells."
+        "note": "BCD+AIDC restructured; nil SWS applied on modules & cells.",
+        "date_type": "Enforced"
       },
       {
         "date": "2025-09-22",
         "event": "IGST Cut",
-        "note": "Renewable equipment IGST reduced from 12% to 5%."
+        "note": "Renewable equipment IGST reduced from 12% to 5%.",
+        "date_type": "Announcement"
       }
     ]
   },
@@ -210,12 +233,14 @@
       {
         "date": "2019-03-08",
         "event": "Launched",
-        "note": "Approved for Components A, B & C decentralized solar & agri-pumps."
+        "note": "Approved for Components A, B & C decentralized solar & agri-pumps.",
+        "date_type": "Launch"
       },
       {
         "date": "2026-03-31",
         "event": "FY26 Actual",
-        "note": "Added 7.6 GW solar in FY25-26; watch extension/Phase-II news."
+        "note": "Added 7.6 GW solar in FY25-26; watch extension/Phase-II news.",
+        "date_type": "Announcement"
       }
     ]
   },
@@ -260,12 +285,14 @@
       {
         "date": "2023-03-01",
         "event": "Awarded",
-        "note": "39.6 GW awarded across 11 manufacturers in 3 integration baskets."
+        "note": "39.6 GW awarded across 11 manufacturers in 3 integration baskets.",
+        "date_type": "Announcement"
       },
       {
         "date": "2026-11-01",
         "event": "Progress Check",
-        "note": "~24 GW of combined 48.3 GW PLI I+II capacity operational."
+        "note": "~24 GW of combined 48.3 GW PLI I+II capacity operational.",
+        "date_type": "Announcement"
       }
     ]
   },
@@ -313,12 +340,14 @@
       {
         "date": "2024-03-01",
         "event": "Budget VGF",
-        "note": "₹3,760 Cr budgetary support for grid-scale BESS."
+        "note": "₹3,760 Cr budgetary support for grid-scale BESS.",
+        "date_type": "Announcement"
       },
       {
         "date": "2026-12-29",
         "event": "Execution Check",
-        "note": "1.06 GWh commissioned vs. 12.23 GWh awarded under Tranche-I."
+        "note": "1.06 GWh commissioned vs. 12.23 GWh awarded under Tranche-I.",
+        "date_type": "Announcement"
       }
     ]
   },
@@ -364,12 +393,14 @@
       {
         "date": "2026-01-01",
         "event": "Elevated Scrutiny",
-        "note": "AD/CVD and FEOC compliance tightened on Asian-origin supply chains."
+        "note": "AD/CVD and FEOC compliance tightened on Asian-origin supply chains.",
+        "date_type": "Announcement"
       },
       {
         "date": "2026-10-01",
         "event": "Section 232 Impact",
-        "note": "Export-heavy players reported US order book rationalization."
+        "note": "Export-heavy players reported US order book rationalization.",
+        "date_type": "Announcement"
       }
     ]
   },
@@ -419,7 +450,8 @@
       {
         "date": "2026-06-01",
         "event": "Draft Issued",
-        "note": "Conditional 1 Jun 2028 trigger: ≥3 independent units & ≥15 GW wafer."
+        "note": "Conditional 1 Jun 2028 trigger: ≥3 independent units & ≥15 GW wafer.",
+        "date_type": "Announcement"
       }
     ]
   },
@@ -467,7 +499,8 @@
       {
         "date": "2026-10-01",
         "event": "Tender Mix Shift",
-        "note": "Higher share of FDRE and Solar+BESS utility tenders."
+        "note": "Higher share of FDRE and Solar+BESS utility tenders.",
+        "date_type": "Deadline"
       }
     ]
   },
@@ -515,7 +548,8 @@
       {
         "date": "2024-04-01",
         "event": "Enforced",
-        "note": "Re-imposed after abeyance; covers govt-backed, net-metering & OA projects."
+        "note": "Re-imposed after abeyance; covers govt-backed, net-metering & OA projects.",
+        "date_type": "Enforced"
       }
     ]
   },
@@ -558,12 +592,14 @@
       {
         "date": "2021-04-01",
         "event": "Launched",
-        "note": "₹4,500 Cr Tranche-I cabinet approval for high-efficiency integrated PV."
+        "note": "₹4,500 Cr Tranche-I cabinet approval for high-efficiency integrated PV.",
+        "date_type": "Launch"
       },
       {
         "date": "2023-03-01",
         "event": "Awarded",
-        "note": "8.74 GW integrated capacity awarded across 3 bidders."
+        "note": "8.74 GW integrated capacity awarded across 3 bidders.",
+        "date_type": "Announcement"
       }
     ]
   }

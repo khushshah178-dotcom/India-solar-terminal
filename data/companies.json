@@ -13,7 +13,8 @@
       "PREMIERENE",
       "EMMVEE",
       "VIKRAMSOLR"
-    ]
+    ],
+    "listing_date": "2024-10-28"
   },
   {
     "id": "PREMIERENE",
@@ -29,7 +30,8 @@
       "WAAREEENER",
       "EMMVEE",
       "VIKRAMSOLR"
-    ]
+    ],
+    "listing_date": "2024-09-03"
   },
   {
     "id": "EMMVEE",
@@ -45,7 +47,8 @@
       "WAAREEENER",
       "PREMIERENE",
       "VIKRAMSOLR"
-    ]
+    ],
+    "listing_date": "2025-11-18"
   },
   {
     "id": "VIKRAMSOLR",
@@ -61,7 +64,8 @@
       "WAAREEENER",
       "SAATVIKGL",
       "INA"
-    ]
+    ],
+    "listing_date": "2025-08-26"
   },
   {
     "id": "SAATVIKGL",
@@ -77,7 +81,8 @@
       "VIKRAMSOLR",
       "EMMVEE",
       "INA"
-    ]
+    ],
+    "listing_date": "2025-09-26"
   },
   {
     "id": "WEBELSOLAR",
@@ -109,7 +114,8 @@
       "WEBELSOLAR",
       "SOLEX",
       "INA"
-    ]
+    ],
+    "listing_date": "2024-02-15"
   },
   {
     "id": "INA",
@@ -171,7 +177,8 @@
     "peers": [
       "ALPEXSOLAR",
       "WAAREERTL"
-    ]
+    ],
+    "in_house_mfg": "Yes — Pumps & Motors"
   },
   {
     "id": "WAAREERTL",
@@ -187,7 +194,8 @@
       "SWSOLAR",
       "ORIANA",
       "BONDADA"
-    ]
+    ],
+    "in_house_mfg": "Sister Co (WAAREEENER)"
   },
   {
     "id": "SWSOLAR",
@@ -203,7 +211,8 @@
       "WAAREERTL",
       "BONDADA",
       "SOLARWORLD"
-    ]
+    ],
+    "in_house_mfg": "N/A (Pure EPC)"
   },
   {
     "id": "ORIANA",
@@ -219,7 +228,8 @@
       "WAAREERTL",
       "KPIGREEN",
       "BONDADA"
-    ]
+    ],
+    "in_house_mfg": "N/A (Pure EPC)"
   },
   {
     "id": "BONDADA",
@@ -235,7 +245,8 @@
       "WAAREERTL",
       "SWSOLAR",
       "ORIANA"
-    ]
+    ],
+    "in_house_mfg": "BOS / Towers (No Cell/Module)"
   },
   {
     "id": "SOLARWORLD",
@@ -251,7 +262,9 @@
       "SWSOLAR",
       "WAAREERTL",
       "ORIANA"
-    ]
+    ],
+    "listing_date": "2025-09-30",
+    "in_house_mfg": "N/A (Pure EPC)"
   },
   {
     "id": "ADANIGREEN",
@@ -267,7 +280,8 @@
       "NTPCGREEN",
       "ACMESOLAR",
       "KPIGREEN"
-    ]
+    ],
+    "in_house_mfg": "Sister Co (ANIL / Adani Enterprises)"
   },
   {
     "id": "NTPCGREEN",
@@ -282,7 +296,9 @@
     "peers": [
       "ADANIGREEN",
       "ACMESOLAR"
-    ]
+    ],
+    "listing_date": "2024-11-27",
+    "in_house_mfg": "N/A (Pure IPP)"
   },
   {
     "id": "ACMESOLAR",
@@ -298,7 +314,9 @@
       "ADANIGREEN",
       "NTPCGREEN",
       "KPIGREEN"
-    ]
+    ],
+    "listing_date": "2024-11-13",
+    "in_house_mfg": "N/A (Pure IPP)"
   },
   {
     "id": "KPIGREEN",
@@ -314,7 +332,8 @@
       "ACMESOLAR",
       "ORIANA",
       "ADANIGREEN"
-    ]
+    ],
+    "in_house_mfg": "N/A (Pure IPP)"
   },
   {
     "id": "TARIL",
@@ -328,7 +347,8 @@
     "key_exposure": "Grid Evacuation & Renewable T&D",
     "peers": [
       "CGPOWER"
-    ]
+    ],
+    "in_house_mfg": "Yes — Transformers (MVA)"
   },
   {
     "id": "CGPOWER",
@@ -342,35 +362,42 @@
     "key_exposure": "Power T&D & Industrial Capex",
     "peers": [
       "TARIL"
-    ]
+    ],
+    "in_house_mfg": "Yes — Transformers & Switchgear (MVA)"
   },
   {
     "id": "CLEANMAX",
     "name": "Clean Max Enviro Energy Solutions Ltd",
     "ticker_yf": "CLEANMAX.NS",
     "exchange": "NSE",
-    "bucket": "Renewable IPP"
+    "bucket": "Renewable IPP",
+    "in_house_mfg": "N/A (Pure C&I IPP)"
   },
   {
     "id": "UTLSOLAR",
     "name": "Fujiyama Power Systems Ltd",
     "ticker_yf": "UTLSOLAR.NS",
     "exchange": "NSE",
-    "bucket": "Module & Ancillary"
+    "bucket": "Module & Ancillary",
+    "listing_date": "2025-11-20"
   },
   {
     "id": "OSWALPUMPS",
     "name": "Oswal Pumps Ltd",
     "ticker_yf": "OSWALPUMPS.NS",
     "exchange": "NSE",
-    "bucket": "Pumps & BOS"
+    "bucket": "Pumps & BOS",
+    "listing_date": "2025-06-20",
+    "in_house_mfg": "Yes — Pumps & Motors"
   },
   {
     "id": "GKENERGY",
     "name": "GK Energy Ltd",
     "ticker_yf": "GKENERGY.NS",
     "exchange": "NSE",
-    "bucket": "Pumps & BOS"
+    "bucket": "Pumps & BOS",
+    "listing_date": "2025-09-26",
+    "in_house_mfg": "Unverified (Pump EPC / Supply)"
   },
   {
     "id": "SWELECTES",
@@ -391,27 +418,31 @@
     "name": "Reliance Industries Ltd",
     "ticker_yf": "RELIANCE.NS",
     "exchange": "NSE",
-    "bucket": "Diversified Giants"
+    "bucket": "Diversified Giants",
+    "in_house_mfg": "Yes — Integrated Giga-Complex (Ramping)"
   },
   {
     "id": "TATAPOWER",
     "name": "Tata Power Company Ltd",
     "ticker_yf": "TATAPOWER.NS",
     "exchange": "NSE",
-    "bucket": "Diversified Giants"
+    "bucket": "Diversified Giants",
+    "in_house_mfg": "Yes — TP Solar (4.3 GW Cell+Module)"
   },
   {
     "id": "JSWENERGY",
     "name": "JSW Energy Ltd",
     "ticker_yf": "JSWENERGY.NS",
     "exchange": "NSE",
-    "bucket": "Diversified Giants"
+    "bucket": "Diversified Giants",
+    "in_house_mfg": "N/A (IPP / Hydro / Thermal)"
   },
   {
     "id": "NTPC",
     "name": "NTPC Ltd",
     "ticker_yf": "NTPC.NS",
     "exchange": "NSE",
-    "bucket": "Diversified Giants"
+    "bucket": "Diversified Giants",
+    "in_house_mfg": "N/A (Utility / Generation)"
   }
 ]
