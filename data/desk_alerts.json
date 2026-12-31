@@ -1,37 +1,31 @@
 {
-  "updated_at_ist": "2026-12-31 15:22 IST",
+  "updated_at_ist": "2026-12-31 16:06 IST",
   "last_date": "2026-12-31",
-  "alert_count": 5,
+  "alert_count": 4,
   "alerts": [
     {
       "severity": "MEDIUM",
       "type": "RELATIVE_STRENGTH",
       "entity": "SOLAR_INDEX",
-      "message": "Solar Index is underperforming Nifty 500 by 8.59% over the last 1 month."
+      "message": "Solar Index is underperforming Nifty 500 by 8.62% over the last 1 month."
     },
     {
       "severity": "HIGH",
       "type": "SECTOR_DRAWDOWN",
       "entity": "SOLAR_INDEX",
-      "message": "Custom India Solar Index (EW) is -37.5% below its 52-week high."
+      "message": "Custom India Solar Index (EW) is -37.4% below its 52-week high."
     },
     {
       "severity": "HIGH",
       "type": "SECTOR_BREADTH",
       "entity": "SOLAR_INDEX",
-      "message": "Weak breadth: only 2/20 (10.0%) stocks with \u226550 trading days are above their 50-DMA."
-    },
-    {
-      "severity": "MEDIUM",
-      "type": "PRICE_MOVE",
-      "entity": "INA",
-      "message": "Insolation Energy Ltd surged +5.03% today (close \u20b967.0)."
+      "message": "Weak breadth: only 2/21 (9.5%) stocks with \u226550 trading days are above their 50-DMA."
     },
     {
       "severity": "MEDIUM",
       "type": "PRICE_MOVE",
       "entity": "SOLEX",
-      "message": "Solex Energy Ltd dropped -6.93% today (close \u20b9488.8)."
+      "message": "Solex Energy Ltd dropped -7.98% today (close \u20b9483.3)."
     }
   ]
 }
