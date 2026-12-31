@@ -1,333 +1,451 @@
 """
-Event Ingestion & Stateful Belief-Revision Pipeline
-Handles:
-  1. Solar Concall / Reg 33 / Presentation PDFs -> extracts facts, guidance, quotes,
-     updates thesis_memory.json, and recalls matching past research paper claims.
-  2. Solar Research Papers (CRISIL/ICRA/IEA/BNEF/broker notes) -> extracts structured
-     claims into permanent data/research_claims.json AND indexes full text into SQLite FTS5.
+Structured Ingestion, 10-Vertical Gap Scanner, Contradiction Checker & Belief Revision
+India Solar Intelligence Terminal v1.1
+
+Upgrades:
+- Scans ALL 10 solar verticals (including subsidiaries like WESSPL, greenfield SPVs)
+- Passes current capacity_gw.json row to Gemini to catch contradictions vs. site data
+- Detects scanned/image-only PDFs (empty pypdf text) and passes raw PDF bytes directly to Gemini
+- Writes proposed DB updates, contradictions, and suggested charts/metrics to data/pending_updates.json
+- Strictly APPEND-ONLY updates to thesis_memory.json, research_claims.json, and changelog.json
 """
 
 from __future__ import annotations
 
-import hashlib
-import io
 import json
-import os
 import re
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
+from google import genai
+from google.genai import types
 from pypdf import PdfReader
 
-from memory_store import index_document, search_memory
+from memory_store import index_document
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 THESIS_FILE = DATA_DIR / "thesis_memory.json"
 CLAIMS_FILE = DATA_DIR / "research_claims.json"
+CAPACITY_FILE = DATA_DIR / "capacity_gw.json"
+PENDING_FILE = DATA_DIR / "pending_updates.json"
+CHANGELOG_FILE = DATA_DIR / "changelog.json"
+HISTORY_FILE = DATA_DIR / "capacity_history.jsonl"
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def _now_ist() -> str:
+    return datetime.now(IST).strftime("%Y-%m-%d %H:%M IST")
 
 
 def _load_json(path: Path, default: Any) -> Any:
     if not path.exists():
         return default
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return default
 
 
-def _save_json(path: Path, obj: Any) -> None:
+def _save_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=2, ensure_ascii=False), encoding="utf-8")
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def append_changelog(action: str, target_file: str, entity: str, summary: str) -> None:
+    log = _load_json(CHANGELOG_FILE, [])
+    if not isinstance(log, list):
+        log = []
+    log.append({
+        "timestamp_ist": _now_ist(),
+        "action": action,
+        "target_file": target_file,
+        "entity": entity,
+        "summary": summary,
+    })
+    _save_json(CHANGELOG_FILE, log)
+
+
+def append_capacity_history(entity_id: str, field: str, old_val: Any, new_val: Any, source: str, event: str = "APPROVED_UPDATE") -> None:
+    HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    entry = {
+        "timestamp_ist": _now_ist(),
+        "entity_id": entity_id,
+        "event": event,
+        "field": field,
+        "old_value": old_val,
+        "new_value": new_val,
+        "source": source,
+    }
+    with HISTORY_FILE.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
 def extract_pdf_pages(pdf_bytes: bytes) -> list[tuple[int, str]]:
-    reader = PdfReader(io.BytesIO(pdf_bytes))
+    reader = PdfReader(BytesIO(pdf_bytes))
     pages: list[tuple[int, str]] = []
-    for idx, page in enumerate(reader.pages, start=1):
+    for i, page in enumerate(reader.pages, start=1):
         try:
             txt = page.extract_text() or ""
         except Exception:
             txt = ""
-        pages.append((idx, txt))
+        pages.append((i, txt))
     return pages
 
 
-def _extract_json_block(raw: str) -> dict[str, Any]:
-    raw = raw.strip()
-    fence = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", raw, re.DOTALL)
+def _extract_json_block(text: str) -> dict[str, Any]:
+    cleaned = text.strip()
+    fence = re.search(r"```(?:json)?\s*(\{.*\})\s*```", cleaned, flags=re.DOTALL)
     if fence:
-        return json.loads(fence.group(1))
-    start = raw.find("{")
-    end = raw.rfind("}")
-    if start != -1 and end != -1 and end > start:
-        return json.loads(raw[start : end + 1])
-    raise ValueError("Model did not return valid JSON.")
+        cleaned = fence.group(1)
+    else:
+        brace = re.search(r"(\{.*\})", cleaned, flags=re.DOTALL)
+        if brace:
+            cleaned = brace.group(1)
+    return json.loads(cleaned)
 
 
-def _call_gemini(prompt: str, api_key: str, model: str = DEFAULT_MODEL) -> str:
-    from google import genai
-
-    client = genai.Client(api_key=api_key)
-    resp = client.models.generate_content(model=model, contents=prompt)
-    return resp.text or ""
-
-
-def ingest_solar_paper(
-    pdf_bytes: bytes,
-    filename: str,
-    title: str,
-    source_org: str,
-    pub_date: str,
-    api_key: str | None = None,
-    model: str = DEFAULT_MODEL,
-) -> dict[str, Any]:
-    """Permanently indexes a solar-sector research paper and extracts claims into research_claims.json."""
-    api_key = api_key or os.getenv("GEMINI_API_KEY", "")
-    pages = extract_pdf_pages(pdf_bytes)
-    doc_id = "PAPER_" + hashlib.sha1(f"{filename}:{len(pdf_bytes)}".encode()).hexdigest()[:10].upper()
-    chunks_indexed = index_document(
-        doc_id=doc_id,
-        doc_type="solar_research_paper",
-        title=title or filename,
-        pages=pages,
-        company_id="SECTOR",
-        period=pub_date or "UNKNOWN",
-        source=source_org or filename,
-    )
-
-    claims_db = _load_json(CLAIMS_FILE, {"schema_version": "1.0", "papers": [], "claims": []})
-    paper_entry = {
-        "paper_id": doc_id,
-        "title": title or filename,
-        "source_org": source_org or "Unknown",
-        "pub_date": pub_date or datetime.utcnow().strftime("%Y-%m-%d"),
-        "filename": filename,
-        "page_count": len(pages),
-        "chunks_indexed": chunks_indexed,
-        "ingested_at": datetime.utcnow().isoformat(timespec="seconds") + "Z",
-    }
-
-    extracted_claims: list[dict[str, Any]] = []
-    summary = "Indexed into searchable memory. Add GEMINI_API_KEY to extract structured claims."
-    if api_key:
-        combined = "\n\n".join(f"[PAGE {p}]\n{t}" for p, t in pages)[:120000]
-        prompt = f"""
-You are an institutional Indian Solar sector research analyst.
-Read this solar research paper and extract concrete, verifiable claims, forecasts, and assumptions.
-Return STRICT JSON only with this exact schema:
-{{
-  "summary": "2-3 sentence executive summary of the paper",
-  "topics": ["list of 3-6 tags e.g. cell_supply, almm, demand_fy28, us_tariffs, margins"],
-  "claims": [
-    {{
-      "topic": "short snake_case tag",
-      "metric": "exact metric name e.g. India Solar Addition GW or TOPCon EBITDA Margin %",
-      "value_or_range": "exact value/range stated",
-      "target_year": "e.g. FY27E or 2026",
-      "claim_text": "concise factual claim",
-      "page": 1,
-      "verbatim_quote": "short exact quote from the text"
-    }}
-  ]
-}}
-
-DOCUMENT TITLE: {title or filename}
-SOURCE: {source_org}
-DATE: {pub_date}
-
-TEXT:
-{combined}
-"""
-        raw = _call_gemini(prompt, api_key=api_key, model=model)
-        parsed = _extract_json_block(raw)
-        summary = parsed.get("summary", summary)
-        paper_entry["summary"] = summary
-        paper_entry["topics"] = parsed.get("topics", [])
-        for idx, c in enumerate(parsed.get("claims", []), start=1):
-            c_obj = {
-                "claim_id": f"{doc_id}_C{idx:02d}",
-                "paper_id": doc_id,
-                "paper_title": paper_entry["title"],
-                "source_org": paper_entry["source_org"],
-                "pub_date": paper_entry["pub_date"],
-                "topic": c.get("topic", "general"),
-                "metric": c.get("metric", ""),
-                "value_or_range": c.get("value_or_range", ""),
-                "target_year": c.get("target_year", ""),
-                "claim_text": c.get("claim_text", ""),
-                "page": c.get("page"),
-                "verbatim_quote": c.get("verbatim_quote", ""),
-                "status": "Open",
-                "verification_notes": [],
-            }
-            extracted_claims.append(c_obj)
-
-    # Dedupe paper entry & save
-    claims_db["papers"] = [p for p in claims_db["papers"] if p["paper_id"] != doc_id] + [paper_entry]
-    claims_db["claims"] = [c for c in claims_db["claims"] if c["paper_id"] != doc_id] + extracted_claims
-    _save_json(CLAIMS_FILE, claims_db)
-
-    return {
-        "doc_id": doc_id,
-        "chunks_indexed": chunks_indexed,
-        "summary": summary,
-        "claims_extracted": len(extracted_claims),
-    }
+def _get_company_capacity_row(company_id: str) -> dict[str, Any]:
+    cap = _load_json(CAPACITY_FILE, {"manufacturing": [], "ipp": []})
+    for row in cap.get("manufacturing", []):
+        if row.get("id") == company_id:
+            return row
+    for row in cap.get("ipp", []):
+        if row.get("id") == company_id:
+            return row
+    return {}
 
 
-def ingest_company_filing(
-    pdf_bytes: bytes,
-    filename: str,
+def _append_pending(proposals: list[dict], contradictions: list[dict], charts: list[dict]) -> None:
+    pending = _load_json(PENDING_FILE, {"schema_version": "1.1", "proposed_updates": [], "contradictions": [], "suggested_charts": []})
+    pending["updated_at_ist"] = _now_ist()
+    pending.setdefault("proposed_updates", []).extend(proposals)
+    pending.setdefault("contradictions", []).extend(contradictions)
+    pending.setdefault("suggested_charts", []).extend(charts)
+    _save_json(PENDING_FILE, pending)
+
+
+def ingest_company_document(
+    api_key: str,
     company_id: str,
+    company_name: str,
     period: str,
-    doc_type: str = "concall_transcript",
-    api_key: str | None = None,
-    model: str = DEFAULT_MODEL,
+    doc_type: str,
+    title: str,
+    pdf_bytes: bytes,
+    model_name: str = "gemini-2.5-flash",
 ) -> dict[str, Any]:
     """
-    Ingests a company concall / Reg 33 / presentation PDF, recalls matching past
-    solar research paper claims, and runs stateful Belief Revision into thesis_memory.json.
+    Indexes PDF into SQLite FTS5, checks 10 verticals (including subsidiaries),
+    flags contradictions vs capacity_gw.json, updates thesis_memory.json append-only,
+    and pushes proposals/contradictions/suggested charts to Data Inbox.
     """
-    api_key = api_key or os.getenv("GEMINI_API_KEY", "")
     pages = extract_pdf_pages(pdf_bytes)
-    doc_id = f"{company_id}_{period}_{doc_type[:4].upper()}_" + hashlib.sha1(filename.encode()).hexdigest()[:6].upper()
-    chunks_indexed = index_document(
+    doc_id = f"{company_id}_{period}_{doc_type}_{re.sub(r'[^a-zA-Z0-9]+', '_', title)[:24]}"
+    total_chars = sum(len(t.strip()) for _, t in pages)
+    scanned_fallback = total_chars < 300
+
+    chunk_count = 0 if scanned_fallback else index_document(
         doc_id=doc_id,
         doc_type=doc_type,
-        title=f"{company_id} {period} ({doc_type})",
+        title=title,
         pages=pages,
         company_id=company_id,
         period=period,
-        source=filename,
+        source=f"{company_id} {period} {doc_type}",
     )
 
-    thesis_db = _load_json(
-        THESIS_FILE,
-        {"schema_version": "1.0", "last_updated": None, "sector_thesis": {}, "companies": {}, "stance_change_log": [], "guidance_ledger": []},
-    )
-    claims_db = _load_json(CLAIMS_FILE, {"schema_version": "1.0", "papers": [], "claims": []})
+    thesis_db = _load_json(THESIS_FILE, {"companies": {}})
+    prior_thesis = thesis_db.get("companies", {}).get(company_id, {})
+    current_cap_row = _get_company_capacity_row(company_id)
 
-    if not api_key:
-        return {
-            "doc_id": doc_id,
-            "chunks_indexed": chunks_indexed,
-            "note": "Indexed permanently in SQLite FTS5. Provide GEMINI_API_KEY to run Belief Revision & Paper Cross-Check.",
-        }
+    claims_db = _load_json(CLAIMS_FILE, {"claims": []})
+    active_claims = [c for c in claims_db.get("claims", []) if c.get("status") in ("Open", "Confirmed", None)][:20]
 
-    # Recall existing company memory & relevant solar research paper claims
-    prior_company_view = thesis_db.get("companies", {}).get(company_id, {})
-    open_claims = claims_db.get("claims", [])[:25]
-    combined = "\n\n".join(f"[PAGE {p}]\n{t}" for p, t in pages)[:110000]
+    prompt = f"""You are a senior Indian Solar Equity Research Analyst performing structured extraction,
+10-vertical subsidiary capacity scanning, contradiction checking, and Bayesian belief revision.
 
-    prompt = f"""
-You are a senior Indian Solar buy-side analyst maintaining a living thesis memory.
-Analyze this new document for {company_id} ({period}, {doc_type}).
-Compare it against the company's PRIOR VIEW and the stored SOLAR RESEARCH PAPER CLAIMS below.
+Company: {company_name} ({company_id})
+Period: {period}
+Document Type: {doc_type}
+Prior Thesis Memory (append-only state): {json.dumps(prior_thesis, ensure_ascii=False)}
+Current Site Capacity Row (`data/capacity_gw.json`): {json.dumps(current_cap_row, ensure_ascii=False)}
+Stored Solar Sector Research Claims to Cross-Check: {json.dumps(active_claims, ensure_ascii=False)}
 
-Return STRICT JSON only:
+Instructions:
+1. Extract ONLY facts explicitly stated in the attached document. Use exact citations `[Page X]`.
+2. Scan ALL 10 solar verticals (including subsidiaries, JVs, or SPVs like WESSPL etc.):
+   Polysilicon, Ingot/Wafer, Solar Cell, Solar Module, BESS (GWh/MWh), Inverters, Transformers, Electrolyzers, EPC, IPP, Glass/EVA/Frames.
+   Emit any new or changed capacity under `new_capacity_detected`.
+3. Compare EVERY extracted number against `Current Site Capacity Row`. If the filing says a different GW/GWh/util/OB number, emit it in `contradictions_vs_site`.
+4. Propose concrete DB field updates in `proposed_db_updates` (target_file = "capacity_gw.json", entity_id = "{company_id}").
+5. Suggest up to 2 useful new charts or metrics for the terminal in `suggested_charts`.
+
+Return STRICT JSON with this exact schema:
 {{
-  "quarter_summary": "3-4 bullet summary of what actually changed vs prior quarter",
-  "key_numbers": {{
-    "revenue_cr": null,
-    "ebitda_cr": null,
-    "ebitda_margin_pct": null,
-    "order_book_gw_or_cr": null,
-    "capacity_update": ""
+  "executive_summary": "3-4 crisp bullets as a single string",
+  "extracted_metrics": [
+    {{"metric": "...", "value": "...", "prior_or_guidance": "...", "citation": "[Page X]"}}
+  ],
+  "new_capacity_detected": [
+    {{"vertical": "e.g. BESS / Cell / Ingot-Wafer", "subsidiary_or_entity": "...", "field": "e.g. bess_gwh_live", "new_value": "...", "status": "live/UC/planned", "citation": "[Page X]"}}
+  ],
+  "contradictions_vs_site": [
+    {{"field": "...", "site_value": "...", "filing_value": "...", "severity": "HIGH/MEDIUM", "explanation": "...", "citation": "[Page X]"}}
+  ],
+  "proposed_db_updates": [
+    {{"target_file": "capacity_gw.json", "entity_id": "{company_id}", "field": "...", "current_value": "...", "proposed_value": "...", "citation": "[{company_id} | {period} | {doc_type} | p.X]"}}
+  ],
+  "suggested_charts": [
+    {{"title": "...", "chart_type": "bar/line/waterfall/table", "why_useful": "...", "data_fields": "...", "source": "{company_id} {period}"}}
+  ],
+  "stance_update": {{
+    "old_stance": "{prior_thesis.get('stance', 'Neutral')}",
+    "new_stance": "Constructive / Neutral / Cautious",
+    "reason": "1-2 sentences citing exact numbers",
+    "catalyst_or_risk": "1 sentence"
   }},
-  "guidance_items": [
-    {{ "metric": "", "guided_value": "", "timeline": "", "page": 1, "quote": "" }}
+  "guidance_ledger_entries": [
+    {{"metric": "...", "period_target": "...", "guided_value": "...", "actual_value": null, "status": "OPEN", "citation": "[Page X]"}}
   ],
-  "red_flags": [
-    {{ "flag": "", "severity": "LOW|MEDIUM|HIGH", "page": 1, "quote": "" }}
-  ],
-  "updated_stance": "Bullish|Constructive|Neutral|Cautious|Bearish",
-  "conviction_0_to_10": 5,
-  "stance_change_reason": "why stance stayed same or shifted",
-  "cross_company_ripples": ["impact on named peers in Indian solar"],
-  "paper_claim_checks": [
-    {{
-      "claim_id": "exact claim_id from list below",
-      "new_status": "Open|Confirmed|Contradicted",
-      "evidence_note": "short cited comparison"
-    }}
+  "research_claim_checks": [
+    {{"claim_id": "...", "new_status": "Confirmed/Contradicted/Open/Outdated", "evidence": "...", "citation": "[Page X]"}}
   ]
 }}
-
-PRIOR VIEW FOR {company_id}:
-{json.dumps(prior_company_view, indent=2)}
-
-STORED SOLAR RESEARCH PAPER CLAIMS:
-{json.dumps(open_claims, indent=2)}
-
-NEW DOCUMENT TEXT:
-{combined}
 """
-    raw = _call_gemini(prompt, api_key=api_key, model=model)
-    parsed = _extract_json_block(raw)
 
-    now_iso = datetime.utcnow().isoformat(timespec="seconds") + "Z"
-    old_stance = prior_company_view.get("stance", "Uninitialized")
-    new_stance = parsed.get("updated_stance", old_stance)
+    client = genai.Client(api_key=api_key)
+    if scanned_fallback:
+        contents = [
+            types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf"),
+            prompt,
+        ]
+    else:
+        doc_text = "\n\n".join(f"--- PAGE {p} ---\n{t[:6000]}" for p, t in pages if t.strip())
+        if len(doc_text) > 120000:
+            doc_text = doc_text[:120000]
+        contents = f"{prompt}\n\nDOCUMENT TEXT:\n{doc_text}"
 
-    thesis_db["last_updated"] = now_iso
-    thesis_db.setdefault("companies", {})[company_id] = {
-        "latest_period": period,
-        "latest_doc_id": doc_id,
-        "stance": new_stance,
-        "conviction_0_to_10": parsed.get("conviction_0_to_10"),
-        "quarter_summary": parsed.get("quarter_summary", ""),
-        "key_numbers": parsed.get("key_numbers", {}),
-        "red_flags": parsed.get("red_flags", []),
-        "cross_company_ripples": parsed.get("cross_company_ripples", []),
-        "updated_at": now_iso,
-    }
-    thesis_db.setdefault("stance_change_log", []).insert(
-        0,
-        {
-            "date": now_iso,
-            "company_id": company_id,
-            "period": period,
-            "from_stance": old_stance,
-            "to_stance": new_stance,
-            "reason": parsed.get("stance_change_reason", ""),
-            "doc_id": doc_id,
-        },
-    )
-    for g in parsed.get("guidance_items", []):
-        thesis_db.setdefault("guidance_ledger", []).append(
-            {
-                "company_id": company_id,
-                "period_given": period,
-                "doc_id": doc_id,
-                **g,
-            }
-        )
+    resp = client.models.generate_content(model=model_name, contents=contents)
+    parsed = _extract_json_block(resp.text or "{}")
+
+    # Append-only Thesis Memory Update
+    comp_mem = thesis_db.setdefault("companies", {}).setdefault(company_id, {
+        "company_name": company_name,
+        "stance": "Neutral",
+        "stance_change_log": [],
+        "guidance_ledger": [],
+        "ingested_docs": [],
+    })
+    su = parsed.get("stance_update") or {}
+    comp_mem["stance"] = su.get("new_stance", comp_mem.get("stance", "Neutral"))
+    comp_mem["last_updated_ist"] = _now_ist()
+    comp_mem.setdefault("stance_change_log", []).append({
+        "date": _now_ist(),
+        "period": period,
+        "doc_type": doc_type,
+        "old_stance": su.get("old_stance", "Neutral"),
+        "new_stance": su.get("new_stance", "Neutral"),
+        "reason": su.get("reason", ""),
+        "catalyst_or_risk": su.get("catalyst_or_risk", ""),
+    })
+    for g in parsed.get("guidance_ledger_entries") or []:
+        comp_mem.setdefault("guidance_ledger", []).append({"logged_at": _now_ist(), "period": period, **g})
+    comp_mem.setdefault("ingested_docs", []).append({
+        "doc_id": doc_id,
+        "title": title,
+        "period": period,
+        "doc_type": doc_type,
+        "pages": len(pages),
+        "scanned_pdf_direct_mode": scanned_fallback,
+        "ingested_at_ist": _now_ist(),
+    })
     _save_json(THESIS_FILE, thesis_db)
 
-    # Update recalled solar research paper claim statuses
-    claim_map = {c["claim_id"]: c for c in claims_db.get("claims", [])}
-    updated_claims = 0
-    for chk in parsed.get("paper_claim_checks", []):
-        cid = chk.get("claim_id")
-        if cid in claim_map and chk.get("new_status") in {"Open", "Confirmed", "Contradicted"}:
-            claim_map[cid]["status"] = chk["new_status"]
-            claim_map[cid].setdefault("verification_notes", []).append(
-                {
-                    "date": now_iso,
-                    "source": f"{company_id} {period}",
-                    "note": chk.get("evidence_note", ""),
-                }
-            )
-            updated_claims += 1
-    if updated_claims:
+    # Append-only Research Claim verification notes
+    if parsed.get("research_claim_checks"):
+        by_id = {c.get("id"): c for c in claims_db.get("claims", [])}
+        for chk in parsed["research_claim_checks"]:
+            cid = chk.get("claim_id")
+            if cid in by_id:
+                by_id[cid]["status"] = chk.get("new_status", by_id[cid].get("status", "Open"))
+                by_id[cid].setdefault("verification_notes", []).append({
+                    "date": _now_ist(),
+                    "source": f"{company_id} {period} {doc_type}",
+                    "status": chk.get("new_status"),
+                    "evidence": chk.get("evidence", ""),
+                    "citation": chk.get("citation", ""),
+                })
         _save_json(CLAIMS_FILE, claims_db)
+
+    # Stage Data Inbox items
+    proposals = []
+    for p in parsed.get("proposed_db_updates") or []:
+        proposals.append({
+            "id": f"prop_{doc_id}_{len(proposals)+1}",
+            "created_at_ist": _now_ist(),
+            "status": "PENDING",
+            **p,
+        })
+    for cap in parsed.get("new_capacity_detected") or []:
+        if cap.get("field") and cap.get("new_value") is not None:
+            proposals.append({
+                "id": f"cap_{doc_id}_{len(proposals)+1}",
+                "created_at_ist": _now_ist(),
+                "status": "PENDING",
+                "target_file": "capacity_gw.json",
+                "entity_id": company_id,
+                "field": cap["field"],
+                "current_value": current_cap_row.get(cap["field"], "Not tracked"),
+                "proposed_value": cap["new_value"],
+                "citation": f"[{company_id} | {period} | {doc_type} | {cap.get('citation', '')}]",
+                "note": f"NEW_CAPACITY_DETECTED ({cap.get('vertical', '')} / {cap.get('subsidiary_or_entity', '')})",
+            })
+
+    contradictions = [
+        {"id": f"con_{doc_id}_{i+1}", "created_at_ist": _now_ist(), "entity_id": company_id, "source": f"{company_id} {period}", "status": "PENDING", **c}
+        for i, c in enumerate(parsed.get("contradictions_vs_site") or [])
+    ]
+    charts = [
+        {"id": f"cht_{doc_id}_{i+1}", "created_at_ist": _now_ist(), "status": "PENDING", **ch}
+        for i, ch in enumerate(parsed.get("suggested_charts") or [])
+    ]
+    _append_pending(proposals, contradictions, charts)
+
+    append_changelog(
+        action="INGEST_COMPANY_DOC",
+        target_file="thesis_memory.json + pending_updates.json",
+        entity=company_id,
+        summary=f"Ingested {period} {doc_type} ('{title}', {len(pages)}p). Staged {len(proposals)} proposals, {len(contradictions)} contradictions.",
+    )
 
     return {
         "doc_id": doc_id,
-        "chunks_indexed": chunks_indexed,
-        "old_stance": old_stance,
-        "new_stance": new_stance,
-        "paper_claims_updated": updated_claims,
-        "result": parsed,
+        "pages": len(pages),
+        "chunks_indexed": chunk_count,
+        "scanned_pdf_direct_mode": scanned_fallback,
+        "staged_proposals": len(proposals),
+        "staged_contradictions": len(contradictions),
+        "analysis": parsed,
+    }
+
+
+def ingest_research_paper(
+    api_key: str,
+    title: str,
+    publisher: str,
+    publish_date: str,
+    pdf_bytes: bytes,
+    model_name: str = "gemini-2.5-flash",
+) -> dict[str, Any]:
+    """
+    Indexes an India/Global solar research paper permanently into SQLite FTS5,
+    appends structured claims to data/research_claims.json, and proposes new
+    charts/DB updates into data/pending_updates.json.
+    """
+    pages = extract_pdf_pages(pdf_bytes)
+    doc_id = f"PAPER_{re.sub(r'[^a-zA-Z0-9]+', '_', title)[:30]}_{publish_date}"
+    total_chars = sum(len(t.strip()) for _, t in pages)
+    scanned_fallback = total_chars < 300
+
+    chunk_count = 0 if scanned_fallback else index_document(
+        doc_id=doc_id,
+        doc_type="research_paper",
+        title=title,
+        pages=pages,
+        company_id="SECTOR",
+        period=publish_date,
+        source=publisher,
+    )
+
+    prompt = f"""You are a senior Indian Solar Sector Strategist reading a research report.
+Title: {title}
+Publisher: {publisher}
+Date: {publish_date}
+
+Extract key testable quantitative claims, data points, and recommended charts/tables that should be added to our India Solar Intelligence Terminal database. Cite `[Page X]`.
+
+Return STRICT JSON:
+{{
+  "summary": "3-4 bullet executive digest",
+  "claims": [
+    {{
+      "id": "SHORT_UNIQUE_ID",
+      "claim": "Testable quantitative claim (e.g. India solar additions FY28E = 50 GW)",
+      "metric": "e.g. demand_gw / cell_supply_gw / margin_pct / policy",
+      "horizon": "e.g. FY27E / FY28E / 2030",
+      "value": "...",
+      "citation": "[Page X]"
+    }}
+  ],
+  "suggested_charts": [
+    {{"title": "...", "chart_type": "bar/line/waterfall/scatter/table", "why_useful": "...", "data_fields": "...", "source": "{publisher} ({publish_date})"}}
+  ],
+  "proposed_db_updates": [
+    {{"target_file": "demand_supply_bridge.json or policy_events.json", "entity_id": "SECTOR", "field": "...", "current_value": "Check site", "proposed_value": "...", "citation": "[{publisher} | {publish_date} | p.X]"}}
+  ]
+}}
+"""
+    client = genai.Client(api_key=api_key)
+    if scanned_fallback:
+        contents = [types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf"), prompt]
+    else:
+        doc_text = "\n\n".join(f"--- PAGE {p} ---\n{t[:6000]}" for p, t in pages if t.strip())
+        if len(doc_text) > 120000:
+            doc_text = doc_text[:120000]
+        contents = f"{prompt}\n\nDOCUMENT TEXT:\n{doc_text}"
+
+    resp = client.models.generate_content(model=model_name, contents=contents)
+    parsed = _extract_json_block(resp.text or "{}")
+
+    claims_db = _load_json(CLAIMS_FILE, {"claims": []})
+    existing_ids = {c.get("id") for c in claims_db.get("claims", [])}
+    added = 0
+    for c in parsed.get("claims") or []:
+        cid = c.get("id") or f"CLM_{len(claims_db['claims'])+1}"
+        if cid in existing_ids:
+            cid = f"{cid}_{publish_date[-4:]}"
+        claims_db.setdefault("claims", []).append({
+            "id": cid,
+            "paper_title": title,
+            "publisher": publisher,
+            "publish_date": publish_date,
+            "claim": c.get("claim", ""),
+            "metric": c.get("metric", ""),
+            "horizon": c.get("horizon", ""),
+            "value": c.get("value", ""),
+            "citation": c.get("citation", ""),
+            "status": "Open",
+            "verification_notes": [],
+        })
+        added += 1
+    _save_json(CLAIMS_FILE, claims_db)
+
+    proposals = [
+        {"id": f"ppr_{doc_id}_{i+1}", "created_at_ist": _now_ist(), "status": "PENDING", **p}
+        for i, p in enumerate(parsed.get("proposed_db_updates") or [])
+    ]
+    charts = [
+        {"id": f"chp_{doc_id}_{i+1}", "created_at_ist": _now_ist(), "status": "PENDING", **ch}
+        for i, ch in enumerate(parsed.get("suggested_charts") or [])
+    ]
+    _append_pending(proposals, [], charts)
+
+    append_changelog(
+        action="INGEST_RESEARCH_PAPER",
+        target_file="research_claims.json + pending_updates.json",
+        entity="SECTOR",
+        summary=f"Ingested '{title}' ({publisher}, {publish_date}). Added {added} permanent claims & {len(charts)} chart suggestions.",
+    )
+
+    return {
+        "doc_id": doc_id,
+        "pages": len(pages),
+        "chunks_indexed": chunk_count,
+        "claims_added": added,
+        "charts_suggested": len(charts),
+        "summary": parsed.get("summary", ""),
     }
