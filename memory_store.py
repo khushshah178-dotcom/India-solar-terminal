@@ -231,9 +231,6 @@ def query_topic_entries(
         if company_id and company_id != "ALL":
             where.append("company_id = ?")
             params.append(company_id)
-        if period and period != "ALL":
-            where.append("period = ?")
-            params.append(period)
         if category and category != "ALL":
             where.append("category = ?")
             params.append(category)
