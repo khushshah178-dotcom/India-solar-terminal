@@ -1,11 +1,12 @@
 """
-India Solar Intelligence Terminal v1.3
+India Solar Intelligence Terminal v1.4
 8-Tab Clean Light Institutional Research Desk
 Append-Only / Zero-Deletion Philosophy · Local-First JSON + SQLite FTS5
 """
 
 from __future__ import annotations
 
+import email.utils
 import json
 import os
 import re as _re
@@ -58,8 +59,12 @@ st.markdown(
     }
     .stApp { background-color: #f8fafc; }
     section[data-testid="stSidebar"] { background-color: #ffffff; border-right: 1px solid #e2e8f0; }
-    .block-container { padding-top: 1.05rem; padding-bottom: 2rem; max-width: 1480px; }
+    .block-container { padding-top: 1.0rem; padding-bottom: 2rem; max-width: 1480px; }
     .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Hide hover anchor link icons next to headings */
+    [data-testid="stHeaderActionElements"] { display: none !important; }
+    h1 a, h2 a, h3 a, h4 a { display: none !important; }
 
     span[data-baseweb="tag"] {
         background-color: #e0f2fe !important;
@@ -73,25 +78,26 @@ st.markdown(
         background: #ffffff;
         border: 1px solid #cbd5e1;
         border-radius: 10px;
-        padding: 12px 15px;
-        margin-bottom: 8px;
+        padding: 11px 14px;
+        margin-bottom: 6px;
         box-shadow: 0 1px 2px rgba(15,23,42,0.04);
     }
-    .kpi-label { font-size: 11px; color: #475569; font-weight: 600; text-transform: uppercase; letter-spacing: 0.45px; margin-bottom: 4px; }
-    .kpi-val { font-size: 24px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; line-height: 1.15; }
-    .kpi-sub { font-size: 11.5px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-label { font-size: 10.5px; color: #475569; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+    .kpi-val { font-size: 22px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .kpi-sub { font-size: 11px; margin-top: 3px; font-variant-numeric: tabular-nums; color: #475569; }
 
     .hz-card {
         background: #ffffff;
         border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        padding: 8px 10px;
+        border-radius: 9px;
+        padding: 9px 7px;
         text-align: center;
         box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+        height: 100%;
     }
-    .hz-lbl { font-size: 10.5px; color: #475569; font-weight: 700; letter-spacing: 0.4px; }
-    .hz-val { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 2px 0; }
-    .hz-sub { font-size: 10px; color: #64748b; font-variant-numeric: tabular-nums; line-height: 1.25; }
+    .hz-lbl { font-size: 10px; color: #475569; font-weight: 700; letter-spacing: 0.35px; text-transform: uppercase; }
+    .hz-val { font-size: 15.5px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 3px 0; }
+    .hz-sub { font-size: 9.8px; color: #64748b; font-variant-numeric: tabular-nums; line-height: 1.3; }
 
     .pos { color: #15803d; font-weight: 600; }
     .neg { color: #dc2626; font-weight: 600; }
@@ -115,7 +121,7 @@ st.markdown(
         border: 1px solid #cbd5e1;
         border-radius: 10px;
         padding: 12px 15px;
-        margin-bottom: 10px;
+        margin-bottom: 9px;
         color: #0f172a !important;
         box-shadow: 0 1px 2px rgba(15,23,42,0.04);
     }
@@ -128,15 +134,17 @@ st.markdown(
         display: inline-block;
         padding: 2px 8px;
         border-radius: 999px;
-        font-size: 10.5px;
+        font-size: 10px;
         font-weight: 700;
         margin-right: 4px;
+        vertical-align: middle;
     }
     .pill-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .pill-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
     .pill-amber { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .pill-blue { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
     .pill-slate { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .pill-outlay { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; font-size: 10.5px; }
 
     [data-testid="stElementToolbar"] { display: none !important; }
 
@@ -195,6 +203,7 @@ def load_jsonl(filename: str) -> list[dict]:
 def src_caption(text: str) -> None:
     html = _re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r'<a href="\2" target="_blank">\1</a>', text)
     html = _re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html)
+    html = _re.sub(r"(?<!\*)\*([^*]+?)\*(?!\*)", r"<i>\1</i>", html)
     html = _re.sub(r"`([^`]+)`", r"<code>\1</code>", html)
     st.markdown(f'<div class="src-cap">{html}</div>', unsafe_allow_html=True)
 
@@ -214,6 +223,20 @@ def fmt_cell(v: Any) -> str:
     if isinstance(v, (int, float)):
         return f"{v:g}"
     return str(v)
+
+
+def fmt_human_date(d: str | None) -> str:
+    """Converts YYYY-MM-DD to '1 Apr 2021' so dates are never misread."""
+    if not d:
+        return "—"
+    s = str(d).strip()
+    if _re.match(r"^\d{4}-\d{2}-\d{2}$", s):
+        try:
+            dt = datetime.strptime(s, "%Y-%m-%d")
+            return f"{dt.day} {dt.strftime('%b %Y')}"
+        except Exception:
+            pass
+    return s
 
 
 def is_stale(date_str: str | None, days: int = 90) -> bool:
@@ -247,36 +270,107 @@ def build_data_bundle_zip() -> bytes:
 
 
 @st.cache_data(ttl=1800, show_spinner=False)
-def fetch_policy_rss(query: str, max_items: int = 6) -> list[dict[str, str]]:
-    url = f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&hl=en-IN&gl=IN&ceid=IN:en"
+def fetch_policy_rss(query: str, window: str = "30d", max_items: int = 20) -> list[dict[str, Any]]:
+    q_full = f"{query} when:{window}" if window else query
+    url = f"https://news.google.com/rss/search?q={urllib.parse.quote(q_full)}&hl=en-IN&gl=IN&ceid=IN:en"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     try:
-        with urllib.request.urlopen(req, timeout=8) as resp:
+        with urllib.request.urlopen(req, timeout=10) as resp:
             xml_bytes = resp.read()
         root = ET.fromstring(xml_bytes)
         items = []
         for item in root.findall(".//item")[:max_items]:
             title = (item.findtext("title") or "").strip()
             link = (item.findtext("link") or "").strip()
-            pub_date = (item.findtext("pubDate") or "").strip()
+            pub_raw = (item.findtext("pubDate") or "").strip()
             source = (item.findtext("source") or "Google News").strip()
+            ts = 0.0
+            pub_clean = pub_raw[:16]
+            if pub_raw:
+                try:
+                    dt_parsed = email.utils.parsedate_to_datetime(pub_raw)
+                    ts = dt_parsed.timestamp()
+                    pub_clean = f"{dt_parsed.day} {dt_parsed.strftime('%b %Y')}"
+                except Exception:
+                    pass
             if title and link:
                 items.append({
                     "title": title,
                     "link": link,
-                    "pub_date": pub_date[:16] if pub_date else "",
+                    "pub_date": pub_clean,
+                    "ts": ts,
                     "source": source,
                 })
+        # Strictly newest-first
+        items.sort(key=lambda x: x["ts"], reverse=True)
         return items
     except Exception:
         return []
 
 
+def kpi_card(col, label: str, val: str, sub: str = "", sub_cls: str = "mut") -> None:
+    col.markdown(
+        f"<div class='kpi-card'><div class='kpi-label'>{label}</div>"
+        f"<div class='kpi-val'>{val}</div>"
+        f"<div class='kpi-sub {sub_cls}'>{sub}</div></div>",
+        unsafe_allow_html=True,
+    )
+
+
+@st.dialog("Scheme Deep Brief", width="large")
+def show_scheme_modal(e: dict[str, Any]) -> None:
+    stt = e.get("status", "ACTIVE")
+    pcls = {"ACTIVE": "pill-green", "RESTARTING": "pill-blue", "UPCOMING": "pill-amber", "PAUSED": "pill-red", "WATCH": "pill-red"}.get(stt, "pill-slate")
+    badge = e.get("outlay_badge") or e.get("budget_outlay", "")
+    st.markdown(
+        f"<span class='pill {pcls}'>{stt}</span> "
+        f"<span class='pill pill-slate'>{e.get('category', '')}</span> "
+        f"<span class='pill pill-outlay'>{badge}</span>",
+        unsafe_allow_html=True,
+    )
+    st.markdown(f"### {e.get('title', '')}")
+
+    m1, m2, m3, m4 = st.columns(4)
+    kpi_card(m1, "Outlay / Type", e.get("budget_outlay", "—"), "")
+    kpi_card(m2, "Start Date", fmt_human_date(e.get("date")), "")
+    kpi_card(m3, "End / Next Cutoff", fmt_human_date(e.get("end_date", "Ongoing")), e.get("end_note", ""))
+    kpi_card(m4, "Target", e.get("target_capacity", "—"), "")
+
+    if e.get("actual_delivered"):
+        st.info(f"**Actual Delivered So Far:** {e['actual_delivered']}")
+
+    st.markdown("#### Why It Matters (Plain-English Brief)")
+    st.write(e.get("why_it_matters") or e.get("summary", ""))
+
+    if e.get("tiers_or_mechanics"):
+        st.markdown("#### How It Works — Tiers & Mechanics")
+        for b in e["tiers_or_mechanics"]:
+            st.markdown(f"- {b}")
+
+    wc1, wc2 = st.columns(2)
+    with wc1:
+        st.markdown("#### Winners (Listed Tickers)")
+        st.markdown(" ".join(f"<span class='pill pill-green'>{t}</span>" for t in e.get("winners_tickers", [])) or "—", unsafe_allow_html=True)
+    with wc2:
+        st.markdown("#### Pressured (Listed Tickers)")
+        st.markdown(" ".join(f"<span class='pill pill-red'>{t}</span>" for t in e.get("pressured_tickers", [])) or "—", unsafe_allow_html=True)
+
+    if e.get("timeline"):
+        st.markdown("#### Milestone Timeline")
+        for t in e["timeline"]:
+            st.markdown(f"- **{fmt_human_date(t.get('date'))} — {t.get('event', '')}:** {t.get('note', '')}")
+
+    if e.get("risks_watch"):
+        st.markdown("#### Key Risks & What to Watch Next")
+        st.warning(e["risks_watch"])
+
+    if e.get("source_url"):
+        st.markdown(f"🔗 **Official Source:** [{e.get('source', 'Open Official Document')}]({e['source_url']})")
+
+
 def render_topic_matrix(company_id: str | None = None) -> None:
-    """Renders Quarter-by-Quarter 12-Category Topic Evolution Matrix from SQLite (+ JSON fallback)."""
     rows = query_topic_entries(company_id=company_id)
     if not rows:
-        # Fallback to JSON mirror if SQLite is empty after a container reset
         t_companies = thesis_db.get("companies", {})
         keys = [company_id] if (company_id and company_id != "ALL") else list(t_companies.keys())
         for cid in keys:
@@ -288,7 +382,6 @@ def render_topic_matrix(company_id: str | None = None) -> None:
 
     tdf = pd.DataFrame(rows)
     quarters = sorted(tdf["quarter"].dropna().unique().tolist(), reverse=True)
-    # Build pivot: Rows = 12 Categories, Columns = Quarters
     matrix_rows = []
     for cat in RUBRIC_CATEGORIES:
         rdict: dict[str, str] = {"Category (12-Point Rubric)": cat}
@@ -311,8 +404,7 @@ def render_topic_matrix(company_id: str | None = None) -> None:
                 rdict[q] = " | ".join(parts)
         matrix_rows.append(rdict)
 
-    mdf = pd.DataFrame(matrix_rows)
-    st.dataframe(mdf, use_container_width=True, hide_index=True, height=440)
+    st.dataframe(pd.DataFrame(matrix_rows), use_container_width=True, hide_index=True, height=440)
 
 
 # --- Load Datasets ---
@@ -340,7 +432,6 @@ last_trade_date = prices_db.get("last_date") or (
     next((s.get("last_date") for s in prices_db.get("stocks", []) if s.get("last_date")), "N/A")
 )
 
-# Dual utilization note overrides (FY26 full-year vs. latest quarterly note)
 LATEST_QTR_UTIL_NOTES = {
     "WAAREEENER": {"qtr": "Q2 FY27", "util_pct": 55.0, "note": "User Q2 FY27 note (~55% Indian capacity util vs 71% FY26 full-year)."},
 }
@@ -348,7 +439,7 @@ LATEST_QTR_UTIL_NOTES = {
 # --- Sidebar ---
 with st.sidebar:
     st.markdown("### ☀️ India Solar Terminal")
-    st.caption("v1.3 · Clean Light Research Desk · Append-Only DB")
+    st.caption("v1.4 · Clean Light Research Desk · Append-Only DB")
 
     gemini_model = st.selectbox(
         "Gemini Model",
@@ -382,7 +473,7 @@ with st.sidebar:
     )
 
 # --- Header ---
-st.markdown("## India Solar Intelligence Terminal <span class='pill pill-blue'>v1.3 LIVE</span>", unsafe_allow_html=True)
+st.markdown("## India Solar Intelligence Terminal <span class='pill pill-blue'>v1.4 LIVE</span>", unsafe_allow_html=True)
 
 tabs = st.tabs([
     "1. Overview & Value Chain",
@@ -399,11 +490,10 @@ tabs = st.tabs([
 # TAB 1: OVERVIEW & FULL 22-STOCK VALUE CHAIN
 # ==============================================================================
 with tabs[0]:
-    st.markdown("### Animated Sun-to-Grid Value Chain")
-    src_caption("**Interactive Diagram:** Plain-English solar economics &bull; Click **Solar Panel** to expand Quartz &rarr; Polysilicon &rarr; Ingot &rarr; Wafer &rarr; Cell &rarr; Module")
-    components.html(SUN_TO_GRID_HTML, height=455, scrolling=False)
+    st.markdown("### Interactive Sun-to-Grid Value Chain")
+    src_caption("**Click any node** for animated mini-diagrams, cost stacks, *Inverter vs. Transformer* comparison & listed Indian tickers · Try the **Day / Night** button!")
+    components.html(SUN_TO_GRID_HTML, height=580, scrolling=False)
 
-    # 1) 10 Manufacturing & Ancillary (Full Width)
     st.markdown("### 1. Manufacturing & Ancillary Universe (10 Stocks)")
     src_caption(
         f"**Source:** Screener.in, press releases & company disclosures (as of `{capacity_db.get('as_of_date', 'N/A')}`) · "
@@ -463,16 +553,10 @@ with tabs[0]:
                 return "color: #64748b;"
             return ""
 
-        st.dataframe(
-            mfg_df.style.map(style_capacity),
-            use_container_width=True,
-            hide_index=True,
-            height=385,
-        )
+        st.dataframe(mfg_df.style.map(style_capacity), use_container_width=True, hide_index=True, height=385)
 
-    # 2) 4 Renewable IPP Developers (Full Width)
     st.markdown("### 2. Renewable IPP Developers — Deployed BESS (4 Stocks)")
-    src_caption("**Source:** Screener.in (Dec 2026) · Note: IPP storage is **Deployed MWh** (distinct from Mfg **GWh**) · Live close as of `" + last_trade_date + "`")
+    src_caption(f"**Source:** Screener.in (Dec 2026) · Note: IPP storage is **Deployed MWh** (distinct from Mfg **GWh**) · Live close as of `{last_trade_date}`")
     ipp_rows = capacity_db.get("ipp", [])
     if ipp_rows:
         st.dataframe(
@@ -496,7 +580,6 @@ with tabs[0]:
             hide_index=True,
         )
 
-    # 3) 8 EPC, Grid & Pumps (Full Width)
     st.markdown("### 3. Solar EPC, Grid Transformers & Agri-Pumps (8 Stocks)")
     src_caption(f"**Source:** `companies.json` + Yahoo Finance (`yfinance`, close as of `{last_trade_date}`) · Completes the full **22-stock** tracked universe")
     other_layers = {"Solar EPC & O&M", "Grid & Transformers", "Pumps & BOS"}
@@ -522,8 +605,6 @@ with tabs[0]:
             hide_index=True,
         )
 
-    st.info("📊 **India Overcapacity vs. Demand Bridge (GW/yr)** chart moved to **Tab 4: Policy & Schemes** so Tab 1 focuses purely on the full 22-stock universe.")
-
     with st.expander("📜 Append-Only Capacity History Timeline (`capacity_history.jsonl`)"):
         src_caption("**Zero-Deletion Log:** Every approved capacity change is appended permanently with Indian FY `quarter` and old → new values.")
         if history_rows:
@@ -535,7 +616,7 @@ with tabs[0]:
 
 
 # ==============================================================================
-# TAB 2: DESK BRIEF & MARKET PULSE
+# TAB 2: DESK BRIEF & MARKET PULSE (SINGLE 9-CARD ROW — ZERO DUPLICATES)
 # ==============================================================================
 with tabs[1]:
     sub_indices = prices_db.get("sub_indices", {})
@@ -557,13 +638,13 @@ with tabs[1]:
         "3Y / 5Y Display Mode",
         options=["Absolute %", "CAGR %"],
         horizontal=True,
-        help="Applies to 3Y & 5Y returns in both the Return Horizon Strip below and the Universe Leaderboard table.",
+        help="Applies to 3Y & 5Y returns in both the KPI strip below and the Universe Leaderboard table.",
     )
 
     stats = sub_indices.get(sub_choice, prices_db.get("solar_index_stats", {}))
     all_stats = prices_db.get("solar_index_stats", {})
 
-    # Top 1D Movers Strip with explicit live date
+    # Top 1D Movers Strip
     if stocks_raw:
         top_strip = sorted(
             [s for s in stocks_raw if s.get("status") in ("OK", "IPO_LT_50D") and s.get("ret_1d") is not None],
@@ -581,29 +662,7 @@ with tabs[1]:
                 unsafe_allow_html=True,
             )
 
-    def kpi_card(col, label, val, sub, sub_cls="mut"):
-        col.markdown(
-            f"<div class='kpi-card'><div class='kpi-label'>{label}</div>"
-            f"<div class='kpi-val'>{val}</div>"
-            f"<div class='kpi-sub {sub_cls}'>{sub}</div></div>",
-            unsafe_allow_html=True,
-        )
-
-    # 4 Headline KPI Cards
-    k1, k2, k3, k4 = st.columns(4)
-    r1m, b1m = stats.get("ret_1m"), stats.get("nifty500_ret_1m")
-    kpi_card(k1, "Sub-Index (1M)", fmt_pct(r1m), f"vs Nifty 500: {fmt_pct(b1m)} · N50: {fmt_pct(stats.get('nifty50_ret_1m'))}", "pos" if (r1m or 0) >= (b1m or 0) else "neg")
-    r1y, b1y = stats.get("ret_1y"), stats.get("nifty500_ret_1y")
-    kpi_card(k2, "Sub-Index (1Y)", fmt_pct(r1y), f"Nifty 500: {fmt_pct(b1y)} · N50: {fmt_pct(stats.get('nifty50_ret_1y'))}", "pos" if (r1y or 0) >= (b1y or 0) else "neg")
-    dd = stats.get("drawdown_52w_pct")
-    kpi_card(k3, "Drawdown vs 52W High", fmt_pct(dd), f"3M: {fmt_pct(stats.get('ret_3m'))} · 6M: {fmt_pct(stats.get('ret_6m'))}", "neg" if (dd or 0) <= -15 else "amb")
-    b50 = all_stats.get("pct_above_50dma")
-    cnt50, tot50 = all_stats.get("above_50dma_count", 0), all_stats.get("dma50_total", 0)
-    univ_tot = all_stats.get("universe_count", len(companies))
-    note_dma = f"{cnt50}/{tot50} stocks" + (f" ({univ_tot - tot50} IPO<50d)" if tot50 < univ_tot else "")
-    kpi_card(k4, "Breadth (>50-DMA)", f"{b50:.0f}%" if b50 is not None else "—", f"{note_dma} · >200-DMA: {all_stats.get('pct_above_200dma', '—')}%", "pos" if (b50 or 0) >= 50 else "neg")
-
-    # NEW v1.3: Return Horizon Strip (1D | 1M | 3M | 6M | 1Y | 3Y | 5Y)
+    # ONE SINGLE 9-CARD ROW (zero repeated 1M / 3M / 6M / 1Y!)
     tot_const = stats.get("total_constituents") or {"all_22": 22, "mfg_10": 10, "epc_ipp_9": 9}[sub_choice]
     horizons = [
         ("1D", "ret_1d", "nifty500_ret_1d", "n_1d", 1),
@@ -614,17 +673,11 @@ with tabs[1]:
         (f"3Y {'CAGR' if ret_mode=='CAGR %' else 'Abs'}", "cagr_3y" if ret_mode == "CAGR %" else "ret_3y", "nifty500_cagr_3y" if ret_mode == "CAGR %" else "nifty500_ret_3y", "n_3y", 756),
         (f"5Y {'CAGR' if ret_mode=='CAGR %' else 'Abs'}", "cagr_5y" if ret_mode == "CAGR %" else "ret_5y", "nifty500_cagr_5y" if ret_mode == "CAGR %" else "nifty500_ret_5y", "n_5y", 1260),
     ]
-    hcols = st.columns(7)
-    for col, (lbl, skey, bkey, nkey, lb_days) in zip(hcols, horizons):
+    hcols = st.columns(9)
+    for col, (lbl, skey, bkey, nkey, lb_days) in zip(hcols[:7], horizons):
         sval = stats.get(skey)
         bval = stats.get(bkey)
         n_val = stats.get(nkey)
-        if n_val is None and stocks_raw:
-            n_val = sum(1 for s in stocks_raw if s.get("history_days", 0) > lb_days and (
-                sub_choice == "all_22"
-                or (sub_choice == "mfg_10" and (s.get("bucket") or s.get("layer")) in {"Integrated Cell & Module", "Module & Ancillary"})
-                or (sub_choice == "epc_ipp_9" and (s.get("bucket") or s.get("layer")) in {"Solar EPC & O&M", "Renewable IPP"})
-            ))
         cls = "pos" if (sval is not None and sval >= 0) else ("neg" if (sval is not None and sval < 0) else "mut")
         col.markdown(
             f"<div class='hz-card'>"
@@ -635,9 +688,30 @@ with tabs[1]:
             unsafe_allow_html=True,
         )
 
+    dd = stats.get("drawdown_52w_pct")
+    dd_cls = "neg" if (dd is not None and dd <= -15) else "amb"
+    hcols[7].markdown(
+        f"<div class='hz-card'>"
+        f"<div class='hz-lbl'>DD 52W</div>"
+        f"<div class='hz-val {dd_cls}'>{fmt_pct(dd)}</div>"
+        f"<div class='hz-sub'>vs 52W High<br>Sub-Index</div>"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
+    b50 = all_stats.get("pct_above_50dma")
+    cnt50, tot50 = all_stats.get("above_50dma_count", 0), all_stats.get("dma50_total", 0)
+    b50_cls = "pos" if (b50 or 0) >= 50 else "neg"
+    hcols[8].markdown(
+        f"<div class='hz-card'>"
+        f"<div class='hz-lbl'>&gt;50-DMA</div>"
+        f"<div class='hz-val {b50_cls}'>{f'{b50:.0f}%' if b50 is not None else '—'}</div>"
+        f"<div class='hz-sub'>{cnt50}/{tot50} stocks<br>&gt;200D: {all_stats.get('pct_above_200dma', '—')}%</div>"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
+
     st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
 
-    # 2-column split: Chart left, Desk Alerts + Winners/Losers right
     left, right = st.columns([1.6, 1])
     with left:
         st.markdown("#### Equal-Weight Solar Index vs. Nifty 500 & Nifty 50")
@@ -711,7 +785,6 @@ with tabs[1]:
                 for s in worst:
                     st.markdown(f"**{s['id']}** <span class='neg'>{s['ret_1d']:+.2f}%</span>", unsafe_allow_html=True)
 
-    # Full Leaderboard Table with compact column widths + Vol/20D formatted as 0.54x
     st.markdown("#### Universe Leaderboard")
     src_caption(f"**Live:** Yahoo Finance (`yfinance`, close as of `{last_trade_date}`) · `—` shown honestly for recent IPOs with <3Y / <5Y history · Filtered by sidebar layers")
     if stocks_raw:
@@ -824,23 +897,39 @@ with tabs[2]:
             "[IMARC Group (Dec 2026)](https://www.imarcgroup.com/polysilicon-price-trend) · "
             "**Editable History:** `data/input_prices.csv` (**Append-Only**)"
         )
-        unit_mode = st.radio("Display Currency for Module / Cell", options=["₹/W", "$/W"], horizontal=True)
+        curr_mode = st.radio(
+            "Display Currency (updates KPIs, Both Charts & Table)",
+            options=["INR (₹)", "USD ($)", "Both (₹ & $)"],
+            horizontal=True,
+        )
         if not input_df.empty:
             pdf = input_df.copy()
+            pdf["poly_inr_kg"] = pdf["polysilicon_usd_kg"] * pdf["usd_inr"]
             pdf["global_mod_inr_w"] = pdf["module_global_usd_w"] * pdf["usd_inr"]
             pdf["cell_inr_w"] = pdf["topcon_cell_usd_w"] * pdf["usd_inr"]
             pdf["dcr_mod_usd_w"] = pdf["india_dcr_module_inr_w"] / pdf["usd_inr"]
             pdf["dcr_prem_inr_w"] = pdf["india_dcr_module_inr_w"] - pdf["global_mod_inr_w"]
+            pdf["dcr_prem_usd_w"] = pdf["dcr_mod_usd_w"] - pdf["module_global_usd_w"]
             pdf["dcr_prem_pct"] = (pdf["dcr_prem_inr_w"] / pdf["global_mod_inr_w"]) * 100.0
 
             latest = pdf.iloc[-1]
             m1, m2, m3 = st.columns(3)
-            m1.metric("Polysilicon Spot", f"${latest['polysilicon_usd_kg']:.2f}/kg", "Bernreuter Dec '26", delta_color="off")
-            m2.metric("DCR Premium (₹/W)", f"₹{latest['dcr_prem_inr_w']:.2f}/W", f"+{latest['dcr_prem_pct']:.1f}% vs Global", delta_color="off")
-            m3.metric("TOPCon Cell", f"${latest['topcon_cell_usd_w']:.3f}/W", f"₹{latest['cell_inr_w']:.2f}/W", delta_color="off")
+            if curr_mode == "INR (₹)":
+                kpi_card(m1, "Polysilicon Spot", f"₹{latest['poly_inr_kg']:,.0f}/kg", f"Bernreuter Dec '26 (${latest['polysilicon_usd_kg']:.2f}/kg)")
+                kpi_card(m2, "DCR Premium", f"₹{latest['dcr_prem_inr_w']:.2f}/W", f"+{latest['dcr_prem_pct']:.1f}% vs Global")
+                kpi_card(m3, "TOPCon Cell", f"₹{latest['cell_inr_w']:.2f}/W", f"${latest['topcon_cell_usd_w']:.3f}/W spot")
+            elif curr_mode == "USD ($)":
+                kpi_card(m1, "Polysilicon Spot", f"${latest['polysilicon_usd_kg']:.2f}/kg", "Bernreuter Dec '26")
+                kpi_card(m2, "DCR Premium", f"${latest['dcr_prem_usd_w']:.3f}/W", f"+{latest['dcr_prem_pct']:.1f}% vs Global")
+                kpi_card(m3, "TOPCon Cell", f"${latest['topcon_cell_usd_w']:.3f}/W", f"₹{latest['cell_inr_w']:.2f}/W equiv")
+            else:
+                kpi_card(m1, "Polysilicon Spot", f"${latest['polysilicon_usd_kg']:.2f}/kg", f"₹{latest['poly_inr_kg']:,.0f}/kg · Bernreuter Dec '26")
+                kpi_card(m2, "DCR Premium", f"₹{latest['dcr_prem_inr_w']:.2f}/W", f"${latest['dcr_prem_usd_w']:.3f}/W (+{latest['dcr_prem_pct']:.1f}%)")
+                kpi_card(m3, "TOPCon Cell", f"${latest['topcon_cell_usd_w']:.3f}/W", f"₹{latest['cell_inr_w']:.2f}/W")
 
+            show_inr_chart = curr_mode in ("INR (₹)", "Both (₹ & $)")
             fig_p = go.Figure()
-            if unit_mode == "₹/W":
+            if show_inr_chart:
                 fig_p.add_trace(go.Scatter(x=pdf["month"], y=pdf["india_dcr_module_inr_w"], name="India DCR Module (₹/W)", line=dict(color="#f59e0b", width=2.5), mode="lines+markers"))
                 fig_p.add_trace(go.Scatter(x=pdf["month"], y=pdf["global_mod_inr_w"], name="Global Module (₹/W)", line=dict(color="#0284c7", width=2.2), mode="lines+markers"))
                 fig_p.add_trace(go.Scatter(x=pdf["month"], y=pdf["cell_inr_w"], name="TOPCon Cell (₹/W)", line=dict(color="#16a34a", width=2), mode="lines+markers"))
@@ -854,31 +943,33 @@ with tabs[2]:
                 template="plotly_white",
                 paper_bgcolor="#ffffff",
                 plot_bgcolor="#ffffff",
-                height=290,
+                height=280,
                 margin=dict(l=35, r=15, t=44, b=28),
                 legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, font=dict(size=10.5)),
                 yaxis_title=ytitle,
             )
             st.plotly_chart(fig_p, use_container_width=True)
 
-            # Mini Polysilicon ($/kg) companion chart
+            # Mini Polysilicon chart synced to currency toggle!
             fig_poly = go.Figure()
+            poly_y = pdf["poly_inr_kg"] if show_inr_chart else pdf["polysilicon_usd_kg"]
+            poly_unit = "₹/kg" if show_inr_chart else "$/kg"
             fig_poly.add_trace(go.Scatter(
-                x=pdf["month"], y=pdf["polysilicon_usd_kg"],
-                name="Polysilicon ($/kg)",
+                x=pdf["month"], y=poly_y,
+                name=f"Polysilicon ({poly_unit})",
                 line=dict(color="#7c3aed", width=2.2),
                 fill="tozeroy",
                 fillcolor="rgba(124,58,237,0.08)",
                 mode="lines+markers",
             ))
             fig_poly.update_layout(
-                title=dict(text="Polysilicon Spot Trend ($/kg) — Bernreuter / IMARC", font=dict(size=12, color="#0f172a")),
+                title=dict(text=f"Polysilicon Spot Trend ({poly_unit}) — Bernreuter / IMARC", font=dict(size=12, color="#0f172a")),
                 template="plotly_white",
                 paper_bgcolor="#ffffff",
                 plot_bgcolor="#ffffff",
                 height=180,
                 margin=dict(l=35, r=15, t=34, b=24),
-                yaxis_title="$/kg",
+                yaxis_title=poly_unit,
             )
             st.plotly_chart(fig_poly, use_container_width=True)
 
@@ -896,7 +987,41 @@ with tabs[2]:
                     except Exception as e:
                         st.error(f"Could not append CSV: {e}")
 
-            st.dataframe(pdf[["month", "polysilicon_usd_kg", "topcon_cell_usd_w", "module_global_usd_w", "india_dcr_module_inr_w", "usd_inr", "source_note"]], use_container_width=True, hide_index=True, height=210)
+            # Clean human-readable price table synced with currency toggle
+            if curr_mode == "INR (₹)":
+                tbl_df = pd.DataFrame({
+                    "Month": pdf["month"],
+                    "Polysilicon (₹/kg)": pdf["poly_inr_kg"].round(0),
+                    "TOPCon Cell (₹/W)": pdf["cell_inr_w"].round(2),
+                    "Global Module (₹/W)": pdf["global_mod_inr_w"].round(2),
+                    "India DCR (₹/W)": pdf["india_dcr_module_inr_w"].round(2),
+                    "USD/INR": pdf["usd_inr"],
+                    "Source": pdf["source_note"],
+                })
+            elif curr_mode == "USD ($)":
+                tbl_df = pd.DataFrame({
+                    "Month": pdf["month"],
+                    "Polysilicon ($/kg)": pdf["polysilicon_usd_kg"].round(2),
+                    "TOPCon Cell ($/W)": pdf["topcon_cell_usd_w"].round(3),
+                    "Global Module ($/W)": pdf["module_global_usd_w"].round(3),
+                    "India DCR ($/W)": pdf["dcr_mod_usd_w"].round(3),
+                    "USD/INR": pdf["usd_inr"],
+                    "Source": pdf["source_note"],
+                })
+            else:
+                tbl_df = pd.DataFrame({
+                    "Month": pdf["month"],
+                    "Poly ($/kg)": pdf["polysilicon_usd_kg"].round(2),
+                    "Poly (₹/kg)": pdf["poly_inr_kg"].round(0),
+                    "Cell ($/W)": pdf["topcon_cell_usd_w"].round(3),
+                    "Cell (₹/W)": pdf["cell_inr_w"].round(2),
+                    "Global ($/W)": pdf["module_global_usd_w"].round(3),
+                    "India DCR (₹/W)": pdf["india_dcr_module_inr_w"].round(2),
+                    "India DCR ($/W)": pdf["dcr_mod_usd_w"].round(3),
+                    "USD/INR": pdf["usd_inr"],
+                    "Source": pdf["source_note"],
+                })
+            st.dataframe(tbl_df, use_container_width=True, hide_index=True, height=220)
 
     with right_p:
         st.markdown("### Company-Preset FY28E Projected EBITDA Simulator")
@@ -987,9 +1112,10 @@ with tabs[3]:
     st.markdown("### Policy, Schemes & Regulatory Intelligence Desk")
     src_caption("**Official Sources:** MNRE, PIB, CBIC (Union Budget 2025-26), Rajya Sabha replies & Energy Solutions Intelligence (Dec 2026)")
 
-    # BLOCK 1: Live Policy News Strip (Google News RSS)
-    with st.expander("📡 Live Policy News Radar (Google News RSS — Cached 30 min · Send to Tab 8 Inbox)", expanded=True):
-        rss_topic = st.selectbox(
+    # BLOCK 1: Live Policy News Strip with Date Filter & Newest-First Sort
+    with st.expander("📡 Live Policy News Radar (Google News RSS — Auto-Refresh 30 min · Send to Tab 8 Inbox)", expanded=True):
+        rc1, rc2 = st.columns([2.2, 1])
+        rss_topic = rc1.selectbox(
             "Track Policy Keyword",
             options=[
                 "PM-KUSUM solar scheme India",
@@ -1001,20 +1127,33 @@ with tabs[3]:
             ],
             index=0,
         )
-        rss_items = fetch_policy_rss(rss_topic, max_items=5)
+        rss_window = rc2.selectbox(
+            "Date Window",
+            options=["1d", "3d", "7d", "30d", "90d"],
+            format_func=lambda w: {"1d": "Last 24 Hours", "3d": "Last 3 Days", "7d": "Last 7 Days", "30d": "Last 30 Days", "90d": "Last 90 Days"}[w],
+            index=3,
+        )
+        rss_items = fetch_policy_rss(rss_topic, window=rss_window, max_items=20)
         if rss_items:
-            existing_titles = {x.get("field", "") for x in pending_db.get("proposed_updates", [])}
+            status_by_title: dict[str, str] = {}
+            for x in pending_db.get("proposed_updates", []):
+                fld = x.get("field", "")
+                st_val = x.get("status", "")
+                if st_val == "PENDING" or fld not in status_by_title:
+                    status_by_title[fld] = st_val
             for idx_n, it in enumerate(rss_items):
-                nc1, nc2 = st.columns([4.2, 1.1])
+                nc1, nc2 = st.columns([4.1, 1.2])
                 nc1.markdown(
                     f"<div class='dark-card' style='padding:7px 11px; margin-bottom:5px; font-size:12px;'>"
                     f"<a href='{it['link']}' target='_blank'>{it['title']}</a><br>"
                     f"<span style='font-size:10.5px; color:#64748b;'>{it['source']} · {it['pub_date']}</span></div>",
                     unsafe_allow_html=True,
                 )
-                already_staged = it["title"][:80] in existing_titles
-                if nc2.button("✓ In Inbox" if already_staged else "+ Send to Inbox", key=f"rss_{idx_n}_{hash(it['title']) % 9999}", disabled=already_staged):
-                    p_live = load_json("pending_updates.json", {"schema_version": "1.3", "proposed_updates": [], "contradictions": [], "suggested_charts": []})
+                prev_st = status_by_title.get(it["title"][:80])
+                is_pending = prev_st == "PENDING"
+                btn_lbl = "✓ In Inbox" if is_pending else ("↺ Re-send to Inbox" if prev_st == "DISMISSED" else "+ Send to Inbox")
+                if nc2.button(btn_lbl, key=f"rss_{rss_window}_{idx_n}_{abs(hash(it['title'])) % 99999}", disabled=is_pending, use_container_width=True):
+                    p_live = load_json("pending_updates.json", {"schema_version": "1.4", "proposed_updates": [], "contradictions": [], "suggested_charts": []})
                     p_live.setdefault("proposed_updates", []).append({
                         "id": f"pol_{int(datetime.now().timestamp())}_{idx_n}",
                         "created_at_ist": datetime.now(IST).strftime("%Y-%m-%d %H:%M IST"),
@@ -1035,27 +1174,44 @@ with tabs[3]:
                     st.toast("Sent to Tab 8: Data Inbox!")
                     st.rerun()
         else:
-            st.caption("No live RSS items returned right now (check network or try another keyword).")
+            st.caption("No live RSS items returned for this window. Try expanding to Last 30 Days or Last 90 Days.")
 
-    # BLOCK 2: Scheme Matrix & Enriched Cards
-    status_filter = st.multiselect(
+    # BLOCK 2: Sort & Filter + Matrix + 2-Column Compact Cards with Full-Detail Modal
+    pf1, pf2 = st.columns([2.2, 1.2])
+    status_filter = pf1.multiselect(
         "Filter by Status",
         options=["ACTIVE", "PAUSED", "RESTARTING", "UPCOMING", "WATCH"],
         default=["ACTIVE", "PAUSED", "RESTARTING", "UPCOMING", "WATCH"],
     )
+    sort_mode = pf2.selectbox(
+        "Sort Schemes By",
+        options=["Most Watched / Impact", "Largest Outlay (₹ Cr)", "Next Cutoff Soonest", "Newest Start Date"],
+        index=0,
+    )
     filtered_pol = [e for e in policy_events if e.get("status", "ACTIVE") in status_filter]
+    if sort_mode == "Most Watched / Impact":
+        filtered_pol.sort(key=lambda e: e.get("impact_rank", 99))
+    elif sort_mode == "Largest Outlay (₹ Cr)":
+        filtered_pol.sort(key=lambda e: -float(e.get("outlay_cr_sort", 0)))
+    elif sort_mode == "Next Cutoff Soonest":
+        def _cut_key(e):
+            ed = str(e.get("end_date", ""))
+            return ed if _re.match(r"^\d{4}-\d{2}-\d{2}$", ed) else "9999-12-31"
+        filtered_pol.sort(key=_cut_key)
+    else:
+        filtered_pol.sort(key=lambda e: str(e.get("date", "")), reverse=True)
+
     if filtered_pol:
         st.dataframe(
             pd.DataFrame([
                 {
                     "Scheme / Rule": e.get("title"),
-                    "Category": e.get("category"),
+                    "Highlight": e.get("outlay_badge") or e.get("budget_outlay"),
                     "Status": e.get("status"),
-                    "Budget / Outlay": e.get("budget_outlay"),
-                    "Target GW / GWh": e.get("target_capacity"),
+                    "Start Date": fmt_human_date(e.get("date")),
+                    "End / Next Cutoff": fmt_human_date(e.get("end_date", "Ongoing")),
                     "Actual Delivered So Far": e.get("actual_delivered", "—"),
                     "Winners": ", ".join(e.get("winners_tickers", [])),
-                    "Pressured": ", ".join(e.get("pressured_tickers", [])),
                     "Official Link": e.get("source_url", ""),
                 }
                 for e in filtered_pol
@@ -1063,49 +1219,73 @@ with tabs[3]:
             use_container_width=True,
             hide_index=True,
             height=300,
-            column_config={"Official Link": st.column_config.LinkColumn("Official Source", display_text="Open Link ↗")},
+            column_config={"Official Link": st.column_config.LinkColumn("Source", display_text="Open ↗")},
         )
-        for e in filtered_pol:
-            stt = e.get("status", "ACTIVE")
-            pcls = {"ACTIVE": "pill-green", "RESTARTING": "pill-blue", "UPCOMING": "pill-amber", "PAUSED": "pill-red", "WATCH": "pill-red"}.get(stt, "pill-slate")
-            src_url = e.get("source_url", "")
-            src_html = f"<a href='{src_url}' target='_blank'>{e.get('source', 'Official Source')} ↗</a>" if src_url else e.get("source", "")
-            winners_html = " ".join(f"<span class='pill pill-green'>{t}</span>" for t in e.get("winners_tickers", []))
-            pressured_html = " ".join(f"<span class='pill pill-red'>{t}</span>" for t in e.get("pressured_tickers", []))
-            tl_html = ""
-            if e.get("timeline"):
-                tl_items = " &nbsp;&rarr;&nbsp; ".join(f"<b>{t['date']}</b>: {t['event']}" for t in e["timeline"])
-                tl_html = f"<div style='font-size:11px; color:#475569; margin-top:5px;'><b>Timeline:</b> {tl_items}</div>"
-            st.markdown(
-                f"<div class='dark-card'>"
-                f"<span class='pill {pcls}'>{stt}</span> "
-                f"<span class='pill pill-slate'>{e.get('category', '')}</span> "
-                f"<span class='pill pill-blue'>{e.get('date', '')}</span>"
-                f"<h4 style='margin:6px 0 4px 0;'>{e.get('title', '')}</h4>"
-                f"<div style='font-size:12.5px; margin-bottom:5px;'>{e.get('summary', '')}</div>"
-                f"<div style='font-size:11.5px; margin-bottom:4px;'><b>Outlay:</b> {e.get('budget_outlay', '')} &nbsp;|&nbsp; "
-                f"<b>Target:</b> {e.get('target_capacity', '')} &nbsp;|&nbsp; "
-                f"<b>Actual Delivered:</b> {e.get('actual_delivered', '—')} &nbsp;|&nbsp; "
-                f"<b>Source:</b> {src_html}</div>"
-                f"<div style='font-size:11px;'><b>Winners:</b> {winners_html or '—'} &nbsp;&nbsp; <b>Pressured:</b> {pressured_html or '—'}</div>"
-                f"{tl_html}</div>",
-                unsafe_allow_html=True,
-            )
 
-    # BLOCK 3: Deterministic Policy Event-Study (0% AI — Pure Python) + Policy AI Analyst
+        # 2-Column Compact Card Grid + Click-to-Open Full Details Modal
+        for i in range(0, len(filtered_pol), 2):
+            cols_row = st.columns(2)
+            for j in range(2):
+                if i + j >= len(filtered_pol):
+                    continue
+                e = filtered_pol[i + j]
+                with cols_row[j]:
+                    stt = e.get("status", "ACTIVE")
+                    pcls = {"ACTIVE": "pill-green", "RESTARTING": "pill-blue", "UPCOMING": "pill-amber", "PAUSED": "pill-red", "WATCH": "pill-red"}.get(stt, "pill-slate")
+                    badge = e.get("outlay_badge") or e.get("budget_outlay", "")
+                    winners_html = " ".join(f"<span class='pill pill-green'>{t}</span>" for t in e.get("winners_tickers", [])[:5])
+                    pressured_html = " ".join(f"<span class='pill pill-red'>{t}</span>" for t in e.get("pressured_tickers", [])[:3])
+                    src_url = e.get("source_url", "")
+                    src_html = f"<a href='{src_url}' target='_blank'>{e.get('source', 'Source')} ↗</a>" if src_url else e.get("source", "")
+                    st.markdown(
+                        f"<div class='dark-card' style='margin-bottom:4px; min-height:178px;'>"
+                        f"<div style='margin-bottom:5px;'>"
+                        f"<span class='pill {pcls}'>{stt}</span>"
+                        f"<span class='pill pill-slate'>{fmt_human_date(e.get('date'))} &rarr; {fmt_human_date(e.get('end_date','Ongoing'))}</span>"
+                        f"</div>"
+                        f"<div style='font-size:14.5px; font-weight:700; color:#0f172a; margin-bottom:4px;'>"
+                        f"{e.get('title', '')} &nbsp;<span class='pill pill-outlay'>{badge}</span></div>"
+                        f"<div style='font-size:12px; color:#334155; margin-bottom:6px; line-height:1.4;'>{e.get('summary', '')}</div>"
+                        f"<div style='font-size:11px; margin-bottom:4px;'><b>Actual:</b> {e.get('actual_delivered', '—')}</div>"
+                        f"<div style='font-size:10.5px;'><b>Winners:</b> {winners_html or '—'} "
+                        f"{'&nbsp;<b>Pressured:</b> ' + pressured_html if pressured_html else ''} &nbsp;|&nbsp; {src_html}</div>"
+                        f"</div>",
+                        unsafe_allow_html=True,
+                    )
+                    if st.button("Open Full Details →", key=f"pol_det_{i+j}_{e.get('title','')[:15]}", use_container_width=True):
+                        show_scheme_modal(e)
+
+    # BLOCK 3: Policy Event-Study (Milestone Dropdown + 1D % + Exact Returns Passed to Gemini!)
     st.markdown("### Policy Event-Study (0% AI — Pure Python) & AI Impact Brief")
-    ev_c1, ev_c2 = st.columns([1.25, 1])
+    ev_c1, ev_c2 = st.columns([1.3, 1])
+    computed_ev_summary = ""
     with ev_c1:
-        ev_choice = st.selectbox("Select Scheme / Milestone for Return Study", options=[e["title"] for e in policy_events], key="ev_sel")
+        ev_titles = [e["title"] for e in (filtered_pol or policy_events)]
+        ev_choice = st.selectbox("Select Scheme", options=ev_titles, key="ev_sel_v14")
         ev_obj = next((e for e in policy_events if e["title"] == ev_choice), policy_events[0])
-        ev_date_str = st.text_input("Event Date (YYYY-MM-DD)", value=ev_obj.get("date", "2024-02-13"), key="ev_dt")
+
+        # Build Milestone Dropdown automatically from scheme timeline
+        tl_options: dict[str, str] = {}
+        for t in ev_obj.get("timeline", []):
+            lbl = f"{fmt_human_date(t.get('date'))} — {t.get('event', '')}"
+            tl_options[lbl] = t.get("date", "")
+        if not tl_options:
+            tl_options[f"{fmt_human_date(ev_obj.get('date'))} — Launch / Effective Date"] = ev_obj.get("date", "")
+        tl_options["Custom Date…"] = "CUSTOM"
+
+        ms_choice = st.selectbox("Select Milestone / Event Date", options=list(tl_options.keys()), key=f"ms_{ev_choice}")
+        if tl_options[ms_choice] == "CUSTOM":
+            ev_date_str = st.text_input("Enter Custom Date (YYYY-MM-DD)", value=ev_obj.get("date", "2024-02-13"), key=f"cust_dt_{ev_choice}")
+        else:
+            ev_date_str = tl_options[ms_choice]
+
         if stock_hist_path.exists():
             shdf = pd.read_csv(stock_hist_path, parse_dates=["date"]).set_index("date").sort_index()
             try:
                 target_dt = pd.to_datetime(ev_date_str)
                 after = shdf.loc[shdf.index >= target_dt]
                 if after.empty:
-                    st.info("Selected event date is after the latest trading close.")
+                    st.info("Selected milestone date is after the latest trading close.")
                 else:
                     t0_idx = shdf.index.get_loc(after.index[0])
                     tickers_ev = [t for t in (ev_obj.get("winners_tickers", []) + ev_obj.get("pressured_tickers", [])) if t in shdf.columns]
@@ -1115,21 +1295,23 @@ with tabs[3]:
                         p0 = shdf[tk].iloc[t0_idx]
                         if pd.isna(p0) or p0 <= 0:
                             continue
-                        rrow = {"Ticker": tk, "Base Date": after.index[0].strftime("%Y-%m-%d")}
-                        for lbl, offset in [("1W %", 5), ("1M %", 21), ("3M %", 63), ("6M %", 126)]:
+                        rrow = {"Ticker": tk, "Base Date": fmt_human_date(after.index[0].strftime("%Y-%m-%d"))}
+                        for lbl, offset in [("1D %", 1), ("1W %", 5), ("1M %", 21), ("3M %", 63), ("6M %", 126)]:
                             if t0_idx + offset < len(shdf) and pd.notna(shdf[tk].iloc[t0_idx + offset]):
                                 rrow[lbl] = f"{((shdf[tk].iloc[t0_idx + offset] / p0) - 1.0) * 100.0:+.1f}%"
                             else:
                                 rrow[lbl] = "—"
                         ev_rows.append(rrow)
                     if ev_rows:
-                        st.dataframe(pd.DataFrame(ev_rows), use_container_width=True, hide_index=True)
+                        ev_df = pd.DataFrame(ev_rows)
+                        st.dataframe(ev_df, use_container_width=True, hide_index=True)
+                        computed_ev_summary = ev_df.to_string(index=False)
                     else:
-                        st.info("Selected tickers did not have trading history on that event date (pre-IPO).")
+                        st.info("Selected tickers did not have trading history on that milestone date (pre-IPO).")
             except Exception as ex:
                 st.warning(f"Could not compute event study: {ex}")
         else:
-            st.info("Run **Daily Solar Market Update** GitHub Action once after uploading v1.3 to generate `data/prices_history_stocks.csv` for live 0%-AI Event Studies.")
+            st.info("Run **Daily Solar Market Update** GitHub Action once to generate `data/prices_history_stocks.csv` for live 0%-AI Event Studies.")
 
     with ev_c2:
         st.caption("On-Demand Policy AI Analyst (Gemini)")
@@ -1141,22 +1323,26 @@ with tabs[3]:
                 with st.spinner(f"Analyzing {ev_choice} with `{gemini_model}`..."):
                     try:
                         client = genai.Client(api_key=api_key)
+                        ret_ctx = f"\nACTUAL POST-EVENT STOCK RETURNS (0% AI Python):\n{computed_ev_summary}\n" if computed_ev_summary else ""
                         p_prompt = (
                             f"You are an Indian solar policy & equity research analyst. Give a crisp 4-bullet brief on:\n"
                             f"Scheme: {ev_obj['title']} ({ev_obj['status']})\n"
-                            f"Summary: {ev_obj['summary']}\n"
+                            f"Milestone: {ms_choice} ({fmt_human_date(ev_date_str)})\n"
+                            f"Summary: {ev_obj.get('why_it_matters', ev_obj['summary'])}\n"
                             f"Outlay: {ev_obj['budget_outlay']} | Target: {ev_obj['target_capacity']} | Actual: {ev_obj.get('actual_delivered','')}\n"
                             f"Winners: {ev_obj.get('winners_tickers', [])} | Pressured: {ev_obj.get('pressured_tickers', [])}\n"
-                            f"Cover: (1) What changed/status, (2) Why solar stocks react, (3) Who wins vs pressured, (4) Key expiry/extension catalyst to watch."
+                            f"{ret_ctx}"
+                            f"Cover: (1) What happened/changed, (2) Why the stocks moved that way (cite exact numbers above if provided), "
+                            f"(3) Who wins vs pressured, (4) Key expiry/extension catalyst to watch."
                         )
                         ai_resp = client.models.generate_content(model=gemini_model, contents=p_prompt)
                         st.markdown(f"<div class='dark-card' style='font-size:12.5px; line-height:1.5;'>{ai_resp.text}</div>", unsafe_allow_html=True)
                     except Exception as ex:
                         st.error(f"Policy AI failed: {ex}")
 
-    # BLOCK 4: India Overcapacity vs. Demand Bridge (Moved from Tab 1)
+    # BLOCK 4: India Overcapacity vs. Demand Bridge
     st.markdown("### India Overcapacity vs. Demand Bridge (GW/yr)")
-    src_caption("**Source:** Editable planning template (`data/demand_supply_bridge.json`) — update via Tab 8 Data Inbox from research reports")
+    src_caption("**Source:** Editable planning template (`data/demand_supply_bridge.json`) — automatically cross-checked when you upload a research report in **Tab 7**!")
     years = bridge_db.get("years", [])
     if years:
         bdf = pd.DataFrame(years)
@@ -1183,7 +1369,7 @@ with tabs[3]:
 # ==============================================================================
 with tabs[4]:
     st.markdown("### Ingest Concall / Reg 33 / Investor Presentation / Annual Report")
-    src_caption("**v1.3 AI Pipeline:** 12-Category Institutional Rubric &bull; Smart 200-300p Annual Report Page Filter &bull; Auto-stages Prices & Contradictions to **Tab 8**")
+    src_caption("**v1.4 AI Pipeline:** 12-Category Institutional Rubric &bull; Smart 200-300p Annual Report Page Filter &bull; Auto-matches exact NSE filing for your selected Quarter & Doc Type")
 
     DOC_TYPE_LABELS = {
         "concall_transcript": "Concall Transcript",
@@ -1199,26 +1385,59 @@ with tabs[4]:
     sel_doc_type = ic4.selectbox("Document Type", options=list(DOC_TYPE_LABELS.keys()), format_func=lambda k: DOC_TYPE_LABELS[k])
     period_str = f"{sel_qtr} {sel_fy}" if sel_qtr != "Full Year" else sel_fy
 
-    with st.expander("⚡ Auto-Fetch Latest Filing PDF from NSE (beta — manual upload for BSE-only INA.BO)"):
-        if st.button(f"Fetch Recent {DOC_TYPE_LABELS[sel_doc_type]} Links for {sel_co_id}"):
-            with st.spinner("Querying NSE India corporate announcements..."):
-                filings, err = fetch_nse_announcements(comp_by_id[sel_co_id]["ticker_yf"], sel_doc_type)
+    # Auto-clear stale NSE filing list whenever ANY of the 4 dropdowns changes!
+    curr_fetch_key = f"{sel_co_id}|{sel_qtr}|{sel_fy}|{sel_doc_type}"
+    if st.session_state.get("nse_fetch_key") != curr_fetch_key:
+        st.session_state["nse_filings_list"] = []
+        st.session_state["nse_fetch_key"] = curr_fetch_key
+
+    with st.expander("⚡ Auto-Fetch Matching Filing PDF from NSE (beta — manual upload for BSE-only INA.BO)"):
+        if st.button(f"Find {period_str} {DOC_TYPE_LABELS[sel_doc_type]} for {sel_co_id}"):
+            with st.spinner(f"Searching NSE for {sel_co_id} {period_str} {DOC_TYPE_LABELS[sel_doc_type]}..."):
+                filings, err = fetch_nse_announcements(
+                    comp_by_id[sel_co_id]["ticker_yf"],
+                    sel_doc_type,
+                    quarter=sel_qtr,
+                    fy=sel_fy,
+                )
             if err:
                 st.warning(err)
             else:
                 st.session_state["nse_filings_list"] = filings
-        for idx_f, fl in enumerate(st.session_state.get("nse_filings_list", [])):
-            fc1, fc2 = st.columns([4, 1])
-            fc1.markdown(f"**{fl['date']}** — {fl['desc']} ({fl['subject'][:90]})")
-            if fc2.button("Use PDF", key=f"use_nse_{idx_f}"):
-                with st.spinner("Downloading PDF from NSE..."):
-                    b, derr = download_nse_pdf(fl["pdf_url"])
-                if derr:
-                    st.error(derr)
-                else:
-                    st.session_state["fetched_pdf_bytes"] = b
-                    st.session_state["fetched_pdf_name"] = f"{sel_co_id}_{period_str.replace(' ', '_')}_{sel_doc_type}.pdf"
-                    st.success(f"Loaded PDF ({len(b)//1024} KB). Click **Ingest & Run Belief Revision** below!")
+
+        filings_now = st.session_state.get("nse_filings_list", [])
+        if filings_now:
+            exact = [fl for fl in filings_now if fl.get("exact_match")]
+            others = [fl for fl in filings_now if not fl.get("exact_match")]
+            show_list = exact if exact else filings_now
+            if exact:
+                st.success(f"Found exact **{period_str} {DOC_TYPE_LABELS[sel_doc_type]}** match:")
+            for idx_f, fl in enumerate(show_list):
+                fc1, fc2 = st.columns([4, 1])
+                tag = "<span class='pill pill-green'>EXACT MATCH</span> " if fl.get("exact_match") else ""
+                fc1.markdown(f"{tag}**{fl['date']}** — {fl['desc']} ({fl['subject'][:95]})", unsafe_allow_html=True)
+                if fc2.button("Use PDF", key=f"use_nse_ex_{idx_f}"):
+                    with st.spinner("Downloading PDF from NSE..."):
+                        b, derr = download_nse_pdf(fl["pdf_url"])
+                    if derr:
+                        st.error(derr)
+                    else:
+                        st.session_state["fetched_pdf_bytes"] = b
+                        st.session_state["fetched_pdf_name"] = f"{sel_co_id}_{period_str.replace(' ', '_')}_{sel_doc_type}.pdf"
+                        st.success(f"Loaded PDF ({len(b)//1024} KB). Click **Ingest & Run Belief Revision** below!")
+            if exact and others and st.checkbox(f"Show {len(others)} other {DOC_TYPE_LABELS[sel_doc_type]} filings"):
+                for idx_o, fl in enumerate(others):
+                    fc1, fc2 = st.columns([4, 1])
+                    fc1.markdown(f"**{fl['date']}** — {fl['desc']} ({fl['subject'][:95]})")
+                    if fc2.button("Use PDF", key=f"use_nse_oth_{idx_o}"):
+                        with st.spinner("Downloading PDF from NSE..."):
+                            b, derr = download_nse_pdf(fl["pdf_url"])
+                        if derr:
+                            st.error(derr)
+                        else:
+                            st.session_state["fetched_pdf_bytes"] = b
+                            st.session_state["fetched_pdf_name"] = f"{sel_co_id}_{period_str.replace(' ', '_')}_{sel_doc_type}.pdf"
+                            st.success(f"Loaded PDF ({len(b)//1024} KB). Click **Ingest & Run Belief Revision** below!")
 
     uploaded_pdf = st.file_uploader("Upload PDF manually (max 200MB)", type=["pdf"], key="ing_pdf")
     if st.button("🚀 Ingest & Run Belief Revision", type="primary"):
@@ -1330,7 +1549,7 @@ with tabs[6]:
     r_left, r_right = st.columns([1.15, 1])
     with r_left:
         st.markdown("### Permanent Solar Research Paper Memory")
-        src_caption("**Source:** User-Uploaded PDFs &bull; Indexed into SQLite FTS5 &bull; Claims stored permanently with append-only `verification_notes`")
+        src_caption("**Source:** User-Uploaded PDFs &bull; Auto-checks forecasts against **Tab 4 Overcapacity vs. Demand Bridge** &bull; Flags exact contradictions in **Tab 8**")
         with st.expander("➕ Ingest New Solar Research Paper"):
             p_title = st.text_input("Paper Title", key="rp_title", placeholder="e.g. India Solar Overcapacity Outlook FY27-FY30")
             pc1, pc2 = st.columns(2)
@@ -1342,10 +1561,10 @@ with tabs[6]:
                 if not api_key or not p_pdf or not p_title:
                     st.warning("Provide API key, Paper Title, and PDF file.")
                 else:
-                    with st.spinner(f"Extracting permanent claims & chart suggestions with `{gemini_model}`..."):
+                    with st.spinner(f"Cross-checking report vs live Overcapacity Bridge with `{gemini_model}`..."):
                         try:
                             out = ingest_research_paper(api_key, p_title, p_pub or "Unknown", p_date, p_pdf.getvalue(), model_name=gemini_model)
-                            st.success(f"Added **{out['claims_added']}** claims & **{out['charts_suggested']}** chart suggestions (check Tab 8 Inbox)!")
+                            st.success(f"Added **{out['claims_added']}** claims, **{out.get('contradictions_flagged', 0)}** bridge contradictions & **{out['charts_suggested']}** chart suggestions (check Tab 8 Inbox)!")
                             st.markdown(out["summary"])
                         except Exception as e:
                             st.error(f"Error: {e}")
@@ -1417,13 +1636,12 @@ with tabs[6]:
 # ==============================================================================
 with tabs[7]:
     st.markdown("### Data Inbox & Signals (Unified Human-in-the-Loop Gatekeeper)")
-    src_caption("**Zero-Deletion Governance:** All signals from Tabs 3, 4, 5 & 7 land here first. Approve to commit live + log permanently to `capacity_history.jsonl` & `changelog.json`.")
+    src_caption("**Zero-Deletion Governance:** All signals from Tabs 3, 4, 5 & 7 land here first. Approve to commit live to `capacity_gw.json`, `policy_events.json` or `demand_supply_bridge.json`!")
 
     props = pending_db.get("proposed_updates", [])
     contras = pending_db.get("contradictions", [])
     charts_sug = pending_db.get("suggested_charts", [])
 
-    # Filter bar (Origin Tab, Item Type, Priority)
     fc1, fc2, fc3 = st.columns([1.2, 1.4, 1.1])
     f_origin = fc1.multiselect("Origin Tab", options=["Tab 3", "Tab 4", "Tab 5", "Tab 7"], default=["Tab 3", "Tab 4", "Tab 5", "Tab 7"], key="inb_orig")
     f_type = fc2.multiselect("Signal Type", options=["CAPACITY_UPDATE", "PRICE_DISCLOSURE", "POLICY_SIGNAL", "CONTRADICTION", "CHART_IDEA"], default=["CAPACITY_UPDATE", "PRICE_DISCLOSURE", "POLICY_SIGNAL", "CONTRADICTION", "CHART_IDEA"], key="inb_type")
@@ -1454,7 +1672,8 @@ with tabs[7]:
                 unsafe_allow_html=True,
             )
             if pc2.button("Approve & Apply", key=f"app_{p['id']}"):
-                if p.get("target_file") == "capacity_gw.json":
+                tgt = p.get("target_file")
+                if tgt == "capacity_gw.json":
                     cap_live = load_json("capacity_gw.json", {"manufacturing": [], "ipp": []})
                     for grp in ("manufacturing", "ipp"):
                         for row in cap_live.get(grp, []):
@@ -1468,13 +1687,27 @@ with tabs[7]:
                                     quarter=p.get("quarter", "Q3 FY27"),
                                 )
                     save_json("capacity_gw.json", cap_live)
-                elif p.get("target_file") == "policy_events.json":
+                elif tgt == "demand_supply_bridge.json":
+                    br_live = load_json("demand_supply_bridge.json", {"years": []})
+                    for yrow in br_live.get("years", []):
+                        if str(yrow.get("fy")) == str(p.get("entity_id")):
+                            try:
+                                yrow[p["field"]] = float(p["proposed_value"])
+                            except Exception:
+                                yrow[p["field"]] = p["proposed_value"]
+                    save_json("demand_supply_bridge.json", br_live)
+                elif tgt == "policy_events.json":
                     pol_live = load_json("policy_events.json", [])
                     pol_live.insert(0, {
                         "date": datetime.now(IST).strftime("%Y-%m-%d"),
+                        "end_date": "Ongoing Watch",
+                        "end_note": "Approved from Live News",
                         "region": "India",
                         "category": "Live Signal",
                         "title": p.get("field", "Policy Signal"),
+                        "outlay_badge": "Live News Signal",
+                        "outlay_cr_sort": 0,
+                        "impact_rank": 12,
                         "status": "WATCH",
                         "budget_outlay": "Check Source",
                         "target_capacity": "—",
@@ -1484,6 +1717,9 @@ with tabs[7]:
                         "winners_tickers": [],
                         "pressured_tickers": [],
                         "summary": p.get("note", "Approved from Tab 4 Live Policy News."),
+                        "why_it_matters": p.get("note", "Approved from Tab 4 Live Policy News."),
+                        "tiers_or_mechanics": [],
+                        "risks_watch": "Verify against official MNRE / PIB circular.",
                         "source": p.get("proposed_value", "Google News RSS"),
                         "source_url": p.get("citation", ""),
                         "timeline": [{"date": datetime.now(IST).strftime("%Y-%m-%d"), "event": "Flagged", "note": "Approved from Tab 8 Inbox."}],
@@ -1491,7 +1727,7 @@ with tabs[7]:
                     save_json("policy_events.json", pol_live)
                 p["status"] = "APPROVED"
                 save_json("pending_updates.json", pending_db)
-                append_changelog("APPROVE_UPDATE", p.get("target_file", ""), p.get("entity_id", ""), f"{p.get('field')}: {p.get('current_value')} -> {p.get('proposed_value')}")
+                append_changelog("APPROVE_UPDATE", tgt or "", p.get("entity_id", ""), f"{p.get('field')}: {p.get('current_value')} -> {p.get('proposed_value')}")
                 st.success("Applied & logged permanently!")
                 st.rerun()
             if pc3.button("Dismiss", key=f"dis_{p['id']}"):
@@ -1515,7 +1751,6 @@ with tabs[7]:
     else:
         st.info("When you upload a concall or research report, Gemini proposes new charts & metrics here.")
 
-    # 1-Click Full Data Bundle Backup (.zip) to persist approved edits to GitHub
     st.markdown("#### 4. Save Approved Changes Permanently to GitHub")
     src_caption("**Streamlit Cloud Note:** Containers reset after sleep. After approving updates, click below to download `data/` and upload to GitHub so nothing is lost.")
     ex_zip, ex1, ex2 = st.columns([1.6, 1, 1])

@@ -1,187 +1,457 @@
 """
-Interactive Animated Sun-to-Grid Value Chain Diagram (SVG + JS)
-Clean Light Institutional Research Desk Theme
-Rendered inside Streamlit via streamlit.components.v1.html.
+Interactive Animated Sun-to-Grid Solar Value Chain (v1.4)
+Clean Light Institutional Theme with:
+- Day / Night live animation toggle (shows BESS discharging at night!)
+- Clickable mini-diagrams & visual breakdowns inside EVERY node:
+  * Solar Panel (Quartz -> Poly -> Ingot -> Wafer -> Cell -> Module + ₹/W Cost Stack Bar)
+  * Inverter (DC -> IGBT switching -> AC Sine Wave + String vs Central vs Micro)
+  * Transformer (Copper Coil Step-Up Diagram + Side-by-side Inverter vs Transformer card)
+  * Power Grid (Evacuation, 50 Hz Balancing & Curtailment Risk)
+  * BESS (Day Charge / Night Discharge Loop + Cell -> Pack -> Container)
+  * Solar EPC (6-Step Turnkey Build Lifecycle)
+  * IPP / Developers (25-Year Debt + Equity -> PPA -> Cashflow Loop)
+  * Homes & Factories (Rooftop, Agri-Pumps, C&I, Data Centers)
+- Linked Indian listed tickers & typical margin bands on every node
 """
 
 SUN_TO_GRID_HTML = """<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="utf-8" />
+<meta charset="UTF-8" />
 <style>
   * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-  body { margin: 0; padding: 0; background: #f8fafc; color: #0f172a; }
-  .wrap { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(15,23,42,0.06); }
-  .hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .hdr h3 { margin: 0; font-size: 14px; font-weight: 700; color: #0f172a; }
-  .hint { font-size: 11px; color: #475569; }
-  svg { width: 100%; height: auto; display: block; border-radius: 10px; background: linear-gradient(135deg, #fffbeb 0%, #f0f9ff 55%, #f8fafc 100%); border: 1px solid #e2e8f0; }
-  .node { cursor: pointer; transition: filter 0.15s ease; }
-  .node:hover { filter: drop-shadow(0 2px 5px rgba(2,132,199,0.28)); }
-  .node.active rect, .node.active circle { stroke: #0284c7 !important; stroke-width: 2.8 !important; }
-  .flow-dc { stroke-dasharray: 7 7; animation: dash 1.2s linear infinite; }
-  .flow-ac { stroke-dasharray: 10 6; animation: dash 0.9s linear infinite; }
-  .ray { stroke-dasharray: 4 5; animation: rays 1.4s linear infinite; }
+  body { margin: 0; padding: 4px; background: transparent; color: #0f172a; }
+  .wrap {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 13px 15px 15px 15px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.06);
+  }
+  .hdr { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 9px; flex-wrap: wrap; }
+  .hdr-title { font-size: 13.5px; font-weight: 700; color: #0f172a; }
+  .hdr-sub { font-size: 11px; color: #475569; }
+  .mode-btn {
+    border: 1px solid #cbd5e1; background: #fef3c7; color: #92400e;
+    border-radius: 999px; padding: 4px 12px; font-size: 11px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .mode-btn.night { background: #1e293b; color: #f8fafc; border-color: #334155; }
+
+  svg.main-svg {
+    width: 100%; height: auto; display: block;
+    background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0;
+    transition: background 0.35s ease;
+  }
+  svg.main-svg.night-bg { background: #0f172a; border-color: #334155; }
+
+  .node { cursor: pointer; transition: transform 0.15s ease; }
+  .node:hover rect { stroke-width: 2.5px; filter: drop-shadow(0 2px 5px rgba(2,132,199,0.22)); }
+  .flow-line { stroke-dasharray: 8 6; animation: dash 1.1s linear infinite; }
+  .flow-off { stroke-dasharray: 4 6; opacity: 0.2; animation: none; }
   @keyframes dash { to { stroke-dashoffset: -28; } }
-  @keyframes rays { to { stroke-dashoffset: -18; } }
-  .pulse { animation: pulse 2.2s ease-in-out infinite; transform-origin: 62px 76px; }
-  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 0.25; } 50% { transform: scale(1.1); opacity: 0.42; } }
-  .subchain { display: none; margin-top: 10px; padding: 10px 12px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; }
-  .subchain.open { display: block; }
-  .sub-title { font-size: 11px; font-weight: 700; color: #b45309; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-  .sub-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-  .sub-btn { flex: 1; min-width: 102px; background: #ffffff; border: 1px solid #fbbf24; border-radius: 8px; padding: 7px 6px; text-align: center; cursor: pointer; color: #0f172a; font-size: 11px; font-weight: 600; transition: 0.15s; }
-  .sub-btn:hover, .sub-btn.active { border-color: #b45309; background: #fef3c7; color: #78350f; }
-  .sub-arrow { color: #d97706; font-size: 14px; font-weight: 700; }
-  .detail { margin-top: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0284c7; border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; }
-  .detail h4 { margin: 0 0 4px 0; font-size: 13.5px; color: #0f172a; font-weight: 700; }
-  .detail p { margin: 0; font-size: 12px; line-height: 1.5; color: #334155; }
-  .kv { font-size: 11.5px; color: #475569; margin-bottom: 4px; }
-  .kv b { color: #0f172a; }
-  .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 600; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; margin: 2px 3px 0 0; }
-  .toggle-btn { background: #ffffff; color: #92400e; border: 1px solid #f59e0b; border-radius: 6px; padding: 3px 8px; font-size: 10px; cursor: pointer; font-weight: 600; }
+  .sun-pulse { animation: pulse 2.4s ease-in-out infinite; transform-origin: 64px 86px; }
+  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.07); opacity: 0.9; } }
+  .badge { font-size: 9.5px; font-weight: 600; fill: #475569; }
+
+  .detail-box {
+    margin-top: 10px; background: #f8fafc; border: 1px solid #cbd5e1;
+    border-left: 4px solid #0284c7; border-radius: 9px; padding: 12px 14px;
+    display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px;
+  }
+  .d-title { font-size: 13.5px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+  .d-desc { font-size: 11.8px; color: #334155; line-height: 1.48; margin-bottom: 8px; }
+  .d-meta { font-size: 11.2px; color: #334155; line-height: 1.55; }
+  .d-meta b { color: #0f172a; }
+  .tk-pill {
+    display: inline-block; background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc;
+    border-radius: 999px; padding: 1px 7px; font-size: 10px; font-weight: 700; margin: 2px 3px 0 0;
+  }
+
+  /* Mini visual box inside detail drawer */
+  .mini-vis {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 9px 11px; margin-top: 6px;
+  }
+  .mini-lbl { font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+  .cost-bar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; border: 1px solid #cbd5e1; }
+  .cost-seg { display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #ffffff; }
+  .cost-leg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; font-size: 10px; color: #334155; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; vertical-align: middle; }
+
+  .steps-row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .step-chip {
+    background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px;
+    padding: 4px 8px; font-size: 10px; font-weight: 700; color: #0f172a; cursor: pointer;
+  }
+  .step-chip.active { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+  .arr { color: #64748b; font-size: 11px; }
+
+  .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 10.5px; }
+  .cmp-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; line-height: 1.4; }
+  .cmp-card b { color: #0284c7; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="hdr">
-    <h3>Animated Sun-to-Grid Solar Value Chain</h3>
-    <span class="hint">Click any node for plain-English economics &bull; Click <b>Solar Panel</b> to zoom into factory chain</span>
+    <div>
+      <div class="hdr-title">Interactive Sun-to-Grid Solar Value Chain</div>
+      <div class="hdr-sub">Click <b>any node</b> below for animated mini-diagrams, cost breakdowns &amp; listed Indian stocks</div>
+    </div>
+    <button id="modeToggle" class="mode-btn" onclick="toggleDayNight()">☀ Day Mode (Solar Charging)</button>
   </div>
 
-  <svg viewBox="0 0 1040 202" xmlns="http://www.w3.org/2000/svg">
-    <g class="node" id="n-sun" onclick="selectNode('sun')">
-      <circle class="pulse" cx="62" cy="76" r="28" fill="#f59e0b"/>
-      <circle cx="62" cy="76" r="18" fill="#fbbf24" stroke="#d97706" stroke-width="1.8"/>
-      <text x="62" y="122" text-anchor="middle" fill="#92400e" font-size="11" font-weight="700">Sunlight</text>
-      <text x="62" y="136" text-anchor="middle" fill="#64748b" font-size="9.5">Photons (Free)</text>
+  <svg id="mainSvg" class="main-svg" viewBox="0 0 980 235">
+    <!-- Sun / Moon -->
+    <g id="sunGroup" class="sun-pulse">
+      <circle id="celestial" cx="64" cy="86" r="26" fill="#f59e0b" opacity="0.24" />
+      <circle id="celestialCore" cx="64" cy="86" r="17" fill="#f59e0b" />
+    </g>
+    <text id="celestialLabel" x="64" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Sunlight</text>
+    <text id="celestialSub" x="64" y="146" text-anchor="middle" font-size="9.5" fill="#475569">Photons (Free)</text>
+
+    <!-- Rays -->
+    <g id="raysGroup">
+      <line x1="88" y1="74" x2="144" y2="74" stroke="#f59e0b" stroke-width="2" class="flow-line" />
+      <line x1="90" y1="86" x2="144" y2="86" stroke="#f59e0b" stroke-width="2" class="flow-line" />
+      <line x1="88" y1="98" x2="144" y2="98" stroke="#f59e0b" stroke-width="2" class="flow-line" />
     </g>
 
-    <line class="ray" x1="88" y1="76" x2="146" y2="76" stroke="#d97706" stroke-width="2.2"/>
-    <line class="ray" x1="84" y1="62" x2="146" y2="68" stroke="#f59e0b" stroke-width="1.6"/>
-    <line class="ray" x1="84" y1="90" x2="146" y2="84" stroke="#f59e0b" stroke-width="1.6"/>
+    <!-- Flow connectors -->
+    <line id="lineDC" x1="274" y1="86" x2="328" y2="86" stroke="#0284c7" stroke-width="2.6" class="flow-line" />
+    <text x="301" y="77" text-anchor="middle" font-size="9" font-weight="700" fill="#0284c7">DC</text>
 
-    <g class="node active" id="n-panel" onclick="selectNode('panel', true)">
-      <rect x="148" y="42" width="128" height="68" rx="8" fill="#0369a1" stroke="#f59e0b" stroke-width="2.2"/>
-      <line x1="190" y1="42" x2="190" y2="110" stroke="#7dd3fc" stroke-width="1" opacity="0.65"/>
-      <line x1="232" y1="42" x2="232" y2="110" stroke="#7dd3fc" stroke-width="1" opacity="0.65"/>
-      <line x1="148" y1="76" x2="276" y2="76" stroke="#7dd3fc" stroke-width="1" opacity="0.65"/>
-      <text x="212" y="68" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">Solar Panel</text>
-      <text x="212" y="88" text-anchor="middle" fill="#fef3c7" font-size="9.5">Click to Zoom Chain</text>
-      <text x="212" y="128" text-anchor="middle" fill="#334155" font-size="10" font-weight="600">Makes DC Power</text>
+    <line id="lineAC1" x1="458" y1="86" x2="512" y2="86" stroke="#16a34a" stroke-width="2.6" class="flow-line" />
+    <text x="485" y="77" text-anchor="middle" font-size="9" font-weight="700" fill="#16a34a">AC</text>
+
+    <line id="lineAC2" x1="642" y1="86" x2="696" y2="86" stroke="#16a34a" stroke-width="2.6" class="flow-line" />
+    <text x="669" y="77" text-anchor="middle" font-size="9" font-weight="700" fill="#16a34a">220/400kV</text>
+
+    <line id="lineHomes" x1="816" y1="70" x2="854" y2="54" stroke="#16a34a" stroke-width="2.4" class="flow-line" />
+    <line id="lineBess" x1="816" y1="102" x2="854" y2="122" stroke="#7c3aed" stroke-width="2.6" class="flow-line" />
+    <text id="bessDirLbl" x="836" y="138" text-anchor="middle" font-size="8.5" font-weight="700" fill="#7c3aed">CHARGE →</text>
+
+    <!-- Nodes -->
+    <g class="node" onclick="selectNode('panel')">
+      <rect x="148" y="48" width="126" height="76" rx="9" fill="#0284c7" stroke="#0369a1" stroke-width="1.8" />
+      <text x="211" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Solar Panel</text>
+      <text x="211" y="96" text-anchor="middle" font-size="9.5" fill="#e0f2fe">Cells → Module</text>
+      <text x="211" y="110" text-anchor="middle" font-size="8.5" fill="#bae6fd">Click for ₹/W Cost</text>
+      <text x="211" y="142" text-anchor="middle" class="badge">Makes DC Power</text>
     </g>
 
-    <line class="flow-dc" x1="276" y1="76" x2="338" y2="76" stroke="#0284c7" stroke-width="3"/>
-    <text x="307" y="67" text-anchor="middle" fill="#0369a1" font-size="9.5" font-weight="700">DC</text>
-
-    <g class="node" id="n-inverter" onclick="selectNode('inverter')">
-      <rect x="340" y="46" width="112" height="60" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
-      <text x="396" y="72" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">Inverter</text>
-      <text x="396" y="88" text-anchor="middle" fill="#0284c7" font-size="9.5" font-weight="600">DC &rarr; AC</text>
-      <text x="396" y="124" text-anchor="middle" fill="#64748b" font-size="9.5">BOS / Electronics</text>
+    <g class="node" onclick="selectNode('inverter')">
+      <rect x="332" y="48" width="126" height="76" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.8" />
+      <text x="395" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Inverter</text>
+      <text x="395" y="96" text-anchor="middle" font-size="9.5" fill="#0284c7" font-weight="600">DC → AC</text>
+      <text x="395" y="110" text-anchor="middle" font-size="8.5" fill="#64748b">Click for Waveform</text>
+      <text x="395" y="142" text-anchor="middle" class="badge">BOS / Electronics</text>
     </g>
 
-    <line class="flow-ac" x1="452" y1="76" x2="514" y2="76" stroke="#16a34a" stroke-width="3"/>
-    <text x="483" y="67" text-anchor="middle" fill="#15803d" font-size="9.5" font-weight="700">AC</text>
-
-    <g class="node" id="n-transformer" onclick="selectNode('transformer')">
-      <rect x="516" y="46" width="116" height="60" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
-      <text x="574" y="72" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">Transformer</text>
-      <text x="574" y="88" text-anchor="middle" fill="#6d28d9" font-size="9.5" font-weight="600">Step-Up Voltage</text>
-      <text x="574" y="124" text-anchor="middle" fill="#64748b" font-size="9.5">Grid Equipment</text>
+    <g class="node" onclick="selectNode('transformer')">
+      <rect x="516" y="48" width="126" height="76" rx="9" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8" />
+      <text x="579" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Transformer</text>
+      <text x="579" y="96" text-anchor="middle" font-size="9.5" fill="#7c3aed" font-weight="600">Step-Up Voltage</text>
+      <text x="579" y="110" text-anchor="middle" font-size="8.5" fill="#64748b">vs. Inverter?</text>
+      <text x="579" y="142" text-anchor="middle" class="badge">Grid Equipment</text>
     </g>
 
-    <line class="flow-ac" x1="632" y1="76" x2="692" y2="76" stroke="#16a34a" stroke-width="3"/>
-
-    <g class="node" id="n-grid" onclick="selectNode('grid')">
-      <rect x="694" y="46" width="112" height="60" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
-      <text x="750" y="72" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">Power Grid</text>
-      <text x="750" y="88" text-anchor="middle" fill="#15803d" font-size="9.5" font-weight="600">Transmission</text>
-      <text x="750" y="124" text-anchor="middle" fill="#64748b" font-size="9.5">Evacuation Hub</text>
+    <g class="node" onclick="selectNode('grid')">
+      <rect x="700" y="48" width="116" height="76" rx="9" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8" />
+      <text x="758" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Power Grid</text>
+      <text x="758" y="96" text-anchor="middle" font-size="9.5" fill="#15803d" font-weight="600">50 Hz Balance</text>
+      <text x="758" y="110" text-anchor="middle" font-size="8.5" fill="#166534">Evacuation</text>
+      <text x="758" y="142" text-anchor="middle" class="badge">Transmission Hub</text>
     </g>
 
-    <line class="flow-ac" x1="806" y1="62" x2="862" y2="48" stroke="#16a34a" stroke-width="2.2"/>
-    <line class="flow-ac" x1="806" y1="90" x2="862" y2="104" stroke="#16a34a" stroke-width="2.2"/>
-
-    <g class="node" id="n-load" onclick="selectNode('load')">
-      <rect x="864" y="22" width="152" height="48" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
-      <text x="940" y="43" text-anchor="middle" fill="#14532d" font-size="10.5" font-weight="700">Homes &amp; Factories</text>
-      <text x="940" y="58" text-anchor="middle" fill="#166534" font-size="9">Power Demand</text>
+    <g class="node" onclick="selectNode('demand')">
+      <rect x="858" y="24" width="110" height="58" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6" />
+      <text x="913" y="49" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14532d">Homes &amp; Ind.</text>
+      <text x="913" y="64" text-anchor="middle" font-size="8.8" fill="#166534">Demand &amp; Pumps</text>
     </g>
 
-    <g class="node" id="n-bess" onclick="selectNode('bess')">
-      <rect x="864" y="84" width="152" height="48" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.6"/>
-      <text x="940" y="105" text-anchor="middle" fill="#312e81" font-size="10.5" font-weight="700">BESS (Batteries)</text>
-      <text x="940" y="120" text-anchor="middle" fill="#4338ca" font-size="9">Store Day &rarr; Night</text>
+    <g class="node" onclick="selectNode('bess')">
+      <rect x="858" y="96" width="110" height="58" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6" />
+      <text x="913" y="121" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4c1d95">BESS (Battery)</text>
+      <text x="913" y="136" text-anchor="middle" font-size="8.8" fill="#5b21b6">Store Day → Night</text>
     </g>
 
-    <g class="node" id="n-epc" onclick="selectNode('epc')">
-      <rect x="255" y="148" width="230" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4 2"/>
-      <text x="370" y="166" text-anchor="middle" fill="#92400e" font-size="10.5" font-weight="700">Solar EPC Builders (Turnkey)</text>
-      <text x="370" y="179" text-anchor="middle" fill="#78350f" font-size="9">Builds the entire plant for developers</text>
+    <!-- Bottom Enablers: EPC & IPP -->
+    <g class="node" onclick="selectNode('epc')">
+      <rect x="220" y="168" width="240" height="50" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5 3" />
+      <text x="340" y="189" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Solar EPC Builders (Turnkey)</text>
+      <text x="340" y="205" text-anchor="middle" font-size="9.2" fill="#78350f">Land → Design → Build → O&amp;M for Plant Owners</text>
     </g>
 
-    <g class="node" id="n-ipp" onclick="selectNode('ipp')">
-      <rect x="520" y="148" width="250" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4" stroke-dasharray="4 2"/>
-      <text x="645" y="166" text-anchor="middle" fill="#0c4a6e" font-size="10.5" font-weight="700">IPP / Developers (Plant Owners)</text>
-      <text x="645" y="179" text-anchor="middle" fill="#0369a1" font-size="9">Owns plant &amp; sells power 25 yrs (PPA)</text>
+    <g class="node" onclick="selectNode('ipp')">
+      <rect x="520" y="168" width="250" height="50" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="5 3" />
+      <text x="645" y="189" text-anchor="middle" font-size="11" font-weight="700" fill="#0c4a6e">IPP / Developers (Plant Owners)</text>
+      <text x="645" y="205" text-anchor="middle" font-size="9.2" fill="#075985">Own Plant 25 yrs · Sell Power via PPA</text>
     </g>
   </svg>
 
-  <div class="subchain open" id="subchain">
-    <div class="sub-title">
-      <span>Inside the Solar Panel Factory Chain (Click any stage)</span>
-      <button class="toggle-btn" onclick="toggleSub()">Hide / Show</button>
-    </div>
-    <div class="sub-row">
-      <div class="sub-btn" id="s-quartz" onclick="selectNode('quartz')">1. Quartz / Sand</div><span class="sub-arrow">&rarr;</span>
-      <div class="sub-btn" id="s-poly" onclick="selectNode('poly')">2. Polysilicon</div><span class="sub-arrow">&rarr;</span>
-      <div class="sub-btn" id="s-ingot" onclick="selectNode('ingot')">3. Ingot</div><span class="sub-arrow">&rarr;</span>
-      <div class="sub-btn" id="s-wafer" onclick="selectNode('wafer')">4. Wafer</div><span class="sub-arrow">&rarr;</span>
-      <div class="sub-btn" id="s-cell" onclick="selectNode('cell')">5. Solar Cell</div><span class="sub-arrow">&rarr;</span>
-      <div class="sub-btn" id="s-module" onclick="selectNode('module')">6. Solar Module</div>
-    </div>
-  </div>
-
-  <div class="detail" id="detail-box"></div>
+  <div id="detailBox" class="detail-box"></div>
 </div>
 
 <script>
-const INFO = {
-  sun: { title: "Sunlight (Free Fuel)", plain: "Photons hit silicon atoms inside a solar panel and knock electrons loose — creating electricity with zero fuel cost and no moving parts.", money: "Free input. India's high solar irradiation (~250–300 sunny days/yr) gives lower LCOE than new coal.", margin: "N/A (Fuel Cost = ₹0)", bottleneck: "Daytime-only generation (needs BESS or wind-solar hybrid FDRE for night demand).", tickers: ["Sector Driver"] },
-  panel: { title: "Solar Panel (Module) — Click stages above to zoom in", plain: "The big glass rectangle on rooftops and desert solar parks. Inside are 60–144 solar cells wired together and sealed in glass, EVA film, and an aluminum frame.", money: "Sells completed panels (₹/W) to EPC builders, rooftop installers, and export buyers.", margin: "10–20% EBITDA (higher for US/DCR)", bottleneck: "High India module capacity (~100+ GW) creates overcapacity risk; real moat is backward integration into Cells & Wafers.", tickers: ["WAAREEENER", "PREMIERENE", "EMMVEE", "VIKRAMSOLR", "SAATVIKGL", "ALPEXSOLAR", "INA.BO", "SOLEX"] },
-  quartz: { title: "1. Quartz / Sand (Metallurgical Silicon)", plain: "High-purity quartz rock is melted with carbon in furnaces to make 98–99% pure metallurgical silicon — the raw starting ingredient for every solar panel.", money: "Commodity mining & smelting (sold per tonne).", margin: "Cyclical commodity margin", bottleneck: "Very limited solar-grade refining inside India; mostly imported upstream.", tickers: ["Upstream Commodity"] },
-  poly: { title: "2. Polysilicon (Ultra-Pure Silicon)", plain: "Metallurgical silicon is chemically purified to 99.9999999% (9N–11N) purity so electrons flow freely with minimal energy loss.", money: "Sold in $/kg to ingot makers. Huge swings (~$22.7/kg in early 2023 to ~$5.39/kg in Dec 2026).", margin: "Cyclical / Low-Mid (oversupplied globally)", bottleneck: "Almost 0 operating Indian capacity today — heavily China-dominated.", tickers: ["Import Reliant (China)"] },
-  ingot: { title: "3. Ingot (Silicon Crystal Cylinder)", plain: "Polysilicon is melted and slowly pulled into a single-crystal cylinder so electricity flows cleanly in one direction.", money: "Converts $/kg polysilicon into monocrystalline ingots.", margin: "10–20% (integrated)", bottleneck: "Only ~2 GW operating in India (2026); ~100 GW announced ahead of conditional ALMM List-III (Jun 2028).", tickers: ["WAAREEENER (UC)", "PREMIERENE (Plan)", "EMMVEE (Plan)", "VIKRAMSOLR (Plan)", "SAATVIKGL (Plan)"] },
-  wafer: { title: "4. Wafer (Paper-Thin Silicon Slices)", plain: "Diamond-wire saws slice the ingot into ultra-thin squares thinner than a fingernail. India imported ~38 GW of wafers from China in FY25–26.", money: "Sold as $/wafer to solar cell factories.", margin: "10–20% (protected if ALMM List-III kicks in)", bottleneck: "KEY upcoming frontier — ALMM List-III target Jun 1, 2028 requires ≥3 independent units & ≥15 GW.", tickers: ["WAAREEENER (UC)", "PREMIERENE (Plan)", "VIKRAMSOLR (Plan)"] },
-  cell: { title: "5. Solar Cell (The Electricity Brain)", plain: "The magic layer that turns sunlight into electricity. Wafers are coated with special layers and silver paste lines (PERC / TOPCon) to trap photons.", money: "Sold in $/W or ₹/W. Protected by ALMM List-II (Jun 2026) and 27.5% customs duty (BCD+AIDC).", margin: "18–30% EBITDA (KEY MOAT)", bottleneck: "BIGGEST India bottleneck today (~49 GW ALMM List-II vs 200+ GW modules).", tickers: ["PREMIERENE", "WAAREEENER", "EMMVEE", "WEBELSOLAR", "VIKRAMSOLR (UC)", "SAATVIKGL (UC)", "ALPEXSOLAR (UC)"] },
-  module: { title: "6. Solar Module (Finished Panel + Glass/EVA/Frame)", plain: "Cells are wired in strings, sandwiched between solar glass and EVA film, and framed in aluminum for 25+ years outdoors.", money: "Sold as finished ₹/W panels (DCR domestic-cell panels earn a premium).", margin: "10–20% EBITDA (Glass/Frames ADD helps ancillaries)", bottleneck: "Oversupplied assembly layer — utilization % and captive cell share decide winners vs losers.", tickers: ["WAAREEENER", "PREMIERENE", "VIKRAMSOLR", "EMMVEE", "SAATVIKGL", "ALPEXSOLAR", "INA.BO", "BORORENEW"] },
-  inverter: { title: "Inverter & BOS (DC to AC Translator)", plain: "Solar panels produce DC (like a battery), but homes and the grid need AC. Inverters convert DC to AC safely.", money: "Sells inverters, pumps, cables, and mounting structures.", margin: "15–25%", bottleneck: "Growing localization; PM-KUSUM drives solar pump demand.", tickers: ["SHAKTIPUMP", "WAAREEENER (Plan)", "PREMIERENE (Plan)", "SAATVIKGL"] },
-  transformer: { title: "Power Transformers (Voltage Booster)", plain: "To push electricity hundreds of kilometers without losing energy, transformers step up voltage for the highway grid.", money: "Custom power & distribution transformers (₹ Cr/MVA).", margin: "15–22%", bottleneck: "Severe global & domestic delivery lead times (multi-year order books).", tickers: ["TARIL", "CGPOWER"] },
-  grid: { title: "Transmission Grid (Electricity Highway)", plain: "High-voltage towers and substations carry solar power from sunny parks to cities and factories across India.", money: "Regulated transmission tariffs & grid evacuation charges.", margin: "Regulated / Utility-like", bottleneck: "Substation delays cause curtailment risk for renewable plants.", tickers: ["TARIL", "CGPOWER"] },
-  load: { title: "Homes, Factories & Farmers (End Demand)", plain: "Where electricity is used — residential rooftops (PM-Surya Ghar), C&I factories, data centers, and solar agri-pumps (PM-KUSUM).", money: "Pays ₹/kWh tariffs or buys rooftop kits (₹30k–₹78k subsidy).", margin: "Demand Anchor (44.6 GW solar added in FY25-26)", bottleneck: "DISCOM net-metering & subsidy disbursement pace.", tickers: ["PM-Surya Ghar", "PM-KUSUM", "C&I Open Access"] },
-  bess: { title: "BESS — Battery Energy Storage Systems", plain: "Giant LFP battery containers that charge during sunny afternoons and discharge at night — solving solar's biggest weakness.", money: "Mfg sells GWh packs/containers; IPPs earn FDRE/peak-power tariffs on deployed MWh.", margin: "12–18% Mfg (emerging) | Fixed annuity for IPPs", bottleneck: "Execution lag: only 1.06 GWh commissioned under VGF vs 34–44 GWh target (Dec 2026).", tickers: ["WAAREEENER (5.15 GWh live)", "PREMIERENE (Plan)", "ADANIGREEN (10.1 GWh IPP)", "ACMESOLAR (5.2 GWh IPP)"] },
-  epc: { title: "Solar EPC Builders (Turnkey Contractors)", plain: "Construction managers who buy panels, inverters, and steel, build the plant on time, and hand over keys to the developer.", money: "Turnkey contracts (₹ Cr/MW) + O&M fees.", margin: "5–19% EBITDA", bottleneck: "Working capital discipline, module price swings & grid delays.", tickers: ["WAAREERTL", "SWSOLAR", "ORIANA", "BONDADA", "SOLARWORLD"] },
-  ipp: { title: "IPP / Renewable Developers (Long-Term Owners)", plain: "Raise debt/equity, own the solar + battery plant, and sell electricity under 25-year contracts (PPAs).", money: "Fixed ₹/kWh PPA tariffs over 25 years.", margin: "80–90% EBITDA (high D&A & interest)", bottleneck: "Cost of debt, CUF yield, grid curtailment & BESS execution.", tickers: ["ADANIGREEN", "NTPCGREEN", "ACMESOLAR", "KPIGREEN"] }
+let isNight = false;
+
+const PANEL_STAGES = [
+  { id: 'quartz', label: '1. Quartz', txt: 'High-purity silica sand mined & refined into metallurgical silicon (~98% pure).' },
+  { id: 'poly', label: '2. Polysilicon', txt: 'Purified to 99.9999% solar grade. Spot crashed $22.7/kg → $5.39/kg (Dec 2026) on China oversupply.' },
+  { id: 'ingot', label: '3. Ingot', txt: 'Melted polysilicon pulled into giant cylindrical mono-crystalline bricks.' },
+  { id: 'wafer', label: '4. Wafer', txt: 'Diamond-wire sliced paper-thin (~130 μm). Next India ALMM List-III moat (target Jun 2028).' },
+  { id: 'cell', label: '5. Solar Cell', txt: 'Doped with P/N layers + silver busbars to capture photons. ALMM List-II moat (active Jun 2026).' },
+  { id: 'module', label: '6. Module', txt: '60–144 cells laminated in glass, EVA film, backsheet & Al frame. Heavy India overcapacity (~100+ GW).' },
+];
+
+const NODES = {
+  panel: {
+    title: 'Solar Panel (Module) — Cost Stack & Factory Chain',
+    desc: 'Converts free sunlight photons directly into DC electricity. A typical Indian DCR module sells around ₹19–22/W vs. ~₹8–10/W globally because of BCD (40%) + ALMM protection.',
+    money: 'Sells panels (₹/W) to EPC builders, rooftops & exporters.',
+    margin: '10–20% EBITDA (higher for integrated cell makers & US exports).',
+    risk: 'Standalone module overcapacity; real moat is captive Cells & Wafers.',
+    tickers: ['WAAREEENER', 'PREMIERENE', 'EMMVEE', 'VIKRAMSOLR', 'SAATVIKGL', 'WEBELSOLAR', 'ALPEXSOLAR', 'INA', 'SOLEX', 'BORORENEW'],
+    extra: `
+      <div class="mini-vis">
+        <div class="mini-lbl">Illustrative India DCR Module Cost Stack (₹/W)</div>
+        <div class="cost-bar">
+          <div class="cost-seg" style="width:38%; background:#0284c7;">Cell ~₹7.5</div>
+          <div class="cost-seg" style="width:20%; background:#0ea5e9;">Glass/EVA</div>
+          <div class="cost-seg" style="width:12%; background:#64748b;">Frame</div>
+          <div class="cost-seg" style="width:14%; background:#475569;">Opex</div>
+          <div class="cost-seg" style="width:16%; background:#16a34a;">EBITDA</div>
+        </div>
+        <div class="cost-leg">
+          <span><i class="dot" style="background:#0284c7"></i>Captive/Bought Cell (35–42%)</span>
+          <span><i class="dot" style="background:#0ea5e9"></i>Glass+EVA+JB (~₹3.8/W)</span>
+          <span><i class="dot" style="background:#64748b"></i>Al Frame (~₹2.2/W)</span>
+          <span><i class="dot" style="background:#475569"></i>Conversion/Opex (~₹2.8–3.0/W)</span>
+          <span><i class="dot" style="background:#16a34a"></i>Margin</span>
+        </div>
+        <div class="mini-lbl" style="margin-top:8px;">Inside the Panel Factory (Click Stage):</div>
+        <div class="steps-row" id="stageBtns"></div>
+        <div id="stageDesc" style="font-size:10.5px; color:#334155; margin-top:5px;"></div>
+      </div>`
+  },
+  inverter: {
+    title: 'Solar Inverter (DC → AC Power Electronics)',
+    desc: 'Panels make flat Direct Current (DC), while homes, factories, and the grid run on Alternating Current (AC at 50 Hz). Inverters are built from IGBT semiconductor switches, MPPT trackers, copper inductors, cooling heatsinks & circuit boards.',
+    money: 'Sold per MW to rooftops (String/Micro) and solar parks (Central).',
+    margin: '12–18% EBITDA on brand/software; heavily imported from China today.',
+    risk: 'Firmware cybersecurity & import dependency for IGBT chips.',
+    tickers: ['WAAREERTL', 'SWSOLAR'],
+    extra: `
+      <div class="mini-vis">
+        <div class="mini-lbl">What an Inverter Actually Does (DC → AC)</div>
+        <svg viewBox="0 0 360 66" style="width:100%; height:66px; background:#f8fafc; border-radius:6px;">
+          <line x1="12" y1="33" x2="108" y2="33" stroke="#0284c7" stroke-width="3" />
+          <text x="60" y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0284c7">Flat DC Input</text>
+          <rect x="128" y="14" width="100" height="38" rx="6" fill="#0284c7" />
+          <text x="178" y="31" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">IGBT + MPPT</text>
+          <text x="178" y="43" text-anchor="middle" font-size="8" fill="#e0f2fe">50 Hz Switching</text>
+          <path d="M 248 33 Q 262 8 276 33 T 304 33 T 332 33 T 350 33" fill="none" stroke="#16a34a" stroke-width="2.6" />
+          <text x="299" y="57" text-anchor="middle" font-size="9.5" font-weight="700" fill="#16a34a">Smooth AC Output</text>
+        </svg>
+        <div style="font-size:10px; color:#475569; margin-top:4px;"><b>Types:</b> Micro (per panel) · String (homes/C&amp;I) · Central (1–5 MW utility parks).</div>
+      </div>`
+  },
+  transformer: {
+    title: 'Power Transformer (Steps Up Voltage for Travel)',
+    desc: 'Moving electricity over 50–500 km at low voltage wastes huge energy as heat. A transformer uses coiled copper windings around a magnetic iron core to boost voltage from 11/33 kV up to 220/400 kV — like pumping water faster through a narrower pipe.',
+    money: 'Made-to-order heavy equipment priced by MVA rating.',
+    margin: '14–22% EBITDA during grid capex supercycles.',
+    risk: 'Copper & CRGO steel price spikes; long 12–18 month order cycles.',
+    tickers: ['TARIL', 'CGPOWER'],
+    extra: `
+      <div class="mini-vis">
+        <div class="mini-lbl">Inverter vs. Transformer — Exact Difference</div>
+        <div class="cmp-grid">
+          <div class="cmp-card"><b>Inverter</b><br>Changes <b>Current Type</b><br>(DC &rarr; AC)<br>Uses silicon chips (IGBTs)<br>Needed at every panel/site</div>
+          <div class="cmp-card"><b>Transformer</b><br>Changes <b>Voltage Level</b><br>(AC &rarr; Higher/Lower AC)<br>Uses copper coils + iron core<br>Needed for grid travel</div>
+        </div>
+        <div style="font-size:10px; color:#475569; margin-top:5px;"><b>Rule of thumb:</b> Inverter makes AC usable; Transformer ships AC across India without losing power as heat.</div>
+      </div>`
+  },
+  grid: {
+    title: 'Power Grid — Transmission & 50 Hz Balancing',
+    desc: 'The grid is India’s electricity highway. Every second, total power GENERATED must exactly equal power CONSUMED so frequency stays at 50.0 Hz. SLDC/RLDC control rooms balance solar spikes and dips across states.',
+    money: 'Regulated transmission tariffs & substation EPC contracts.',
+    margin: 'High visibility, regulated ROE for transmission assets.',
+    risk: 'Evacuation bottleneck: if lines aren’t ready, solar plants face curtailment (wasted power).',
+    tickers: ['TARIL', 'CGPOWER', 'ADANIGREEN', 'NTPCGREEN'],
+    extra: `
+      <div class="mini-vis">
+        <div class="mini-lbl">Evacuation Chain (Why Projects Wait on the Grid)</div>
+        <div class="steps-row">
+          <span class="step-chip">Solar Park (33 kV)</span><span class="arr">&rarr;</span>
+          <span class="step-chip">Pooling Substation</span><span class="arr">&rarr;</span>
+          <span class="step-chip">400 kV Towers</span><span class="arr">&rarr;</span>
+          <span class="step-chip">SLDC Dispatch</span><span class="arr">&rarr;</span>
+          <span class="step-chip">City / Factory</span>
+        </div>
+        <div style="font-size:10px; color:#475569; margin-top:5px;"><b>Curtailment:</b> When sunny Rajasthan produces more power than outgoing wires can carry, grid operators tell plants to switch off.</div>
+      </div>`
+  },
+  bess: {
+    title: 'BESS — Battery Energy Storage Systems',
+    desc: 'Giant lithium-ion (LFP) battery containers that soak up cheap surplus afternoon solar and discharge it during expensive evening peak hours (6–10 PM). Essential for FDRE (Firm & Dispatchable RE) tenders.',
+    money: 'Mfg sells packs/containers (₹/kWh); IPPs earn peak tariffs & VGF subsidies.',
+    margin: 'BESS integration ~10–16% EBITDA; VGF ₹9,160 Cr accelerates adoption.',
+    risk: 'LFP cell imports from China; execution lag (1.06 GWh live vs 12.2 GWh awarded).',
+    tickers: ['WAAREEENER', 'ADANIGREEN', 'NTPCGREEN', 'ACMESOLAR', 'KPIGREEN'],
+    extra: `
+      <div class="mini-vis">
+        <div class="mini-lbl">Day vs. Night Function (Try the Toggle Above!)</div>
+        <div class="steps-row">
+          <span class="step-chip active">10 AM–4 PM: Charge Cheap Solar</span><span class="arr">&rarr;</span>
+          <span class="step-chip" style="background:#ede9fe; border-color:#7c3aed; color:#4c1d95;">6 PM–10 PM: Discharge Evening Peak</span>
+        </div>
+        <div style="font-size:10px; color:#475569; margin-top:5px;"><b>Value chain:</b> Lithium Cell &rarr; Battery Module &rarr; Pack &rarr; Container (Mfg = <b>GWh</b>; IPP deployed = <b>MWh</b>).</div>
+      </div>`
+  },
+  epc: {
+    title: 'Solar EPC Builders (Engineering, Procurement, Construction)',
+    desc: 'Turnkey contractors hired by IPPs, factories & governments to build the entire solar plant on a fixed budget and timeline — then operate & maintain (O&M) it for years.',
+    money: 'Earns construction fee (₹ Cr/MW) + recurring O&M contracts.',
+    margin: '6–12% EBITDA (asset-light, high Return on Capital when executed well).',
+    risk: 'Fixed-price module cost jumps, land delays & working-capital stretch.',
+    tickers: ['WAAREERTL', 'SWSOLAR', 'ORIANA', 'BONDADA', 'SOLARWORLD'],
+    extra: `
+      <div class="mini-vis">
+        <div class="mini-lbl">6-Step Turnkey EPC Build Lifecycle</div>
+        <div class="steps-row">
+          <span class="step-chip">1. Land</span><span class="arr">&rarr;</span>
+          <span class="step-chip">2. Design</span><span class="arr">&rarr;</span>
+          <span class="step-chip">3. Procure</span><span class="arr">&rarr;</span>
+          <span class="step-chip">4. Civil/MMS</span><span class="arr">&rarr;</span>
+          <span class="step-chip">5. Commission</span><span class="arr">&rarr;</span>
+          <span class="step-chip">6. O&amp;M</span>
+        </div>
+      </div>`
+  },
+  ipp: {
+    title: 'IPP / Developers (Independent Power Producers)',
+    desc: 'Long-term plant owners. They raise 75–80% debt + 20–25% equity, hire an EPC to build the plant, sign a 25-year Power Purchase Agreement (PPA) with SECI/NTPC/DISCOMs, and collect steady cashflow every month.',
+    money: 'Long-term contracted electricity tariffs (₹2.5–3.5/kWh vanilla; higher for FDRE).',
+    margin: '80–90% EBITDA margin (zero fuel cost), capital-intensive & interest-rate sensitive.',
+    risk: 'Grid evacuation delays, unsigned PPAs, and DISCOM payment delays.',
+    tickers: ['ADANIGREEN', 'NTPCGREEN', 'ACMESOLAR', 'KPIGREEN'],
+    extra: `
+      <div class="mini-vis">
+        <div class="mini-lbl">25-Year IPP Money &amp; Power Loop</div>
+        <div class="steps-row">
+          <span class="step-chip">Debt + Equity</span><span class="arr">&rarr;</span>
+          <span class="step-chip">Build Plant</span><span class="arr">&rarr;</span>
+          <span class="step-chip">25-Yr PPA</span><span class="arr">&rarr;</span>
+          <span class="step-chip active">Monthly Tariff</span><span class="arr">&rarr;</span>
+          <span class="step-chip">Repay Debt</span>
+        </div>
+      </div>`
+  },
+  demand: {
+    title: 'Homes, Farms, Factories & Data Centers (End Demand)',
+    desc: 'India added 44.61 GW of solar in FY25-26 alone across 4 distinct demand engines: subsidized rooftops, agricultural solar pumps, commercial open-access buyers, and hyperscale AI data centers.',
+    money: 'Lower power bills (rooftop/C&I) and zero-diesel farm irrigation (pumps).',
+    margin: 'Policy-driven volume growth (₹75k Cr PM-Surya Ghar + ₹34k Cr PM-KUSUM).',
+    risk: 'Subsidy pauses, net-metering rule changes & state DISCOM pushback.',
+    tickers: ['SHAKTIPUMP', 'WAAREEENER', 'PREMIERENE', 'WAAREERTL', 'ORIANA'],
+    extra: `
+      <div class="mini-vis">
+        <div class="mini-lbl">4 Solar Demand Engines in India</div>
+        <div class="cmp-grid">
+          <div class="cmp-card"><b>Rooftop Homes</b><br>PM-Surya Ghar (₹75k Cr)<br>~22 GW live / 75L+ homes</div>
+          <div class="cmp-card"><b>Agri Pumps</b><br>PM-KUSUM (₹34k Cr)<br>Shakti Pumps core driver</div>
+          <div class="cmp-card"><b>C&amp;I Factories</b><br>Open Access / Group Captive<br>Lower grid tariffs</div>
+          <div class="cmp-card"><b>Data Centers</b><br>24/7 Round-the-Clock RE<br>Drives Solar + BESS</div>
+        </div>
+      </div>`
+  }
 };
 
-function selectNode(id, toggleIfPanel=false) {
-  document.querySelectorAll('.node, .sub-btn').forEach(el => el.classList.remove('active'));
-  const n = document.getElementById('n-' + id) || document.getElementById('s-' + id);
-  if (n) n.classList.add('active');
-  if (toggleIfPanel) document.getElementById('subchain').classList.add('open');
-  const d = INFO[id] || INFO.panel;
-  const tags = d.tickers.map(t => `<span class="badge">${t}</span>`).join('');
-  document.getElementById('detail-box').innerHTML = `
-    <div><h4>${d.title}</h4><p>${d.plain}</p></div>
-    <div>
-      <div class="kv"><b>How it makes money:</b> ${d.money}</div>
-      <div class="kv"><b>Typical margin:</b> ${d.margin}</div>
-      <div class="kv"><b>India bottleneck:</b> ${d.bottleneck}</div>
-      <div>${tags}</div>
-    </div>`;
+function selectStage(id) {
+  const st = PANEL_STAGES.find(x => x.id === id) || PANEL_STAGES[5];
+  document.querySelectorAll('#stageBtns .step-chip').forEach(el => {
+    el.classList.toggle('active', el.dataset.sid === id);
+  });
+  const el = document.getElementById('stageDesc');
+  if (el) el.innerHTML = '<b>' + st.label + ':</b> ' + st.txt;
 }
-function toggleSub() { document.getElementById('subchain').classList.toggle('open'); }
+
+function selectNode(key) {
+  const n = NODES[key];
+  if (!n) return;
+  const tks = n.tickers.map(t => `<span class="tk-pill">${t}</span>`).join('');
+  document.getElementById('detailBox').innerHTML = `
+    <div>
+      <div class="d-title">${n.title}</div>
+      <div class="d-desc">${n.desc}</div>
+      ${n.extra}
+    </div>
+    <div class="d-meta">
+      <div><b>How it makes money:</b> ${n.money}</div>
+      <div style="margin-top:5px;"><b>Typical margin:</b> ${n.margin}</div>
+      <div style="margin-top:5px;"><b>Key risk / bottleneck:</b> ${n.risk}</div>
+      <div style="margin-top:7px;"><b>Tracked Indian Stocks:</b><br>${tks}</div>
+    </div>`;
+  if (key === 'panel') {
+    const row = document.getElementById('stageBtns');
+    row.innerHTML = PANEL_STAGES.map(s => `<span class="step-chip" data-sid="${s.id}" onclick="selectStage('${s.id}')">${s.label}</span>`).join('<span class="arr">&rarr;</span>');
+    selectStage('cell');
+  }
+}
+
+function toggleDayNight() {
+  isNight = !isNight;
+  const btn = document.getElementById('modeToggle');
+  const svg = document.getElementById('mainSvg');
+  const cel = document.getElementById('celestial');
+  const core = document.getElementById('celestialCore');
+  const lbl = document.getElementById('celestialLabel');
+  const sub = document.getElementById('celestialSub');
+  const rays = document.getElementById('raysGroup');
+  const dc = document.getElementById('lineDC');
+  const ac1 = document.getElementById('lineAC1');
+  const ac2 = document.getElementById('lineAC2');
+  const bl = document.getElementById('bessDirLbl');
+
+  if (isNight) {
+    btn.className = 'mode-btn night';
+    btn.textContent = '🌙 Night Mode (BESS Discharging)';
+    svg.classList.add('night-bg');
+    cel.setAttribute('fill', '#cbd5e1');
+    core.setAttribute('fill', '#e2e8f0');
+    lbl.setAttribute('fill', '#f8fafc');
+    lbl.textContent = 'Nighttime';
+    sub.setAttribute('fill', '#94a3b8');
+    sub.textContent = '0 W from Sun';
+    rays.style.opacity = '0.08';
+    dc.setAttribute('class', 'flow-off');
+    ac1.setAttribute('class', 'flow-off');
+    ac2.setAttribute('class', 'flow-off');
+    bl.textContent = '← DISCHARGE';
+    selectNode('bess');
+  } else {
+    btn.className = 'mode-btn';
+    btn.textContent = '☀ Day Mode (Solar Charging)';
+    svg.classList.remove('night-bg');
+    cel.setAttribute('fill', '#f59e0b');
+    core.setAttribute('fill', '#f59e0b');
+    lbl.setAttribute('fill', '#0f172a');
+    lbl.textContent = 'Sunlight';
+    sub.setAttribute('fill', '#475569');
+    sub.textContent = 'Photons (Free)';
+    rays.style.opacity = '1';
+    dc.setAttribute('class', 'flow-line');
+    ac1.setAttribute('class', 'flow-line');
+    ac2.setAttribute('class', 'flow-line');
+    bl.textContent = 'CHARGE →';
+    selectNode('panel');
+  }
+}
+
 selectNode('panel');
 </script>
 </body>

@@ -1,13 +1,18 @@
 """
-NSE Corporate Announcements PDF Fetcher
-Reuses a resilient session + cookie warm-up pattern (similar to Earnings Flash)
-to list and download recent filing PDFs directly from NSE India.
-Gracefully falls back to manual upload for BSE-only tickers (e.g. INA.BO) or
-when NSE rate-limits cloud IPs.
+NSE Corporate Announcements PDF Fetcher (v1.4)
+- Strict doc-type filtering (excludes audio/recording links for Concall Transcripts)
+- Auto-matches Indian FY Quarter & FY filing windows:
+    * Q1 FYxx -> filed Jul-Sep (xx-1)
+    * Q2 FYxx -> filed Oct-Dec (xx-1)
+    * Q3 FYxx -> filed Jan-Mar (xx)
+    * Q4 FYxx -> filed Apr-Jun (xx)
+    * Full Year FYxx -> filed Apr-Sep (xx)
+- Gracefully falls back to manual upload for BSE-only tickers (e.g. INA.BO)
 """
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 import requests
@@ -27,10 +32,17 @@ HEADERS = {
 }
 
 DOC_KEYWORDS = {
-    "concall_transcript": ["transcript", "earnings call", "conference call", "concall"],
-    "reg33_result": ["financial results", "unaudited", "audited", "outcome of board meeting", "regulation 33"],
-    "investor_presentation": ["presentation", "investor presentation", "earnings presentation"],
+    "concall_transcript": ["transcript"],
+    "reg33_result": ["financial results", "unaudited", "audited", "outcome of board meeting", "regulation 33", "reg 33"],
+    "investor_presentation": ["presentation", "investor presentation", "earnings presentation", "investor deck"],
     "annual_report": ["annual report", "integrated report"],
+}
+
+DOC_EXCLUDES = {
+    "concall_transcript": ["link of recording", "audio recording", "video recording", "intimation of schedule", "schedule of analyst"],
+    "reg33_result": ["transcript", "link of recording"],
+    "investor_presentation": ["link of recording", "audio recording"],
+    "annual_report": ["link of recording"],
 }
 
 
@@ -44,14 +56,54 @@ def _make_session() -> requests.Session:
     return s
 
 
+def _parse_nse_date(dt_str: str) -> datetime | None:
+    for fmt in ("%d-%b-%Y %H:%M:%S", "%d-%b-%Y", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(dt_str.strip()[:20], fmt)
+        except Exception:
+            continue
+    return None
+
+
+def _matches_fy_quarter(dt: datetime | None, quarter: str | None, fy: str | None) -> bool:
+    """Checks if an NSE filing date falls in the expected Indian FY quarter release window."""
+    if not dt or not quarter or not fy:
+        return False
+    try:
+        fy_end_year = 2000 + int(fy.upper().replace("FY", "").strip())
+    except Exception:
+        return False
+
+    q = quarter.upper().strip()
+    m, y = dt.month, dt.year
+    if q == "Q1":
+        # Q1 FY27 (Apr-Jun 2026) -> filed Jul-Sep 2026
+        return y == fy_end_year - 1 and m in (7, 8, 9)
+    if q == "Q2":
+        # Q2 FY27 (Jul-Sep 2026) -> filed Oct-Dec 2026
+        return y == fy_end_year - 1 and m in (10, 11, 12)
+    if q == "Q3":
+        # Q3 FY27 (Oct-Dec 2026) -> filed Jan-Mar 2027
+        return y == fy_end_year and m in (1, 2, 3)
+    if q == "Q4":
+        # Q4 FY26 (Jan-Mar 2026) -> filed Apr-Jun 2026
+        return y == fy_end_year and m in (4, 5, 6)
+    if "FULL" in q:
+        return y == fy_end_year and m in (4, 5, 6, 7, 8, 9)
+    return False
+
+
 def fetch_nse_announcements(
     symbol: str,
     doc_type: str = "concall_transcript",
-    limit: int = 8,
+    limit: int = 12,
+    quarter: str | None = None,
+    fy: str | None = None,
 ) -> tuple[list[dict[str, Any]], str | None]:
     """
     Returns (list_of_filings, error_message).
-    Each filing has: date, desc, subject, pdf_url.
+    Each filing has: date, date_iso, desc, subject, pdf_url, exact_match.
+    Exact quarter/FY matches are sorted to the very top.
     """
     clean_sym = symbol.replace(".NS", "").replace(".BO", "").strip().upper()
     if symbol.endswith(".BO") or clean_sym == "INA":
@@ -73,8 +125,9 @@ def fetch_nse_announcements(
         return [], f"Could not reach NSE right now ({type(exc).__name__}). Use manual PDF upload below."
 
     keywords = DOC_KEYWORDS.get(doc_type, [])
-    matched: list[dict[str, Any]] = []
-    fallback: list[dict[str, Any]] = []
+    excludes = DOC_EXCLUDES.get(doc_type, [])
+    exact_matches: list[dict[str, Any]] = []
+    other_matches: list[dict[str, Any]] = []
 
     for it in items:
         att = it.get("attchmntFile") or ""
@@ -82,22 +135,32 @@ def fetch_nse_announcements(
             continue
         desc = str(it.get("desc") or "")
         subj = str(it.get("attchmntText") or "")
-        dt = str(it.get("an_dt") or it.get("exchdisstime") or "")
+        dt_str = str(it.get("an_dt") or it.get("exchdisstime") or "")
         blob = f"{desc} {subj}".lower()
+
+        if any(ex in blob for ex in excludes):
+            continue
+        if keywords and not any(k in blob for k in keywords):
+            continue
+
+        dt_obj = _parse_nse_date(dt_str)
+        is_exact = _matches_fy_quarter(dt_obj, quarter, fy)
         row = {
-            "date": dt,
+            "date": dt_str,
+            "date_iso": dt_obj.strftime("%Y-%m-%d") if dt_obj else "",
             "desc": desc[:90],
             "subject": subj[:140],
             "pdf_url": att,
+            "exact_match": is_exact,
         }
-        if any(k in blob for k in keywords):
-            matched.append(row)
+        if is_exact:
+            exact_matches.append(row)
         else:
-            fallback.append(row)
+            other_matches.append(row)
 
-    results = (matched or fallback)[:limit]
+    results = (exact_matches + other_matches)[:limit]
     if not results:
-        return [], f"No PDF filings found for {clean_sym} matching {doc_type}. Use manual upload below."
+        return [], f"No {doc_type.replace('_', ' ')} PDFs found on NSE for {clean_sym}. Please upload the PDF manually below."
     return results, None
 
 

@@ -1,13 +1,10 @@
 """
 Structured Ingestion, 12-Category Institutional Concall Rubric, Smart AR Filter & Belief Revision
-India Solar Intelligence Terminal v1.3
+India Solar Intelligence Terminal v1.4
 
-Upgrades:
-- 12-Category Institutional Concall Rubric (normalized for apples-to-apples comparisons)
-- Stores topic_entries in BOTH thesis_memory.json (GitHub readable) & SQLite topic_entries
-- Smart 200-300 page Annual Report keyword pre-filter (keeps ~18 highest-signal pages)
-- Auto-stages disclosed spot prices (PRICE_DISCLOSURE) into Tab 8 Data Inbox
-- Tags every Tab 8 item with origin_tab, item_type, and priority
+Upgrades vs v1.3:
+- Passes live `data/demand_supply_bridge.json` into `ingest_research_paper()` so Gemini
+  flags exact Chart vs. Report contradictions for Tab 4's Overcapacity vs. Demand Bridge
 - Strictly APPEND-ONLY updates to thesis_memory.json, research_claims.json, changelog.json
 """
 
@@ -31,6 +28,7 @@ DATA_DIR = ROOT / "data"
 THESIS_FILE = DATA_DIR / "thesis_memory.json"
 CLAIMS_FILE = DATA_DIR / "research_claims.json"
 CAPACITY_FILE = DATA_DIR / "capacity_gw.json"
+BRIDGE_FILE = DATA_DIR / "demand_supply_bridge.json"
 PENDING_FILE = DATA_DIR / "pending_updates.json"
 CHANGELOG_FILE = DATA_DIR / "changelog.json"
 HISTORY_FILE = DATA_DIR / "capacity_history.jsonl"
@@ -137,7 +135,6 @@ def _select_relevant_ar_pages(pages: list[tuple[int, str]], max_pages: int = 18)
             continue
         low = text.lower()
         score = sum(2 if kw in low else 0 for kw in AR_KEYWORDS)
-        # Boost pages containing dense financial numbers (Cr / GW / MW / %)
         if re.search(r"(\d[\d,]*\.\d{1,2})\s*(cr|crore|gw|mw|gwh)", low):
             score += 3
         if score > 0:
@@ -145,7 +142,6 @@ def _select_relevant_ar_pages(pages: list[tuple[int, str]], max_pages: int = 18)
     if not scored:
         return pages[:max_pages]
     top = sorted(scored, key=lambda x: (-x[0], x[1]))[:max_pages]
-    # Re-sort chronologically by page number
     return [(pnum, txt) for _, pnum, txt in sorted(top, key=lambda x: x[1])]
 
 
@@ -173,9 +169,9 @@ def _get_company_capacity_row(company_id: str) -> dict[str, Any]:
 
 
 def _append_pending(proposals: list[dict], contradictions: list[dict], charts: list[dict]) -> None:
-    pending = _load_json(PENDING_FILE, {"schema_version": "1.3", "proposed_updates": [], "contradictions": [], "suggested_charts": []})
+    pending = _load_json(PENDING_FILE, {"schema_version": "1.4", "proposed_updates": [], "contradictions": [], "suggested_charts": []})
     pending["updated_at_ist"] = _now_ist()
-    pending["schema_version"] = "1.3"
+    pending["schema_version"] = "1.4"
     pending.setdefault("proposed_updates", []).extend(proposals)
     pending.setdefault("contradictions", []).extend(contradictions)
     pending.setdefault("suggested_charts", []).extend(charts)
@@ -192,11 +188,6 @@ def ingest_company_document(
     pdf_bytes: bytes,
     model_name: str = "gemini-3.5-flash-lite",
 ) -> dict[str, Any]:
-    """
-    Indexes PDF into SQLite FTS5, runs the 12-Category Institutional Rubric,
-    checks 10 verticals & contradictions vs capacity_gw.json, auto-stages
-    disclosed spot prices, and saves normalized entries to SQLite + JSON.
-    """
     pages = extract_pdf_pages(pdf_bytes)
     doc_id = f"{company_id}_{period}_{doc_type}_{re.sub(r'[^a-zA-Z0-9]+', '_', title)[:24]}"
     total_chars = sum(len(t.strip()) for _, t in pages)
@@ -212,7 +203,6 @@ def ingest_company_document(
         source=f"{company_id} {period} {doc_type}",
     )
 
-    # Smart page filter for long Annual Reports so back-of-book Notes aren't truncated
     used_pages = pages
     ar_filtered = False
     if not scanned_fallback and doc_type == "annual_report" and len(pages) > 30:
@@ -243,13 +233,7 @@ Stored Solar Sector Research Claims: {json.dumps(active_claims, ensure_ascii=Fal
 
 Instructions:
 1. Extract ONLY facts explicitly stated in the attached document. Use exact `[Page X]` citations.
-2. For `topic_entries`, capture concrete, apples-to-apples institutional details for as many of the 12 categories as appear in the document:
-   - Moat/edge & retail targets (₹ Cr), order book mix & trade shocks (e.g., Section 232 / AD/CVD),
-   - Disclosed spot prices (India export vs US export, module/cell/wafer/poly),
-   - Headline vs underlying EBITDA nuances & one-offs (e.g., US duty refund),
-   - Subsidies & credits (e.g., US IRA 45X $/W, PLI), H1 vs H2 seasonality, module vs non-module revenue mix shift,
-   - Capex plans (₹ Cr), capacity/cell/wafer/BESS milestones, new demand vectors (data centers, etc.), guidance & key analyst Q&A concerns.
-   Tag each entry with `metric_basis` (`ACTUAL`, `HEADLINE`, `UNDERLYING`, `GUIDANCE`, or `QUALITATIVE`) and `period_type` (`QUARTERLY`, `H1`, `H2`, or `ANNUAL`).
+2. For `topic_entries`, capture concrete, apples-to-apples institutional details for as many of the 12 categories as appear in the document. Tag each entry with `metric_basis` (`ACTUAL`, `HEADLINE`, `UNDERLYING`, `GUIDANCE`, or `QUALITATIVE`) and `period_type` (`QUARTERLY`, `H1`, `H2`, or `ANNUAL`).
 3. Scan ALL 10 solar verticals (including subsidiaries/JVs/SPVs) under `new_capacity_detected`.
 4. Compare extracted numbers against `Current Site Capacity Row`. Put mismatches in `contradictions_vs_site`.
 5. Put any explicitly disclosed module/cell/wafer/polysilicon spot prices in `disclosed_prices` (to stage into Tab 8 for `input_prices.csv`).
@@ -303,10 +287,7 @@ Return STRICT JSON with this exact schema:
 
     client = genai.Client(api_key=api_key)
     if scanned_fallback:
-        contents = [
-            types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf"),
-            prompt,
-        ]
+        contents = [types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf"), prompt]
     else:
         doc_text = "\n\n".join(f"--- PAGE {p} ---\n{t[:6000]}" for p, t in used_pages if t.strip())
         if len(doc_text) > 120000:
@@ -317,11 +298,9 @@ Return STRICT JSON with this exact schema:
     resp = client.models.generate_content(model=model_name, contents=contents)
     parsed = _extract_json_block(resp.text or "{}")
 
-    # Persist normalized topic entries to SQLite
     topic_entries = parsed.get("topic_entries") or []
     topics_saved = insert_topic_entries(doc_id=doc_id, company_id=company_id, quarter=period, entries=topic_entries)
 
-    # Append-only Thesis Memory Update (JSON mirror for easy GitHub export)
     comp_mem = thesis_db.setdefault("companies", {}).setdefault(company_id, {
         "company_name": company_name,
         "stance": "Neutral",
@@ -358,7 +337,6 @@ Return STRICT JSON with this exact schema:
     })
     _save_json(THESIS_FILE, thesis_db)
 
-    # Append-only Research Claim verification notes
     if parsed.get("research_claim_checks"):
         by_id = {c.get("id"): c for c in claims_db.get("claims", [])}
         for chk in parsed["research_claim_checks"]:
@@ -374,7 +352,6 @@ Return STRICT JSON with this exact schema:
                 })
         _save_json(CLAIMS_FILE, claims_db)
 
-    # Stage Data Inbox items with origin_tab, item_type, priority
     proposals = []
     for p in parsed.get("proposed_db_updates") or []:
         proposals.append({
@@ -481,9 +458,9 @@ def ingest_research_paper(
     model_name: str = "gemini-3.5-flash-lite",
 ) -> dict[str, Any]:
     """
-    Indexes an India/Global solar research paper permanently into SQLite FTS5,
-    appends structured claims to data/research_claims.json, and proposes new
-    charts/DB updates into data/pending_updates.json.
+    Indexes a research report into SQLite FTS5, cross-checks EVERY GW forecast
+    against the LIVE `data/demand_supply_bridge.json` chart, flags contradictions,
+    and stages approved-ready numeric updates into Tab 8 Data Inbox.
     """
     pages = extract_pdf_pages(pdf_bytes)
     doc_id = f"PAPER_{re.sub(r'[^a-zA-Z0-9]+', '_', title)[:30]}_{publish_date}"
@@ -500,12 +477,26 @@ def ingest_research_paper(
         source=publisher,
     )
 
+    bridge_db = _load_json(BRIDGE_FILE, {"years": []})
+
     prompt = f"""You are a senior Indian Solar Sector Strategist reading a research report.
 Title: {title}
 Publisher: {publisher}
 Date: {publish_date}
 
-Extract key testable quantitative claims, data points, and recommended charts/tables that should be added to our India Solar Intelligence Terminal database. Cite `[Page X]`.
+LIVE TAB 4 OVERCAPACITY VS. DEMAND BRIDGE (`data/demand_supply_bridge.json`):
+{json.dumps(bridge_db.get("years", []), ensure_ascii=False)}
+
+Instructions:
+1. Extract key testable quantitative claims with exact `[Page X]` citations.
+2. Compare EVERY GW supply/demand forecast in this paper against the LIVE `demand_supply_bridge.json` table above!
+   - If the paper disagrees with a number in the live chart, report it in `contradictions_vs_site` AND emit an exact numeric update in `proposed_db_updates` with:
+     * `target_file`: `"demand_supply_bridge.json"`
+     * `entity_id`: exact FY string (e.g. `"FY27E"` or `"FY28E"`)
+     * `field`: one of `"domestic_demand_gw"`, `"export_demand_gw"`, `"effective_module_supply_gw"`, `"effective_cell_supply_gw"`
+     * `current_value`: exact current number from the live table above
+     * `proposed_value`: exact numeric value from the paper (float/int, no text)
+3. Suggest up to 2 useful new charts/tables.
 
 Return STRICT JSON:
 {{
@@ -513,18 +504,21 @@ Return STRICT JSON:
   "claims": [
     {{
       "id": "SHORT_UNIQUE_ID",
-      "claim": "Testable quantitative claim (e.g. India solar additions FY28E = 50 GW)",
+      "claim": "Testable quantitative claim",
       "metric": "e.g. demand_gw / cell_supply_gw / margin_pct / policy",
       "horizon": "e.g. FY27E / FY28E / 2030",
       "value": "...",
       "citation": "[Page X]"
     }}
   ],
+  "contradictions_vs_site": [
+    {{"field": "e.g. FY28E domestic_demand_gw", "site_value": "...", "filing_value": "...", "severity": "HIGH/MEDIUM", "explanation": "...", "citation": "[Page X]"}}
+  ],
   "suggested_charts": [
     {{"title": "...", "chart_type": "bar/line/waterfall/scatter/table", "why_useful": "...", "data_fields": "...", "source": "{publisher} ({publish_date})"}}
   ],
   "proposed_db_updates": [
-    {{"target_file": "demand_supply_bridge.json or policy_events.json", "entity_id": "SECTOR", "field": "...", "current_value": "Check site", "proposed_value": "...", "citation": "[{publisher} | {publish_date} | p.X]"}}
+    {{"target_file": "demand_supply_bridge.json", "entity_id": "FY28E", "field": "domestic_demand_gw", "current_value": 50, "proposed_value": 58, "citation": "[{publisher} | {publish_date} | p.X]"}}
   ]
 }}
 """
@@ -569,11 +563,25 @@ Return STRICT JSON:
             "created_at_ist": _now_ist(),
             "origin_tab": "Tab 7",
             "item_type": "CAPACITY_UPDATE",
-            "priority": "MEDIUM",
+            "priority": "HIGH" if p.get("target_file") == "demand_supply_bridge.json" else "MEDIUM",
             "status": "PENDING",
             **p,
         }
         for i, p in enumerate(parsed.get("proposed_db_updates") or [])
+    ]
+    contradictions = [
+        {
+            "id": f"con_{doc_id}_{i+1}",
+            "created_at_ist": _now_ist(),
+            "origin_tab": "Tab 7",
+            "item_type": "CONTRADICTION",
+            "priority": c.get("severity", "HIGH"),
+            "entity_id": "SECTOR_BRIDGE",
+            "source": f"{publisher} ({publish_date})",
+            "status": "PENDING",
+            **c,
+        }
+        for i, c in enumerate(parsed.get("contradictions_vs_site") or [])
     ]
     charts = [
         {
@@ -587,13 +595,13 @@ Return STRICT JSON:
         }
         for i, ch in enumerate(parsed.get("suggested_charts") or [])
     ]
-    _append_pending(proposals, [], charts)
+    _append_pending(proposals, contradictions, charts)
 
     append_changelog(
         action="INGEST_RESEARCH_PAPER",
         target_file="research_claims.json + pending_updates.json",
         entity="SECTOR",
-        summary=f"Ingested '{title}' ({publisher}, {publish_date}). Added {added} permanent claims & {len(charts)} chart suggestions.",
+        summary=f"Ingested '{title}' ({publisher}, {publish_date}). Added {added} claims, {len(contradictions)} bridge contradictions & {len(charts)} chart suggestions.",
     )
 
     return {
@@ -601,6 +609,7 @@ Return STRICT JSON:
         "pages": len(pages),
         "chunks_indexed": chunk_count,
         "claims_added": added,
+        "contradictions_flagged": len(contradictions),
         "charts_suggested": len(charts),
         "summary": parsed.get("summary", ""),
     }
