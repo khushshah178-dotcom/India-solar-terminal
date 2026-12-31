@@ -1,0 +1,30 @@
+{
+  "updated_at_ist": "2026-12-31 10:59 IST",
+  "alert_count": 4,
+  "alerts": [
+    {
+      "severity": "MEDIUM",
+      "type": "RELATIVE_STRENGTH",
+      "entity": "SOLAR_INDEX",
+      "message": "Solar Index is underperforming Nifty 500 by 8.09% over the last 1 month."
+    },
+    {
+      "severity": "HIGH",
+      "type": "SECTOR_DRAWDOWN",
+      "entity": "SOLAR_INDEX",
+      "message": "Custom India Solar Index (EW) is -37.6% below its 52-week high."
+    },
+    {
+      "severity": "HIGH",
+      "type": "SECTOR_BREADTH",
+      "entity": "SOLAR_INDEX",
+      "message": "Weak breadth: only 2/21 (9.5%) tracked solar stocks are above their 50-DMA."
+    },
+    {
+      "severity": "MEDIUM",
+      "type": "PRICE_MOVE",
+      "entity": "KPIGREEN",
+      "message": "KPI Green Energy Ltd dropped -6.96% today (close \u20b9256.0)."
+    }
+  ]
+}
