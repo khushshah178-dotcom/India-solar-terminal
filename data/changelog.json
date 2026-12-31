@@ -1,0 +1,9 @@
+[
+  {
+    "timestamp_ist": "2026-12-31 11:00 IST",
+    "action": "UPGRADE_V1_1",
+    "target_file": "ALL",
+    "entity": "TERMINAL",
+    "summary": "Upgraded to India Solar Intelligence Terminal v1.1: 8-tab dark institutional UI, symmetric 10-vertical schema, append-only history logs, FY28E EBITDA simulator, NSE PDF fetcher, and Data Inbox approval workflow."
+  }
+]
