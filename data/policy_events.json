@@ -7,10 +7,18 @@
     "status": "ACTIVE",
     "budget_outlay": "₹4,500 Cr",
     "target_capacity": "8.74 GW integrated",
+    "actual_delivered": "3 bidders awarded; integrated ramp underway",
     "impact_direction": "POSITIVE",
     "affected_layers": ["Polysilicon", "Ingot & Wafer", "Solar Cell", "Solar Module"],
+    "winners_tickers": ["WAAREEENER", "ADANIGREEN"],
+    "pressured_tickers": [],
     "summary": "5-year post-COD incentive on high-efficiency fully integrated polysilicon-to-module units; awarded to 3 bidders.",
-    "source": "PIB / MNRE (Mar 2023)"
+    "source": "PIB / MNRE (Mar 2023)",
+    "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1909958&reg=48&lang=2",
+    "timeline": [
+      {"date": "2021-04-01", "event": "Launched", "note": "₹4,500 Cr Tranche-I cabinet approval for high-efficiency integrated PV."},
+      {"date": "2023-03-01", "event": "Awarded", "note": "8.74 GW integrated capacity awarded across 3 bidders."}
+    ]
   },
   {
     "date": "2023-03-01",
@@ -20,10 +28,18 @@
     "status": "ACTIVE",
     "budget_outlay": "₹19,500 Cr",
     "target_capacity": "39.6 GW awarded",
+    "actual_delivered": "~24 GW combined PLI I+II operational (Nov 2026)",
     "impact_direction": "POSITIVE",
     "affected_layers": ["Ingot & Wafer", "Solar Cell", "Solar Module"],
-    "summary": "Sub-divided into Cat-1 Integrated (₹12,000 Cr), Cat-2 Cell-Module (₹5,000 Cr), Cat-3 Module (₹2,500 Cr). Total PLI I+II outlay ₹24,000 Cr for 48.3 GW.",
-    "source": "MNRE / ESI (Nov 2026)"
+    "winners_tickers": ["WAAREEENER", "PREMIERENE", "VIKRAMSOLR", "EMMVEE"],
+    "pressured_tickers": [],
+    "summary": "Sub-divided into Cat-1 Integrated (₹12,000 Cr / 18.5 GW), Cat-2 Cell-Module (₹5,000 Cr / 14.1 GW), Cat-3 Module (₹2,500 Cr / 7 GW). Total PLI I+II outlay ₹24,000 Cr for 48.3 GW.",
+    "source": "MNRE / ESI (Nov 2026)",
+    "source_url": "https://energy-solutions.co/policy-intelligence/tax-credits-and-subsidies/india-pli-solar-modules",
+    "timeline": [
+      {"date": "2023-03-01", "event": "Awarded", "note": "39.6 GW awarded across 11 manufacturers in 3 integration baskets."},
+      {"date": "2026-11-01", "event": "Progress Check", "note": "~24 GW of combined 48.3 GW PLI I+II capacity operational."}
+    ]
   },
   {
     "date": "2024-02-13",
@@ -33,10 +49,18 @@
     "status": "ACTIVE",
     "budget_outlay": "₹75,021 Cr",
     "target_capacity": "30 GW (1 Cr households)",
+    "actual_delivered": "75.13 lakh households & ~22 GW live (Dec 22, 2026)",
     "impact_direction": "POSITIVE",
     "affected_layers": ["Solar Module", "Solar Cell", "Inverter & BOS", "EPC"],
+    "winners_tickers": ["WAAREEENER", "PREMIERENE", "SAATVIKGL", "ALPEXSOLAR", "INA", "SOLEX", "WAAREERTL"],
+    "pressured_tickers": [],
     "summary": "Residential subsidy (₹30k/1kW, ₹60k/2kW, ₹78k/3kW+). Crossed 75.13 lakh households & ~22 GW commissioned as of Dec 22, 2026.",
-    "source": "PIB (Dec 23, 2026)"
+    "source": "PIB (Dec 23, 2026)",
+    "source_url": "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2353984",
+    "timeline": [
+      {"date": "2024-02-13", "event": "Launched", "note": "₹75,021 Cr approved for 1 Cr rooftop solar households."},
+      {"date": "2026-12-22", "event": "Milestone", "note": "Crossed 75.13 lakh households and ~22 GW commissioned."}
+    ]
   },
   {
     "date": "2019-03-08",
@@ -46,10 +70,18 @@
     "status": "ACTIVE",
     "budget_outlay": "₹34,422 Cr CFA",
     "target_capacity": "34.8 GW (14L off-grid, 35L grid pumps)",
+    "actual_delivered": "7.6 GW added in FY25-26 alone (of 44.61 GW total)",
     "impact_direction": "POSITIVE",
     "affected_layers": ["Solar Module", "Solar Pumps", "EPC"],
-    "summary": "Decentralized solar plants & solar agri-pumps. Added 7.6 GW in FY25-26 alone; drove massive pump & DCR module demand.",
-    "source": "MNRE / PIB (Nov 2026)"
+    "winners_tickers": ["SHAKTIPUMP", "WAAREEENER", "PREMIERENE", "ORIANA", "BONDADA", "ALPEXSOLAR"],
+    "pressured_tickers": [],
+    "summary": "Decentralized solar plants & solar agri-pumps. Major driver for pump makers & DCR module manufacturers; track renewal/extension notices closely via Live Policy News above.",
+    "source": "MNRE / PIB (Nov 2026)",
+    "source_url": "https://mnre.gov.in/offerings/schemes-and-services/details/pradhan-mantri-kisan-urja-suraksha-evam-utthaan-mahabhiyaan-pm-kusum-kzM2IjMtQWa",
+    "timeline": [
+      {"date": "2019-03-08", "event": "Launched", "note": "Approved for Components A, B & C decentralized solar & agri-pumps."},
+      {"date": "2026-03-31", "event": "FY26 Actual", "note": "Added 7.6 GW solar in FY25-26; watch extension/phase-II updates in Live News."}
+    ]
   },
   {
     "date": "2024-04-01",
@@ -59,10 +91,17 @@
     "status": "ACTIVE",
     "budget_outlay": "Regulatory Mandate",
     "target_capacity": "200+ GW enlisted",
+    "actual_delivered": "200+ GW enlisted (active nationwide)",
     "impact_direction": "POSITIVE",
     "affected_layers": ["Solar Module"],
+    "winners_tickers": ["WAAREEENER", "PREMIERENE", "EMMVEE", "VIKRAMSOLR", "SAATVIKGL", "ALPEXSOLAR", "INA", "SOLEX"],
+    "pressured_tickers": ["SWSOLAR"],
     "summary": "Mandates MNRE-enlisted domestic modules for govt-backed, net-metering & open-access projects.",
-    "source": "MNRE ALMM Portal (Dec 2026)"
+    "source": "MNRE / ESI (Dec 2026)",
+    "source_url": "https://energy-solutions.co/policy-intelligence/trade-and-tariffs/india-almm-solar-mandate",
+    "timeline": [
+      {"date": "2024-04-01", "event": "Enforced", "note": "Re-imposed after abeyance; covers govt-backed, net-metering & OA projects."}
+    ]
   },
   {
     "date": "2025-02-02",
@@ -72,10 +111,18 @@
     "status": "ACTIVE",
     "budget_outlay": "Tariff Barrier",
     "target_capacity": "Modules 20%+20% | Cells 20%+7.5%",
+    "actual_delivered": "Live at customs since Feb 2, 2025; IGST cut to 5% (Sep 2025)",
     "impact_direction": "POSITIVE_INTEGRATED",
     "affected_layers": ["Solar Module", "Solar Cell"],
-    "summary": "Union Budget 2025-26 shifted modules to 20% BCD + 20% AIDC (40%, nil SWS) and cells to 20% BCD + 7.5% AIDC (27.5%, nil SWS). Grid BESS 10% BCD; renewable IGST cut to 5% (Sep 2025).",
-    "source": "CBIC / Union Budget 2025-26"
+    "winners_tickers": ["WAAREEENER", "PREMIERENE", "EMMVEE", "WEBELSOLAR"],
+    "pressured_tickers": ["VIKRAMSOLR", "INA", "SOLEX"],
+    "summary": "Union Budget 2025-26 shifted modules to 20% BCD + 20% AIDC (40%, nil SWS) and cells to 20% BCD + 7.5% AIDC (27.5%, nil SWS). Grid BESS 10% BCD; renewable IGST cut from 12% to 5% (Sep 22, 2025).",
+    "source": "CBIC / Union Budget 2025-26",
+    "source_url": "https://energy-solutions.co/policy-intelligence/trade-and-tariffs/india-basic-customs-duty-bcd",
+    "timeline": [
+      {"date": "2025-02-02", "event": "Effective", "note": "BCD+AIDC restructured; nil SWS applied on modules & cells."},
+      {"date": "2025-09-22", "event": "IGST Cut", "note": "Renewable equipment IGST reduced from 12% to 5%."}
+    ]
   },
   {
     "date": "2026-06-01",
@@ -85,10 +132,18 @@
     "status": "ACTIVE",
     "budget_outlay": "Regulatory Mandate",
     "target_capacity": "~49 GW cells enlisted",
+    "actual_delivered": "~49 GW cells enlisted; C&I OA/NM bridge ends Dec 31, 2026",
     "impact_direction": "POSITIVE_INTEGRATED",
     "affected_layers": ["Solar Cell", "Solar Module"],
-    "summary": "Mandates domestic cells for ALMM projects (C&I OA/NM bridge through Dec 31, 2026; full Jan 1, 2027 cutoff). Key moat for integrated cell makers.",
-    "source": "MNRE / ESI (Dec 2026)"
+    "winners_tickers": ["PREMIERENE", "WAAREEENER", "WEBELSOLAR", "EMMVEE"],
+    "pressured_tickers": ["VIKRAMSOLR", "INA", "SOLEX", "ALPEXSOLAR"],
+    "summary": "Mandates domestic cells for ALMM projects (C&I OA/NM bridge through Dec 31, 2026; full Jan 1, 2027 cutoff). Key moat for integrated cell makers; raises costs for pure module assemblers until captive cells ramp.",
+    "source": "MNRE / ESI (Dec 2026)",
+    "source_url": "https://energy-solutions.co/policy-intelligence/trade-and-tariffs/india-almm-solar-mandate",
+    "timeline": [
+      {"date": "2026-06-01", "event": "Enforced", "note": "ALMM List-II cell mandate went live."},
+      {"date": "2026-12-31", "event": "Bridge Ends", "note": "C&I open-access / net-metering bridge expires; full mandate Jan 1, 2027."}
+    ]
   },
   {
     "date": "2024-03-01",
@@ -97,11 +152,19 @@
     "title": "BESS Viability Gap Funding (Budget + PSDF)",
     "status": "ACTIVE",
     "budget_outlay": "₹9,160 Cr combined",
-    "target_capacity": "34–44 GWh (1.06 GWh live)",
+    "target_capacity": "34–44 GWh",
+    "actual_delivered": "35.3 GWh awarded · 1.06 GWh commissioned (Dec 2026)",
     "impact_direction": "POSITIVE",
     "affected_layers": ["BESS / Storage", "IPP / Developers", "Grid & Transformers"],
-    "summary": "₹3,760 Cr budgetary support (12.2 GWh awarded, 1.06 GWh live) + ₹5,400 Cr PSDF scheme (23.1 GWh awarded). Execution lag highlights storage bottleneck.",
-    "source": "PIB / Rajya Sabha (Dec 29, 2026)"
+    "winners_tickers": ["ACMESOLAR", "ADANIGREEN", "NTPCGREEN", "KPIGREEN", "WAAREEENER", "CGPOWER", "TARIL"],
+    "pressured_tickers": [],
+    "summary": "₹3,760 Cr budgetary support (12.23 GWh awarded, 1.06 GWh live) + ₹5,400 Cr PSDF scheme (23.11 GWh awarded). Execution lag highlights storage commissioning bottleneck.",
+    "source": "PIB / Rajya Sabha (Dec 29, 2026)",
+    "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2222473&reg=3&lang=1",
+    "timeline": [
+      {"date": "2024-03-01", "event": "Budget VGF", "note": "₹3,760 Cr budgetary support for grid-scale BESS."},
+      {"date": "2026-12-29", "event": "Execution Check", "note": "1.06 GWh commissioned vs. 12.23 GWh awarded under Tranche-I."}
+    ]
   },
   {
     "date": "2026-10-01",
@@ -111,23 +174,38 @@
     "status": "ACTIVE",
     "budget_outlay": "SECI / NTPC Tenders",
     "target_capacity": "Multi-GWh storage pairing",
+    "actual_delivered": "Active shift across SECI/NTPC utility tenders",
     "impact_direction": "POSITIVE",
     "affected_layers": ["IPP / Developers", "EPC", "BESS / Storage", "Grid & Transformers"],
+    "winners_tickers": ["ACMESOLAR", "ADANIGREEN", "NTPCGREEN", "KPIGREEN", "TARIL", "CGPOWER", "WAAREERTL"],
+    "pressured_tickers": [],
     "summary": "Shift from plain-vanilla solar to Firm & Dispatchable RE boosts BESS, EPC & power transformer order books.",
-    "source": "MNRE / Industry Tracking"
+    "source": "MNRE / Industry Tracking",
+    "source_url": "https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2337251&reg=3&lang=1",
+    "timeline": [
+      {"date": "2026-10-01", "event": "Tender Mix Shift", "note": "Higher share of FDRE and Solar+BESS utility tenders."}
+    ]
   },
   {
     "date": "2026-01-01",
     "region": "USA",
     "category": "US Trade",
-    "title": "US AD/CVD & FEOC Export Scrutiny",
+    "title": "US Section 232, AD/CVD & FEOC Export Scrutiny",
     "status": "WATCH",
     "budget_outlay": "Tariff Risk",
     "target_capacity": "Export-exposed GW",
+    "actual_delivered": "Triggered ~3 GW / 24% -> 7-8% US OB rationalization (Waaree Q2 FY27)",
     "impact_direction": "NEGATIVE_EXPORTS",
     "affected_layers": ["Solar Module", "Solar Cell"],
-    "summary": "Ongoing US AD/CVD investigations, FEOC compliance, and tariff volatility affect Indian module exporters (Waaree, Vikram, Solex).",
-    "source": "Public Trade Filings"
+    "winners_tickers": ["PREMIERENE", "EMMVEE"],
+    "pressured_tickers": ["WAAREEENER", "VIKRAMSOLR", "SOLEX"],
+    "summary": "Ongoing US Section 232 tariffs, AD/CVD investigations & FEOC compliance hit Indian module exports, while US-made modules qualify for IRA 45X ($0.07/W) credits.",
+    "source": "Public Trade Filings & Q2 FY27 Concalls",
+    "source_url": "https://energy-solutions.co/policy-intelligence/trade-and-tariffs/india-almm-solar-mandate",
+    "timeline": [
+      {"date": "2026-01-01", "event": "Elevated Scrutiny", "note": "AD/CVD and FEOC compliance tightened on Asian-origin supply chains."},
+      {"date": "2026-10-01", "event": "Section 232 Impact", "note": "Export-heavy players reported US order book rationalization."}
+    ]
   },
   {
     "date": "2028-06-01",
@@ -137,9 +215,16 @@
     "status": "UPCOMING",
     "budget_outlay": "Draft Mandate",
     "target_capacity": "Trigger: ≥3 units & ≥15 GW",
+    "actual_delivered": "Draft — Waaree, Premier, Emmvee, Vikram wafer projects planned",
     "impact_direction": "POSITIVE_INTEGRATED",
     "affected_layers": ["Ingot & Wafer", "Polysilicon", "Solar Cell"],
-    "summary": "Conditional domestic ingot-wafer mandate targeting Jun 1, 2028 once ≥3 independent units reach 15 GW combined wafer capacity. Drives Waaree, Premier, Emmvee, Vikram, Saatvik wafer capex.",
-    "source": "MNRE Draft / JRST (2026)"
+    "winners_tickers": ["WAAREEENER", "PREMIERENE", "EMMVEE", "VIKRAMSOLR"],
+    "pressured_tickers": ["INA", "SOLEX", "ALPEXSOLAR"],
+    "summary": "Conditional domestic ingot-wafer mandate targeting Jun 1, 2028 once ≥3 independent units reach 15 GW combined wafer capacity.",
+    "source": "MNRE Draft / JRST (2026)",
+    "source_url": "https://energy-solutions.co/policy-intelligence/trade-and-tariffs/india-almm-solar-mandate",
+    "timeline": [
+      {"date": "2026-06-01", "event": "Draft Issued", "note": "Conditional Jun 1, 2028 trigger: ≥3 independent units & ≥15 GW wafer."}
+    ]
   }
 ]
