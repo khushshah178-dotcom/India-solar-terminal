@@ -1,5 +1,5 @@
 """
-India Solar Intelligence Terminal v1.4
+India Solar Intelligence Terminal v1.5
 8-Tab Clean Light Institutional Research Desk
 Append-Only / Zero-Deletion Philosophy · Local-First JSON + SQLite FTS5
 """
@@ -10,6 +10,7 @@ import email.utils
 import json
 import os
 import re as _re
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -28,12 +29,16 @@ from google import genai
 from ic_debate import run_ic_debate
 from ingest_event import (
     RUBRIC_CATEGORIES,
+    answer_concall_question,
     append_capacity_history,
     append_changelog,
     ingest_company_document,
     ingest_research_paper,
 )
-from memory_store import list_documents, query_topic_entries, search_memory
+from memory_store import (
+    get_company_doc_count, get_filing_deep_notes, get_ingested_periods,
+    get_management_promises, list_documents, query_topic_entries, search_memory,
+)
 from nse_fetcher import download_nse_pdf, fetch_nse_announcements
 from sun_to_grid_html import SUN_TO_GRID_HTML
 
@@ -439,7 +444,7 @@ LATEST_QTR_UTIL_NOTES = {
 # --- Sidebar ---
 with st.sidebar:
     st.markdown("### ☀️ India Solar Terminal")
-    st.caption("v1.4 · Clean Light Research Desk · Append-Only DB")
+    st.caption("v1.5 · Clean Light Research Desk · Append-Only DB")
 
     gemini_model = st.selectbox(
         "Gemini Model",
@@ -792,28 +797,48 @@ with tabs[1]:
         k5y = "cagr_5y" if ret_mode == "CAGR %" else "ret_5y"
         lbl_3y = "3Y CAGR" if ret_mode == "CAGR %" else "3Y Abs"
         lbl_5y = "5Y CAGR" if ret_mode == "CAGR %" else "5Y Abs"
+        def _short_layer(raw: str) -> str:
+            r = (raw or "").lower()
+            if "integrated" in r:
+                return "Integrated"
+            if "ancillary" in r or "module" in r:
+                return "Mod & Anc"
+            if "pump" in r or "bos" in r:
+                return "Pumps/BOS"
+            if "epc" in r or "o&m" in r:
+                return "EPC/O&M"
+            if "grid" in r or "transform" in r:
+                return "Grid/T&D"
+            if "ipp" in r or "renew" in r:
+                return "IPP"
+            return (raw or "Other")[:10]
+
+        def _short_co(name: str) -> str:
+            s = _re.sub(r"\s*(Limited|Ltd\.?|India|\(India\)|Technologies|Renewables|Energy|Energies|Photovoltaic Power|Solar System|System)\s*", " ", name or "", flags=_re.I)
+            s = _re.sub(r"\s+", " ", s).strip()
+            return s if len(s) >= 3 else (name or "")[:14]
+
         lb_rows = []
-        for s in stocks_raw:
-            if (s.get("bucket") or s.get("layer") or "Other") not in selected_layers:
-                continue
-            a50 = s.get("above_50dma")
-            badge_50 = "YES" if a50 is True else ("NO" if a50 is False else "IPO<50d")
-            vr = s.get("vol_vs_20d")
+        for c in filt_cos:
+            s = stocks_map.get(c["id"], {})
+            vr = s.get("vol_ratio_20d")
+            abv50 = s.get("above_50dma")
+            badge_50 = "Y" if abv50 is True else ("N" if abv50 is False else "—")
             lb_rows.append({
-                "Ticker": s.get("id"),
-                "Company": s.get("name"),
-                "Layer": (s.get("bucket") or s.get("layer") or "Other"),
-                "Close": s.get("last_close"),
-                "1D %": s.get("ret_1d"),
-                "1M %": s.get("ret_1m"),
-                "3M %": s.get("ret_3m"),
-                "6M %": s.get("ret_6m"),
-                "1Y %": s.get("ret_1y"),
-                lbl_3y: s.get(k3y),
-                lbl_5y: s.get(k5y),
-                "DD52W": s.get("drawdown_52w_pct"),
-                ">50D": badge_50,
-                "Vol/20D": (f"{float(vr):.2f}x" if vr is not None else "—"),
+                "Ticker": c["id"],
+                "Company": _short_co(c["name"]),
+                "Layer": _short_layer(c.get("bucket") or c.get("layer") or "Other"),
+                "Close": s.get("last_price"),
+                "1D": s.get("ret_1d"),
+                "1M": s.get("ret_1m"),
+                "3M": s.get("ret_3m"),
+                "6M": s.get("ret_6m"),
+                "1Y": s.get("ret_1y"),
+                "3Y": s.get(k3y),
+                "5Y": s.get(k5y),
+                "DD": s.get("drawdown_52w_pct"),
+                ">50": badge_50,
+                "Vol": (f"{float(vr):.1f}x" if vr is not None else "—"),
             })
         lb_df = pd.DataFrame(lb_rows)
         sc1, sc2, sc3 = st.columns([1.8, 1.8, 0.85])
@@ -851,21 +876,21 @@ with tabs[1]:
             return ""
 
         def style_dma(v: Any) -> str:
-            if v == "YES":
+            if v in ("YES", "Y"):
                 return "background-color: #dcfce7; color: #166534; font-weight: 700;"
-            if v == "NO":
+            if v in ("NO", "N"):
                 return "background-color: #fee2e2; color: #991b1b; font-weight: 700;"
             return "background-color: #f1f5f9; color: #475569;"
 
         if lb_df.empty:
             st.info("No stocks match your current layer filter or search query.")
         else:
-            ret_cols = [c for c in lb_df.columns if c.endswith("%") or c in (lbl_3y, lbl_5y, "DD52W")]
+            ret_cols = [c for c in lb_df.columns if c in ("1D", "1M", "3M", "6M", "1Y", "3Y", "5Y", "DD")]
             styler = lb_df.style
             if ret_cols:
                 styler = styler.map(style_ret, subset=ret_cols)
-            if ">50D" in lb_df.columns:
-                styler = styler.map(style_dma, subset=[">50D"])
+            if ">50" in lb_df.columns:
+                styler = styler.map(style_dma, subset=[">50"])
             fmt_dict = {c: (lambda x: "—" if pd.isna(x) else f"{x:+.1f}%") for c in ret_cols}
             if "Close" in lb_df.columns:
                 fmt_dict["Close"] = lambda x: "—" if pd.isna(x) else f"₹{x:,.1f}"
@@ -987,41 +1012,39 @@ with tabs[2]:
                     except Exception as e:
                         st.error(f"Could not append CSV: {e}")
 
-            # Clean human-readable price table synced with currency toggle
+            # Compact scrollbar-free price history table synced with currency toggle
+            show_all_hist = st.checkbox("Show full history (2023–present)", value=False, key="p_hist_all")
+            pdf_show = pdf.copy() if show_all_hist else pdf.tail(6).copy()
             if curr_mode == "INR (₹)":
                 tbl_df = pd.DataFrame({
-                    "Month": pdf["month"],
-                    "Polysilicon (₹/kg)": pdf["poly_inr_kg"].round(0),
-                    "TOPCon Cell (₹/W)": pdf["cell_inr_w"].round(2),
-                    "Global Module (₹/W)": pdf["global_mod_inr_w"].round(2),
-                    "India DCR (₹/W)": pdf["india_dcr_module_inr_w"].round(2),
-                    "USD/INR": pdf["usd_inr"],
-                    "Source": pdf["source_note"],
+                    "Month": pdf_show["month"],
+                    "Poly ₹/kg": pdf_show["poly_inr_kg"].round(0),
+                    "Cell ₹/W": pdf_show["cell_inr_w"].round(2),
+                    "Glob ₹/W": pdf_show["global_mod_inr_w"].round(2),
+                    "DCR ₹/W": pdf_show["india_dcr_module_inr_w"].round(2),
+                    "FX": pdf_show["usd_inr"].round(1),
                 })
             elif curr_mode == "USD ($)":
                 tbl_df = pd.DataFrame({
-                    "Month": pdf["month"],
-                    "Polysilicon ($/kg)": pdf["polysilicon_usd_kg"].round(2),
-                    "TOPCon Cell ($/W)": pdf["topcon_cell_usd_w"].round(3),
-                    "Global Module ($/W)": pdf["module_global_usd_w"].round(3),
-                    "India DCR ($/W)": pdf["dcr_mod_usd_w"].round(3),
-                    "USD/INR": pdf["usd_inr"],
-                    "Source": pdf["source_note"],
+                    "Month": pdf_show["month"],
+                    "Poly $/kg": pdf_show["polysilicon_usd_kg"].round(2),
+                    "Cell $/W": pdf_show["topcon_cell_usd_w"].round(3),
+                    "Glob $/W": pdf_show["module_global_usd_w"].round(3),
+                    "DCR $/W": pdf_show["dcr_mod_usd_w"].round(3),
+                    "FX": pdf_show["usd_inr"].round(1),
                 })
             else:
                 tbl_df = pd.DataFrame({
-                    "Month": pdf["month"],
-                    "Poly ($/kg)": pdf["polysilicon_usd_kg"].round(2),
-                    "Poly (₹/kg)": pdf["poly_inr_kg"].round(0),
-                    "Cell ($/W)": pdf["topcon_cell_usd_w"].round(3),
-                    "Cell (₹/W)": pdf["cell_inr_w"].round(2),
-                    "Global ($/W)": pdf["module_global_usd_w"].round(3),
-                    "India DCR (₹/W)": pdf["india_dcr_module_inr_w"].round(2),
-                    "India DCR ($/W)": pdf["dcr_mod_usd_w"].round(3),
-                    "USD/INR": pdf["usd_inr"],
-                    "Source": pdf["source_note"],
+                    "Month": pdf_show["month"],
+                    "Poly $": pdf_show["polysilicon_usd_kg"].round(1),
+                    "Poly ₹": pdf_show["poly_inr_kg"].round(0),
+                    "Cell $": pdf_show["topcon_cell_usd_w"].round(3),
+                    "Cell ₹": pdf_show["cell_inr_w"].round(2),
+                    "DCR ₹": pdf_show["india_dcr_module_inr_w"].round(1),
+                    "FX": pdf_show["usd_inr"].round(1),
                 })
-            st.dataframe(tbl_df, use_container_width=True, hide_index=True, height=220)
+            auto_h = 38 + 35 * max(1, len(tbl_df)) if not show_all_hist else 360
+            st.dataframe(tbl_df, use_container_width=True, hide_index=True, height=auto_h)
 
     with right_p:
         st.markdown("### Company-Preset FY28E Projected EBITDA Simulator")
@@ -1369,7 +1392,7 @@ with tabs[3]:
 # ==============================================================================
 with tabs[4]:
     st.markdown("### Ingest Concall / Reg 33 / Investor Presentation / Annual Report")
-    src_caption("**v1.4 AI Pipeline:** 12-Category Institutional Rubric &bull; Smart 200-300p Annual Report Page Filter &bull; Auto-matches exact NSE filing for your selected Quarter & Doc Type")
+    src_caption("**v1.5 AI Pipeline:** 12-Category Institutional Rubric &bull; Smart 200-300p Annual Report Page Filter &bull; Auto-matches exact NSE filing for your selected Quarter & Doc Type")
 
     DOC_TYPE_LABELS = {
         "concall_transcript": "Concall Transcript",
@@ -1439,6 +1462,69 @@ with tabs[4]:
                             st.session_state["fetched_pdf_name"] = f"{sel_co_id}_{period_str.replace(' ', '_')}_{sel_doc_type}.pdf"
                             st.success(f"Loaded PDF ({len(b)//1024} KB). Click **Ingest & Run Belief Revision** below!")
 
+    with st.expander(f"⚡ Auto-Ingest Full FY ({sel_fy}: Q1 → Q2 → Q3 → Q4) for {sel_co_id}"):
+        st.caption(
+            f"Automatically fetches & ingests all available **{DOC_TYPE_LABELS[sel_doc_type]}** filings for "
+            f"**{sel_co_id} {sel_fy}** in chronological order (Q1 → Q4). Skips unreleased quarters & BSE-only INA.BO."
+        )
+        rerun_existing = st.checkbox("Re-run already ingested quarters", value=False, key="fy_batch_rerun")
+        if st.button(f"⚡ Run Full {sel_fy} Batch ({sel_co_id})", key="fy_batch_btn"):
+            api_key = get_api_key()
+            if not api_key:
+                st.error("Enter a Gemini API Key in the sidebar or Streamlit Secrets first.")
+            elif comp_by_id[sel_co_id]["ticker_yf"].endswith(".BO"):
+                st.warning("BSE-only stock (INA.BO) requires manual PDF upload above.")
+            else:
+                existing_p = get_ingested_periods(sel_co_id, doc_type=sel_doc_type)
+                qtrs = ["Q1", "Q2", "Q3", "Q4"]
+                prog = st.progress(0, text=f"Starting {sel_fy} chronological ingest for {sel_co_id}...")
+                batch_logs = []
+                for idx_q, q in enumerate(qtrs):
+                    p_lbl = f"{q} {sel_fy}"
+                    if p_lbl in existing_p and not rerun_existing:
+                        batch_logs.append(f"⏭ **{p_lbl}**: Already ingested — skipped.")
+                        prog.progress((idx_q + 1) / 4, text=f"Skipped {p_lbl} (already ingested)")
+                        continue
+                    prog.progress(idx_q / 4, text=f"Fetching NSE filing for {sel_co_id} {p_lbl}...")
+                    fls, ferr = fetch_nse_announcements(
+                        comp_by_id[sel_co_id]["ticker_yf"], sel_doc_type, quarter=q, fy=sel_fy
+                    )
+                    if ferr or not fls:
+                        batch_logs.append(f"⏭ **{p_lbl}**: Not filed / not found on NSE — skipped.")
+                        continue
+                    chosen = next((x for x in fls if x.get("exact_match")), None)
+                    if not chosen:
+                        batch_logs.append(f"⏭ **{p_lbl}**: No exact date-window match — upload manually.")
+                        continue
+                    b, derr = download_nse_pdf(chosen["pdf_url"])
+                    if derr or not b:
+                        batch_logs.append(f"⚠️ **{p_lbl}**: Download failed ({derr}).")
+                        continue
+                    prog.progress((idx_q + 0.4) / 4, text=f"Analyzing {p_lbl} with {gemini_model}...")
+                    try:
+                        res = ingest_company_document(
+                            api_key=api_key,
+                            company_id=sel_co_id,
+                            company_name=comp_by_id[sel_co_id]["name"],
+                            period=p_lbl,
+                            doc_type=sel_doc_type,
+                            title=f"{sel_co_id}_{p_lbl.replace(' ', '_')}_{sel_doc_type}.pdf",
+                            pdf_bytes=b,
+                            model_name=gemini_model,
+                        )
+                        batch_logs.append(
+                            f"✅ **{p_lbl}**: {res['pages']}p · {res['topics_logged']} rubric topics · "
+                            f"{res['staged_proposals']} updates staged to Tab 8."
+                        )
+                    except Exception as ex:
+                        batch_logs.append(f"⚠️ **{p_lbl}**: Ingestion error ({ex}).")
+                    prog.progress((idx_q + 1) / 4, text=f"Completed {p_lbl}")
+                    if idx_q < 3:
+                        time.sleep(3.5)
+                prog.progress(1.0, text=f"Finished {sel_fy} batch for {sel_co_id}!")
+                for line in batch_logs:
+                    st.markdown(line)
+
     uploaded_pdf = st.file_uploader("Upload PDF manually (max 200MB)", type=["pdf"], key="ing_pdf")
     if st.button("🚀 Ingest & Run Belief Revision", type="primary"):
         api_key = get_api_key()
@@ -1501,6 +1587,36 @@ with tabs[4]:
     else:
         st.info(f"No stance updates logged yet for {sel_co_id}. Upload or auto-fetch a PDF above.")
 
+    st.markdown("### Deep Extraction Notes (P&L / Balance Sheet / One-Offs)")
+    src_caption("**Zero-Loss Layer:** Un-boxed variance drivers, working capital, one-offs & direction/driver tags beyond the 12 rubric rows")
+    deep_rows = get_filing_deep_notes(company_id=sel_co_id)
+    if deep_rows:
+        st.dataframe(
+            pd.DataFrame(deep_rows)[["quarter", "doc_type", "direction_tag", "driver_tags", "pnl_ebitda_pat_drivers", "bs_wc_cf_notes", "one_offs_accounting"]],
+            use_container_width=True,
+            hide_index=True,
+        )
+    else:
+        st.info(f"No deep extraction notes yet for {sel_co_id}. Ingest a filing above to populate variance drivers & tags.")
+
+    st.markdown(f"### Ask the Concall Analyst — {sel_co_id} (Grounded AI Bot)")
+    src_caption("**Uses your saved SQLite FTS5 page-by-page transcripts + deep notes + promises.** Every answer cites `[Company | Quarter | Doc | Page X]`.")
+    qa_scope = st.radio("Search Scope", [sel_co_id, "ALL"], horizontal=True, key="qa_scope_t5")
+    qa_q = st.text_input("Ask any question across P&L, balance sheet, margins, tariffs, capex, or management promises", placeholder=f"e.g. Why did EBITDA move in Q2 FY27? What changed in receivables or capex?", key="qa_input_t5")
+    if st.button("Ask Analyst Bot", key="qa_btn_t5", type="primary"):
+        api_key = get_api_key()
+        if not api_key:
+            st.error("Add a Gemini API Key in the sidebar or Secrets first.")
+        elif not qa_q.strip():
+            st.warning("Type a question first.")
+        else:
+            with st.spinner(f"Searching saved transcripts for {qa_scope} and drafting cited answer..."):
+                try:
+                    ans = answer_concall_question(api_key, qa_scope, qa_q.strip(), model_name=gemini_model)
+                    st.markdown(f"<div class='dark-card' style='line-height:1.55; font-size:13.5px;'>{ans}</div>", unsafe_allow_html=True)
+                except Exception as ex:
+                    st.error(f"Could not answer question: {ex}")
+
     st.markdown("### Guidance vs. Actuals Ledger")
     gl = co_mem.get("guidance_ledger", [])
     if gl:
@@ -1522,7 +1638,8 @@ with tabs[5]:
     st.markdown(f"### {dd_co['name']} (`{dd_co['ticker_yf']}`) — {(dd_co.get('bucket') or dd_co.get('layer') or 'Other')}")
     src_caption("**Sources:** `companies.json`, `capacity_gw.json`, `forensics.json`, `thesis_memory.json`, `solar_memory.db`")
     dc1, dc2, dc3, dc4 = st.columns(4)
-    kpi_card(dc1, "Living Stance", dd_mem.get("stance", "Neutral"), f"Docs ingested: {len(dd_mem.get('ingested_docs', []))}", "mut")
+    dd_doc_cnt = get_company_doc_count(dd_id, len(dd_mem.get("ingested_docs", [])))
+    kpi_card(dc1, "Living Stance", dd_mem.get("stance", "Neutral"), f"Docs ingested: {dd_doc_cnt}", "mut")
     kpi_card(dc2, "Module Live (GW)", fmt_cell(dd_cap.get("module_gw_live", dd_cap.get("operational_mw"))), f"Last verified: {dd_cap.get('last_verified_date', 'N/A')}")
     kpi_card(dc3, "Cell Live (GW)", fmt_cell(dd_cap.get("cell_gw_live", dd_cap.get("solar_mw"))), f"UC/Planned: {fmt_cell(dd_cap.get('cell_gw_uc_planned', dd_cap.get('uc_mw')))}")
     kpi_card(dc4, "BESS", fmt_cell(dd_cap.get("bess_gwh_live", dd_cap.get("deployed_bess_mwh"))), "Mfg GWh / IPP MWh", "amb")
@@ -1540,6 +1657,18 @@ with tabs[5]:
 
     st.markdown(f"#### 12-Category Concall Topic Evolution — {dd_id}")
     render_topic_matrix(company_id=dd_id)
+
+    st.markdown(f"#### Management Promises & Deadlines Ledger — {dd_id}")
+    src_caption("**Tracks commitments across quarters:** `OPEN` · `ON_TRACK` · `DELAYED` · `DELIVERED` · `PIVOTED` (with `[Page X]` citations)")
+    dd_proms = get_management_promises(company_id=dd_id)
+    if dd_proms:
+        st.dataframe(
+            pd.DataFrame(dd_proms)[["quarter", "category", "status", "promise", "target_date", "citation"]],
+            use_container_width=True,
+            hide_index=True,
+        )
+    else:
+        st.info(f"No management promises logged yet for {dd_id}. Ingest concalls in Tab 5 to populate deadlines & track delivery.")
 
 
 # ==============================================================================
@@ -1761,8 +1890,11 @@ with tabs[7]:
         mime="application/zip",
         use_container_width=True,
     )
+    ex_zip.caption("**Full backup of everything** (concalls, `solar_memory.db`, capacities, policies & logs). Click after ingesting or before rebooting, then upload to GitHub `data/`.")
     ex1.download_button("Export capacity_gw.json", json.dumps(capacity_db, indent=2).encode("utf-8"), "capacity_gw.json", "application/json", use_container_width=True)
+    ex1.caption("**Just live GW capacities.** Use when you only approved a capacity edit and want to replace that one file in GitHub `data/`.")
     ex2.download_button("Export changelog.json", json.dumps(changelog, indent=2).encode("utf-8"), "changelog.json", "application/json", use_container_width=True)
+    ex2.caption("**Permanent edit audit trail** (old → new, date & source). Use to review history or push just the log file to GitHub `data/`.")
 
     st.markdown("#### 5. Permanent Audit Trail — What Changed Recently (`changelog.json`)")
     if changelog:

@@ -72,6 +72,44 @@ def get_conn() -> sqlite3.Connection:
     conn.execute(
         "CREATE INDEX IF NOT EXISTS idx_topic_cat ON topic_entries(category)"
     )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS filing_deep_notes (
+            doc_id TEXT PRIMARY KEY,
+            company_id TEXT NOT NULL,
+            quarter TEXT NOT NULL,
+            doc_type TEXT NOT NULL,
+            direction_tag TEXT DEFAULT 'FLAT',
+            driver_tags TEXT DEFAULT '',
+            pnl_ebitda_pat_drivers TEXT DEFAULT '',
+            bs_wc_cf_notes TEXT DEFAULT '',
+            one_offs_accounting TEXT DEFAULT '',
+            logged_at TEXT NOT NULL
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS management_promises (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            doc_id TEXT NOT NULL,
+            company_id TEXT NOT NULL,
+            quarter TEXT NOT NULL,
+            promise TEXT NOT NULL,
+            target_date TEXT DEFAULT '',
+            category TEXT DEFAULT 'Execution',
+            status TEXT DEFAULT 'OPEN',
+            citation TEXT DEFAULT '',
+            logged_at TEXT NOT NULL
+        )
+        """
+    )
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_deep_co_qtr ON filing_deep_notes(company_id, quarter)"
+    )
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_prom_co_qtr ON management_promises(company_id, quarter)"
+    )
     return conn
 
 
@@ -254,5 +292,163 @@ def list_documents() -> list[dict[str, Any]]:
             "SELECT * FROM documents ORDER BY ingested_at DESC"
         ).fetchall()
         return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+def save_filing_deep_notes(
+    doc_id: str,
+    company_id: str,
+    quarter: str,
+    doc_type: str,
+    direction_tag: str = "FLAT",
+    driver_tags: list[str] | str = "",
+    pnl_ebitda_pat_drivers: str = "",
+    bs_wc_cf_notes: str = "",
+    one_offs_accounting: str = "",
+) -> None:
+    """Saves un-boxed deep variance & driver tags alongside the 12-category matrix."""
+    conn = get_conn()
+    now_iso = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    tags_str = ", ".join(str(x).strip() for x in driver_tags if str(x).strip()) if isinstance(driver_tags, list) else str(driver_tags or "").strip()
+    try:
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO filing_deep_notes
+            (doc_id, company_id, quarter, doc_type, direction_tag, driver_tags,
+             pnl_ebitda_pat_drivers, bs_wc_cf_notes, one_offs_accounting, logged_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                doc_id,
+                company_id,
+                quarter,
+                doc_type,
+                str(direction_tag or "FLAT").strip().upper(),
+                tags_str,
+                str(pnl_ebitda_pat_drivers or "").strip(),
+                str(bs_wc_cf_notes or "").strip(),
+                str(one_offs_accounting or "").strip(),
+                now_iso,
+            ),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def get_filing_deep_notes(company_id: str | None = None) -> list[dict[str, Any]]:
+    conn = get_conn()
+    try:
+        if company_id and company_id != "ALL":
+            rows = conn.execute(
+                "SELECT * FROM filing_deep_notes WHERE company_id = ? ORDER BY quarter DESC, logged_at DESC",
+                (company_id,),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM filing_deep_notes ORDER BY quarter DESC, company_id ASC"
+            ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+def save_management_promises(
+    doc_id: str,
+    company_id: str,
+    quarter: str,
+    promises: list[dict[str, Any]],
+) -> int:
+    if not promises:
+        return 0
+    conn = get_conn()
+    now_iso = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    try:
+        conn.execute("DELETE FROM management_promises WHERE doc_id = ?", (doc_id,))
+        rows = [
+            (
+                doc_id,
+                company_id,
+                quarter,
+                str(p.get("promise", "")).strip(),
+                str(p.get("target_date", "")).strip(),
+                str(p.get("category", "Execution")).strip(),
+                str(p.get("status", "OPEN")).strip().upper(),
+                str(p.get("citation", "")).strip(),
+                now_iso,
+            )
+            for p in promises
+            if str(p.get("promise", "")).strip()
+        ]
+        if rows:
+            conn.executemany(
+                """
+                INSERT INTO management_promises
+                (doc_id, company_id, quarter, promise, target_date, category, status, citation, logged_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                rows,
+            )
+            conn.commit()
+        return len(rows)
+    finally:
+        conn.close()
+
+
+def get_management_promises(company_id: str | None = None) -> list[dict[str, Any]]:
+    conn = get_conn()
+    try:
+        if company_id and company_id != "ALL":
+            rows = conn.execute(
+                "SELECT * FROM management_promises WHERE company_id = ? ORDER BY quarter DESC, id DESC",
+                (company_id,),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM management_promises ORDER BY quarter DESC, company_id ASC, id DESC"
+            ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+def get_ingested_periods(company_id: str, doc_type: str | None = None) -> set[str]:
+    """Returns normalized period strings (e.g. 'Q1 FY27') already stored for this company."""
+    conn = get_conn()
+    try:
+        periods: set[str] = set()
+        if doc_type:
+            rows = conn.execute(
+                "SELECT DISTINCT period FROM documents WHERE company_id = ? AND doc_type = ?",
+                (company_id, doc_type),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT DISTINCT period FROM documents WHERE company_id = ?",
+                (company_id,),
+            ).fetchall()
+        for r in rows:
+            if r["period"]:
+                periods.add(str(r["period"]).strip())
+        if not doc_type:
+            t_rows = conn.execute(
+                "SELECT DISTINCT quarter FROM topic_entries WHERE company_id = ?",
+                (company_id,),
+            ).fetchall()
+            for r in t_rows:
+                if r["quarter"]:
+                    periods.add(str(r["quarter"]).strip())
+        return periods
+    finally:
+        conn.close()
+
+
+def get_company_doc_count(company_id: str, thesis_docs_count: int = 0) -> int:
+    """Accurate count of ingested filings/quarters across SQLite documents, topic_entries, and thesis memory."""
+    conn = get_conn()
+    try:
+        d_cnt = conn.execute("SELECT COUNT(DISTINCT doc_id) AS c FROM documents WHERE company_id = ?", (company_id,)).fetchone()["c"]
+        t_cnt = conn.execute("SELECT COUNT(DISTINCT doc_id) AS c FROM topic_entries WHERE company_id = ?", (company_id,)).fetchone()["c"]
+        return max(int(d_cnt or 0), int(t_cnt or 0), int(thesis_docs_count or 0))
     finally:
         conn.close()

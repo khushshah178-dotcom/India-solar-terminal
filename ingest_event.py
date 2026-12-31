@@ -21,7 +21,11 @@ from google import genai
 from google.genai import types
 from pypdf import PdfReader
 
-from memory_store import index_document, insert_topic_entries
+from memory_store import (
+    index_document, insert_topic_entries,
+    save_filing_deep_notes, save_management_promises,
+    search_memory, query_topic_entries, get_filing_deep_notes, get_management_promises,
+)
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
@@ -281,6 +285,14 @@ Return STRICT JSON with this exact schema:
   ],
   "research_claim_checks": [
     {{"claim_id": "...", "new_status": "Confirmed/Contradicted/Open/Outdated", "evidence": "...", "citation": "[Page X]"}}
+  ],
+  "direction_tag": "UP / FLAT / DOWN (based on EBITDA & earnings trajectory vs prior quarter/year)",
+  "driver_tags": ["choose 2-5 short tags e.g. Volume, Pricing/ASP, Cell Cost, Product Mix, Export/Tariff, One-Off, Subsidy/PLI, Capex Ramp, Working Capital"],
+  "pnl_ebitda_pat_drivers": "2-4 crisp sentences on WHY Revenue, EBITDA, EBITDA %, and PAT moved (explicitly noting anything outside the 12 boxes, with [Page X])",
+  "bs_wc_cf_notes": "1-3 sentences on Balance Sheet, receivables, inventory, debt, CWIP, and CFO/cash flow shifts with [Page X]",
+  "one_offs_accounting": "Any one-off gains/losses, warranty provisions, depreciation/accounting policy changes, or 'None disclosed'",
+  "management_promises": [
+    {{"promise": "Specific commitment/deadline made by management (e.g. '6 GW cell line live by Jan 2027')", "target_date": "e.g. Jan 2027 / Q4 FY27", "category": "Capacity / Capex / Revenue / Margin / Export", "status": "OPEN / ON_TRACK / DELAYED / DELIVERED / PIVOTED", "citation": "[Page X]"}}
   ]
 }}
 """
@@ -300,6 +312,23 @@ Return STRICT JSON with this exact schema:
 
     topic_entries = parsed.get("topic_entries") or []
     topics_saved = insert_topic_entries(doc_id=doc_id, company_id=company_id, quarter=period, entries=topic_entries)
+    save_filing_deep_notes(
+        doc_id=doc_id,
+        company_id=company_id,
+        quarter=period,
+        doc_type=doc_type,
+        direction_tag=parsed.get("direction_tag", "FLAT"),
+        driver_tags=parsed.get("driver_tags", []),
+        pnl_ebitda_pat_drivers=parsed.get("pnl_ebitda_pat_drivers", ""),
+        bs_wc_cf_notes=parsed.get("bs_wc_cf_notes", ""),
+        one_offs_accounting=parsed.get("one_offs_accounting", ""),
+    )
+    promises_saved = save_management_promises(
+        doc_id=doc_id,
+        company_id=company_id,
+        quarter=period,
+        promises=parsed.get("management_promises") or [],
+    )
 
     comp_mem = thesis_db.setdefault("companies", {}).setdefault(company_id, {
         "company_name": company_name,
@@ -613,3 +642,66 @@ Return STRICT JSON:
         "charts_suggested": len(charts),
         "summary": parsed.get("summary", ""),
     }
+
+def answer_concall_question(
+    api_key: str,
+    company_id: str,
+    question: str,
+    model_name: str = "gemini-3.5-flash-lite",
+) -> str:
+    """Grounded Q&A analyst over saved FTS5 full-page transcripts + deep notes + promises."""
+    scope = None if company_id == "ALL" else company_id
+    fts_hits = search_memory(question, company_id=scope, limit=10)
+    topics = query_topic_entries(company_id=scope)[:24]
+    deep_notes = get_filing_deep_notes(company_id=scope)[:8]
+    promises = get_management_promises(company_id=scope)[:20]
+
+    if not fts_hits and not topics and not deep_notes:
+        return (
+            f"No ingested filings found yet for **{company_id}** in `solar_memory.db`. "
+            "Upload or auto-fetch at least one transcript / Reg 33 / Annual Report in Tab 5 first!"
+        )
+
+    chunks_ctx = "\n\n".join(
+        f"[{h['company_id']} | {h['period']} | {h['doc_type']} | Page {h['page_num']}]\n{h['content'][:950]}"
+        for h in fts_hits
+    )
+    deep_ctx = "\n".join(
+        f"- {d['company_id']} {d['quarter']} ({d['doc_type']}) [{d['direction_tag']} | {d['driver_tags']}]: "
+        f"P&L={d['pnl_ebitda_pat_drivers']} | BS/WC={d['bs_wc_cf_notes']} | OneOffs={d['one_offs_accounting']}"
+        for d in deep_notes
+    )
+    prom_ctx = "\n".join(
+        f"- {pr['company_id']} {pr['quarter']} [{pr['status']}] {pr['promise']} (Target: {pr['target_date']}) {pr['citation']}"
+        for pr in promises
+    )
+    topic_ctx = "\n".join(
+        f"- {t['company_id']} {t['quarter']} | {t['category']}: {t['key_numbers']} — {t['summary']} {t['citation']}"
+        for t in topics
+    )
+
+    prompt = f"""You are a senior Indian Solar Buy-Side Equity Research Analyst answering a question STRICTLY from the user's saved filing archive below.
+
+Scope: {company_id}
+Question: {question}
+
+Rules:
+1. Ground every number and claim in the retrieved excerpts below. Cite inline as `[Company | Quarter | Document | Page X]`.
+2. If the archive does not contain the answer, say clearly what is missing instead of guessing.
+3. Be crisp, analytical, and concrete (explain P&L/EBITDA/PAT/BS/WC drivers, management tone shifts, delays, or peer divergence directly).
+
+=== FULL-TEXT ARCHIVE HITS (FTS5) ===
+{chunks_ctx or 'None matched directly.'}
+
+=== DEEP EXTRACTION NOTES ===
+{deep_ctx or 'None yet.'}
+
+=== MANAGEMENT PROMISES & DEADLINES ===
+{prom_ctx or 'None yet.'}
+
+=== 12-CATEGORY TOPIC SNAPSHOTS ===
+{topic_ctx or 'None yet.'}
+"""
+    client = genai.Client(api_key=api_key)
+    resp = client.models.generate_content(model=model_name, contents=prompt)
+    return resp.text or "No response returned."
