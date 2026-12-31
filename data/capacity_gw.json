@@ -232,6 +232,42 @@
       "default_asp_inr_w": 0.0,
       "last_verified_date": "2026-12-31",
       "source_doc": "Screener.in (Glass ancillary)"
+    },
+    {
+      "id": "SWELECTES",
+      "company_name": "Swelect Energy Systems Ltd",
+      "module_gw_live": null,
+      "cell_gw_live": null,
+      "cell_gw_uc_planned": "Unverified",
+      "bess_gwh_live": null,
+      "last_verified_date": "Pending Filing"
+    },
+    {
+      "id": "UTLSOLAR",
+      "company_name": "Fujiyama Power Systems Ltd",
+      "module_gw_live": null,
+      "cell_gw_live": null,
+      "cell_gw_uc_planned": "Unverified",
+      "bess_gwh_live": null,
+      "last_verified_date": "Pending Filing"
+    },
+    {
+      "id": "TATAPOWER",
+      "company_name": "Tata Power Company Ltd (Solar Arm)",
+      "module_gw_live": null,
+      "cell_gw_live": null,
+      "cell_gw_uc_planned": "Unverified",
+      "bess_gwh_live": null,
+      "last_verified_date": "Pending Filing"
+    },
+    {
+      "id": "RELIANCE",
+      "company_name": "Reliance Industries Ltd (RNEL)",
+      "module_gw_live": null,
+      "cell_gw_live": null,
+      "cell_gw_uc_planned": "Unverified",
+      "bess_gwh_live": null,
+      "last_verified_date": "Pending Filing"
     }
   ],
   "ipp": [
@@ -274,6 +310,33 @@
       "deployed_bess_mwh": 1130,
       "last_verified_date": "2026-12-31",
       "source_doc": "Screener.in (Dec 2026)"
+    },
+    {
+      "id": "CLEANMAX",
+      "company_name": "Clean Max Enviro Energy Solutions Ltd",
+      "operational_mw": null,
+      "solar_mw": null,
+      "uc_mw": null,
+      "deployed_bess_mwh": null,
+      "last_verified_date": "Pending Filing"
+    },
+    {
+      "id": "JSWENERGY",
+      "company_name": "JSW Energy Ltd",
+      "operational_mw": null,
+      "solar_mw": null,
+      "uc_mw": null,
+      "deployed_bess_mwh": null,
+      "last_verified_date": "Pending Filing"
+    },
+    {
+      "id": "NTPC",
+      "company_name": "NTPC Ltd",
+      "operational_mw": null,
+      "solar_mw": null,
+      "uc_mw": null,
+      "deployed_bess_mwh": null,
+      "last_verified_date": "Pending Filing"
     }
   ]
 }

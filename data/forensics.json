@@ -14,6 +14,86 @@
       "promoter_pledge_pct": 27.62,
       "source": "Screener / Finology public snapshot (Sep 2026)",
       "flag": "HIGH_PLEDGE"
+    },
+    "CLEANMAX": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null
+    },
+    "UTLSOLAR": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null
+    },
+    "OSWALPUMPS": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null
+    },
+    "GKENERGY": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null
+    },
+    "SWELECTES": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null
+    },
+    "ZODIAC": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null
+    },
+    "RELIANCE": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null
+    },
+    "TATAPOWER": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null
+    },
+    "JSWENERGY": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null
+    },
+    "NTPC": {
+      "cfo_to_ebitda": null,
+      "wc_days": null,
+      "cwip_to_gross_block_pct": null,
+      "rpt_pct_revenue": null,
+      "promoter_pledge_pct": null,
+      "auditor_kmp_flag": null
     }
   }
 }
