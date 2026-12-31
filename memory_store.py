@@ -476,16 +476,19 @@ def get_available_quarters(company_id: str | None = None) -> list[str]:
         conn.close()
 
 
-def get_sector_period_summary(period_filter: str) -> dict[str, Any]:
+def get_sector_period_summary(period_filter: str | None = None) -> dict[str, Any]:
     """
-    Live 0%-AI sector aggregation across all ingested companies for a single quarter
-    (e.g. 'Q2 FY27') or an entire FY (e.g. 'FY26').
+    Live 0%-AI sector aggregation across all ingested companies for ALL quarters,
+    a single quarter (e.g. 'Q2 FY27'), or an entire FY (e.g. 'FY26').
     """
     all_deep = get_filing_deep_notes(company_id="ALL")
-    if period_filter and period_filter.upper().startswith("FY") and "Q" not in period_filter.upper():
-        matched = [r for r in all_deep if period_matches_fy(r.get("quarter"), period_filter)]
+    pf = (period_filter or "").strip()
+    if not pf or pf.upper() == "ALL":
+        matched = list(all_deep)
+    elif pf.upper().startswith("FY") and "Q" not in pf.upper():
+        matched = [r for r in all_deep if period_matches_fy(r.get("quarter"), pf)]
     else:
-        matched = [r for r in all_deep if str(r.get("quarter", "")).strip().upper() == period_filter.strip().upper()]
+        matched = [r for r in all_deep if str(r.get("quarter", "")).strip().upper() == pf.upper()]
     matched = sort_rows_by_period_desc(matched, key="quarter")
 
     # Deduplicate to latest filing per company for scoreboard counts
@@ -505,12 +508,37 @@ def get_sector_period_summary(period_filter: str) -> dict[str, Any]:
         for tg in [x.strip() for x in str(r.get("driver_tags", "")).split(",") if x.strip()]:
             driver_counts[tg] = driver_counts.get(tg, 0) + 1
 
-    top_drivers = sorted(driver_counts.items(), key=lambda x: (-x[1], x[0]))[:10]
+    top_drivers = sorted(driver_counts.items(), key=lambda x: (-x[1], x[0]))[:12]
+    companies_list = sorted(latest_by_co.keys())
     return {
-        "period": period_filter,
-        "companies_count": len(latest_by_co),
+        "period": pf or "ALL",
+        "companies_count": len(companies_list),
+        "companies_covered": companies_list,
+        "total_docs": len(matched),
         "direction_counts": dir_counts,
         "top_drivers": top_drivers,
         "rows": matched,
         "latest_by_company": latest_by_co,
     }
+
+
+def update_promise_status(promise_id: int, new_status: str, evidence_note: str | None = None) -> None:
+    """Update a management promise's status (and append evidence note if provided)."""
+    conn = get_conn()
+    try:
+        if evidence_note:
+            row = conn.execute("SELECT citation FROM management_promises WHERE id = ?", (promise_id,)).fetchone()
+            old_cit = str(row["citation"] or "").strip() if row else ""
+            new_cit = f"{old_cit} · {evidence_note}".strip(" ·") if evidence_note not in old_cit else old_cit
+            conn.execute(
+                "UPDATE management_promises SET status = ?, citation = ? WHERE id = ?",
+                (new_status, new_cit, promise_id),
+            )
+        else:
+            conn.execute(
+                "UPDATE management_promises SET status = ? WHERE id = ?",
+                (new_status, promise_id),
+            )
+        conn.commit()
+    finally:
+        conn.close()

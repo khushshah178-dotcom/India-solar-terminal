@@ -1017,3 +1017,93 @@ Output 4 razor-sharp sections (cite exact tickers & quarters):
     client = genai.Client(api_key=api_key)
     resp = client.models.generate_content(model=model_name, contents=prompt)
     return resp.text or "No response returned."
+
+
+# ==============================================================================
+# v1.7 HELPERS: CLEAN MARKDOWN + FOLLOW-UP PARSER + PROMISE RECONCILIATION
+# ==============================================================================
+def clean_ai_markdown(text: str) -> str:
+    """Strip stray LaTeX wrappers and normalize list bullets for native Streamlit markdown."""
+    import re as _re
+    s = (text or "").strip()
+    s = _re.sub(r"\$\\text\{([^}]*)\}\$", r"\1", s)
+    s = _re.sub(r"^\*\s+", "- ", s, flags=_re.MULTILINE)
+    s = s.replace("\n* **", "\n- **")
+    return s.strip()
+
+
+def split_body_and_followups(text: str) -> tuple[str, list[str]]:
+    """Split Gemini output into clean markdown body and up to 3 FOLLOW_UP questions."""
+    import re as _re
+    raw = text or ""
+    marker = "FOLLOW_UP_QUESTIONS:"
+    if marker not in raw:
+        return clean_ai_markdown(raw), []
+    body, tail = raw.split(marker, 1)
+    qs: list[str] = []
+    for ln in tail.splitlines():
+        ln = _re.sub(r"^[-*•0-9.)\s]+", "", ln.strip()).strip().strip('"')
+        if len(ln) >= 10:
+            qs.append(ln)
+    return clean_ai_markdown(body), qs[:3]
+
+
+def reconcile_promises_with_evidence(
+    api_key: str,
+    company_id: str,
+    model_name: str = "gemini-3.5-flash-lite",
+) -> dict[str, Any]:
+    """Compare OPEN / ON_TRACK promises against newer saved filings and update statuses with proof."""
+    from memory_store import get_management_promises, get_filing_deep_notes, update_promise_status
+    proms = get_management_promises(company_id=company_id)
+    open_p = [pr for pr in proms if str(pr.get("status", "OPEN")).upper() in ("OPEN", "ON_TRACK")]
+    if not open_p:
+        return {"updated": 0, "reason": "No OPEN or ON_TRACK promises found."}
+
+    deep = get_filing_deep_notes(company_id=company_id)
+    ev_ctx = build_terminal_context(company_id=company_id)
+    deep_txt = "\n".join(
+        f"[{r.get('quarter')}] {r.get('doc_type')} | {r.get('direction_tag')} | "
+        f"P&L: {r.get('pnl_ebitda_pat_drivers','')} | BS: {r.get('bs_wc_cf_notes','')} | One-offs: {r.get('one_offs_accounting','')}"
+        for r in deep[:10]
+    )
+    prom_txt = "\n".join(
+        f"ID={pr.get('id')} | Logged={pr.get('quarter')} | Target={pr.get('target_date')} | "
+        f"Status={pr.get('status')} | Promise={pr.get('promise')}"
+        for pr in open_p[:25]
+    )
+
+    prompt = (
+        f"You are an equity research auditor reconciling management promises for {company_id}.\n"
+        f"Check EACH promise below against the ACTUAL reported results & newer filings.\n"
+        f"Only mark DELIVERED if the target is explicitly achieved in a filing; DELAYED if missed/pushed back; "
+        f"PIVOTED if changed; keep ON_TRACK or OPEN if still pending future quarters.\n"
+        f"OPEN / ON_TRACK PROMISES:\n{prom_txt}\n\n"
+        f"ACTUALS & NEWER FILING NOTES:\n{deep_txt}\n\n"
+        f"TERMINAL CONTEXT:\n{ev_ctx[:3500]}\n\n"
+        f"Return ONLY a JSON array (no markdown fences) of objects with keys: "
+        f'{{"id": int, "new_status": "DELIVERED|ON_TRACK|DELAYED|PIVOTED|OPEN", "evidence": "short proof with [Quarter | Page X] or empty"}}.'
+    )
+    client = genai.Client(api_key=api_key)
+    resp = client.models.generate_content(model=model_name, contents=prompt)
+    import json as _json
+    raw = (resp.text or "").strip()
+    if "```" in raw:
+        raw = raw.split("```")[1]
+        if raw.lstrip().startswith("json"):
+            raw = raw.lstrip()[4:]
+    try:
+        items = _json.loads(raw.strip())
+    except Exception:
+        return {"updated": 0, "reason": "Could not parse reconciliation JSON."}
+
+    valid_st = {"DELIVERED", "ON_TRACK", "DELAYED", "PIVOTED", "OPEN"}
+    updated = 0
+    for it in items if isinstance(items, list) else []:
+        pid = it.get("id")
+        nst = str(it.get("new_status", "")).upper()
+        ev = str(it.get("evidence", "")).strip()
+        if isinstance(pid, int) and nst in valid_st:
+            update_promise_status(pid, nst, ev if ev else None)
+            updated += 1
+    return {"updated": updated}
