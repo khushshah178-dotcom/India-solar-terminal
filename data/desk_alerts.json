@@ -1,5 +1,6 @@
 {
-  "updated_at_ist": "2026-12-31 12:29 IST",
+  "updated_at_ist": "2026-12-31 13:23 IST",
+  "last_date": "2026-12-31",
   "alert_count": 4,
   "alerts": [
     {
@@ -12,7 +13,7 @@
       "severity": "HIGH",
       "type": "SECTOR_DRAWDOWN",
       "entity": "SOLAR_INDEX",
-      "message": "Custom India Solar Index (EW) is -37.8% below its 52-week high."
+      "message": "Custom India Solar Index (EW) is -37.4% below its 52-week high."
     },
     {
       "severity": "HIGH",
@@ -21,10 +22,10 @@
       "message": "Weak breadth: only 2/21 (9.5%) stocks with \u226550 trading days are above their 50-DMA."
     },
     {
-      "severity": "HIGH",
+      "severity": "MEDIUM",
       "type": "PRICE_MOVE",
       "entity": "KPIGREEN",
-      "message": "KPI Green Energy Ltd dropped -8.20% today (close \u20b9252.6)."
+      "message": "KPI Green Energy Ltd dropped -7.45% today (close \u20b9254.65)."
     }
   ]
 }
