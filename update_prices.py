@@ -132,9 +132,9 @@ def main() -> None:
         return pd.Series(dtype=float)
 
     stocks_out = []
-    close_all = pd.DataFrame()
-    close_mfg = pd.DataFrame()
-    close_epc_ipp = pd.DataFrame()
+    series_all: dict[str, pd.Series] = {}
+    series_mfg: dict[str, pd.Series] = {}
+    series_epc_ipp: dict[str, pd.Series] = {}
     above_50 = 0
     above_200 = 0
     dma50_count = 0
@@ -149,12 +149,12 @@ def main() -> None:
             stocks_out.append({**c, "status": "NO_DATA", "history_days": 0})
             continue
 
-        close_all[c["id"]] = close
-        layer = c.get("layer", "")
+        series_all[c["id"]] = close
+        layer = c.get("bucket") or c.get("layer") or ""
         if layer in MFG_LAYERS:
-            close_mfg[c["id"]] = close
+            series_mfg[c["id"]] = close
         if layer in EPC_IPP_LAYERS:
-            close_epc_ipp[c["id"]] = close
+            series_epc_ipp[c["id"]] = close
 
         last_close = round(float(close.iloc[-1]), 2)
         hi_52w = round(float(close.tail(252).max()), 2)
@@ -220,6 +220,10 @@ def main() -> None:
                 "entity": c["id"],
                 "message": f"{c['name']} traded {vol_ratio:.1f}x its 20-day average volume.",
             })
+
+    close_all = pd.concat(series_all, axis=1).sort_index() if series_all else pd.DataFrame()
+    close_mfg = pd.concat(series_mfg, axis=1).sort_index() if series_mfg else pd.DataFrame()
+    close_epc_ipp = pd.concat(series_epc_ipp, axis=1).sort_index() if series_epc_ipp else pd.DataFrame()
 
     bench_close = get_col(BENCHMARK_TICKER, "Close")
     idx_all = build_ew_index(close_all)

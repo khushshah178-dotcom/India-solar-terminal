@@ -40,86 +40,102 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# --- Institutional Dark Terminal CSS ---
+# --- Clean Light Institutional Research Desk CSS ---
 st.markdown(
     """
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
     html, body, [class*="css"] {
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
-        color: #f8fafc;
+        color: #0f172a;
     }
-    .stApp { background-color: #0b1120; }
-    .block-container { padding-top: 1.2rem; padding-bottom: 2rem; max-width: 1480px; }
-    h1, h2, h3, h4, h5, p, span, label, div { color: inherit; }
+    .stApp { background-color: #f8fafc; }
+    section[data-testid="stSidebar"] { background-color: #ffffff; border-right: 1px solid #e2e8f0; }
+    .block-container { padding-top: 1.1rem; padding-bottom: 2rem; max-width: 1480px; }
     .tabular { font-variant-numeric: tabular-nums; }
 
-    /* Subtle slate/amber sidebar multiselect chips (replace bright red default) */
+    /* Clean subtle blue/slate sidebar multiselect chips */
     span[data-baseweb="tag"] {
-        background-color: #1e293b !important;
-        border: 1px solid #38bdf8 !important;
-        color: #f8fafc !important;
+        background-color: #e0f2fe !important;
+        border: 1px solid #7dd3fc !important;
+        color: #0c4a6e !important;
+        font-weight: 600 !important;
     }
-    span[data-baseweb="tag"] span { color: #f8fafc !important; }
+    span[data-baseweb="tag"] span { color: #0c4a6e !important; }
 
-    /* KPI cards */
+    /* Crisp white KPI cards */
     .kpi-card {
-        background: #111827;
-        border: 1px solid #1e293b;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
         border-radius: 10px;
-        padding: 14px 16px;
+        padding: 13px 16px;
         margin-bottom: 8px;
+        box-shadow: 0 1px 2px rgba(15,23,42,0.04);
     }
-    .kpi-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
-    .kpi-val { font-size: 26px; font-weight: 700; color: #f8fafc; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .kpi-label { font-size: 11px; color: #475569; font-weight: 600; text-transform: uppercase; letter-spacing: 0.45px; margin-bottom: 4px; }
+    .kpi-val { font-size: 25px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; line-height: 1.15; }
     .kpi-sub { font-size: 12px; margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .pos { color: #22c55e; }
-    .neg { color: #ef4444; }
-    .amb { color: #fbbf24; }
-    .mut { color: #94a3b8; }
+    .pos { color: #15803d; font-weight: 600; }
+    .neg { color: #dc2626; font-weight: 600; }
+    .amb { color: #b45309; font-weight: 600; }
+    .mut { color: #475569; }
 
-    /* Source citation caption above every chart/table */
+    /* Clean HTML source caption above every chart/table */
     .src-cap {
-        font-size: 11px;
-        color: #94a3b8;
-        margin: 2px 0 6px 0;
-        padding: 2px 0;
-        border-bottom: 1px dashed #1e293b;
+        font-size: 11.5px;
+        color: #475569;
+        margin: 2px 0 8px 0;
+        padding: 3px 0;
+        border-bottom: 1px dashed #cbd5e1;
     }
-    .src-cap b { color: #cbd5e1; }
+    .src-cap b { color: #0f172a; }
+    .src-cap code { background: #e2e8f0; color: #0f172a; padding: 1px 4px; border-radius: 4px; font-size: 10.5px; }
 
-    /* Dark policy / memo / alert cards with guaranteed light text */
+    /* Clean white policy / alert / memo cards */
     .dark-card {
-        background: #0f172a;
-        border: 1px solid #1e293b;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
         border-radius: 10px;
         padding: 12px 15px;
         margin-bottom: 10px;
-        color: #f8fafc !important;
+        color: #0f172a !important;
+        box-shadow: 0 1px 2px rgba(15,23,42,0.04);
     }
-    .dark-card h4, .dark-card strong, .dark-card b { color: #f8fafc !important; }
-    .dark-card p, .dark-card div { color: #cbd5e1; }
+    .dark-card h4, .dark-card strong, .dark-card b { color: #0f172a !important; }
+    .dark-card p, .dark-card div { color: #334155 !important; }
 
     .pill {
         display: inline-block;
         padding: 2px 8px;
         border-radius: 999px;
         font-size: 10.5px;
-        font-weight: 600;
+        font-weight: 700;
         margin-right: 4px;
     }
-    .pill-green { background: #052e16; color: #4ade80; border: 1px solid #166534; }
-    .pill-red { background: #450a0a; color: #f87171; border: 1px solid #991b1b; }
-    .pill-amber { background: #451a03; color: #fbbf24; border: 1px solid #92400e; }
-    .pill-blue { background: #082f49; color: #38bdf8; border: 1px solid #0369a1; }
-    .pill-slate { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+    .pill-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .pill-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .pill-amber { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .pill-blue { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+    .pill-slate { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
 
-    /* Brighten Streamlit dataframe toolbar icons */
-    [data-testid="stElementToolbar"] button { color: #f8fafc !important; opacity: 0.9 !important; }
-    [data-testid="stElementToolbar"] svg { fill: #f8fafc !important; stroke: #f8fafc !important; }
+    /* Hide tiny duplicate dataframe hover toolbar (replaced by clean labeled action bars) */
+    [data-testid="stElementToolbar"] { display: none !important; }
 
-    /* Compact tabs */
-    button[data-baseweb="tab"] { font-size: 13px !important; font-weight: 600 !important; padding: 8px 12px !important; }
+    /* Crisp solid Download CSV buttons */
+    div[data-testid="stDownloadButton"] > button {
+        background-color: #0284c7 !important;
+        color: #ffffff !important;
+        border: none !important;
+        font-weight: 600 !important;
+        border-radius: 8px !important;
+    }
+    div[data-testid="stDownloadButton"] > button:hover {
+        background-color: #0369a1 !important;
+    }
+
+    /* Clean tab bar */
+    button[data-baseweb="tab"] { font-size: 13px !important; font-weight: 600 !important; padding: 8px 12px !important; color: #334155 !important; }
+    button[data-baseweb="tab"][aria-selected="true"] { color: #0284c7 !important; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -160,7 +176,10 @@ def load_jsonl(filename: str) -> list[dict]:
 
 
 def src_caption(text: str) -> None:
-    st.markdown(f'<div class="src-cap">{text}</div>', unsafe_allow_html=True)
+    import re as _re
+    html = _re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
+    html = _re.sub(r"`([^`]+)`", r"<code>\1</code>", html)
+    st.markdown(f'<div class="src-cap">{html}</div>', unsafe_allow_html=True)
 
 
 def fmt_pct(v: Any) -> str:
@@ -218,12 +237,12 @@ input_prices_path = DATA_DIR / "input_prices.csv"
 input_df = pd.read_csv(input_prices_path) if input_prices_path.exists() else pd.DataFrame()
 
 comp_by_id = {c["id"]: c for c in companies}
-all_layers = sorted({c.get("layer", "Other") for c in companies})
+all_layers = sorted({(c.get("bucket") or c.get("layer") or "Other") for c in companies})
 
 # --- Sidebar ---
 with st.sidebar:
     st.markdown("### ☀️ India Solar Terminal")
-    st.caption("v1.1 · Institutional Dark · Append-Only DB")
+    st.caption("v1.2 · Clean Light Research Desk · Append-Only DB")
 
     gemini_model = st.selectbox(
         "Gemini Model",
@@ -256,7 +275,7 @@ with st.sidebar:
     )
 
 # --- Header ---
-st.markdown("## India Solar Intelligence Terminal <span class='pill pill-blue'>v1.1 LIVE</span>", unsafe_allow_html=True)
+st.markdown("## India Solar Intelligence Terminal <span class='pill pill-blue'>v1.2 LIVE</span>", unsafe_allow_html=True)
 
 tabs = st.tabs([
     "1. Overview & Value Chain",
@@ -275,7 +294,7 @@ tabs = st.tabs([
 with tabs[0]:
     st.markdown("### Animated Sun-to-Grid Value Chain")
     src_caption("**Interactive Diagram:** Plain-English solar economics &bull; Click **Solar Panel** to expand Quartz &rarr; Polysilicon &rarr; Ingot &rarr; Wafer &rarr; Cell &rarr; Module")
-    components.html(SUN_TO_GRID_HTML, height=435, scrolling=False)
+    components.html(SUN_TO_GRID_HTML, height=455, scrolling=False)
 
     st.markdown("### Symmetric 10-Vertical Manufacturing Capacity Matrix")
     src_caption(
@@ -300,21 +319,26 @@ with tabs[0]:
                 "Transformer": fmt_cell(r.get("transformer_mva")),
                 "Electrolyzer": fmt_cell(r.get("electrolyzer_mw")),
                 "Glass/EVA/Frame": fmt_cell(r.get("glass_eva_frames")),
-                "FY26 Util %": fmt_cell(r.get("fy26_module_util_pct")),
-                "OB (GW)": fmt_cell(r.get("order_book_gw")),
-                "OB (₹ Cr)": fmt_cell(r.get("order_book_cr")),
+                "FY26 Utilization %": (f"{r.get('fy26_module_util_pct'):g}%" if isinstance(r.get("fy26_module_util_pct"), (int, float)) else fmt_cell(r.get("fy26_module_util_pct"))),
+                "Order Book (GW)": fmt_cell(r.get("order_book_gw")),
+                "Order Book (₹ Cr)": (f"₹{r.get('order_book_cr'):,.0f} Cr" if isinstance(r.get("order_book_cr"), (int, float)) else fmt_cell(r.get("order_book_cr"))),
                 "Freshness": stale,
                 "Verified": r.get("last_verified_date", ""),
                 "Source": r.get("source_doc", ""),
             })
         mfg_df = pd.DataFrame(display_rows)
-        c1, c2 = st.columns([3, 1])
+        c1, c2, c3 = st.columns([1.8, 1.8, 0.85])
         q_mfg = c1.text_input("Search manufacturer / vertical", key="mfg_search", placeholder="e.g. Waaree, BESS, Unverified")
+        all_mfg_cols = list(mfg_df.columns)
+        sel_mfg_cols = c2.multiselect("Show Columns", options=all_mfg_cols, default=all_mfg_cols, key="mfg_cols_pick")
         if q_mfg.strip():
             mask = mfg_df.astype(str).apply(lambda s: s.str.contains(q_mfg.strip(), case=False, na=False)).any(axis=1)
             mfg_df = mfg_df[mask]
-        c2.download_button(
-            "Download CSV",
+        if sel_mfg_cols:
+            mfg_df = mfg_df[sel_mfg_cols]
+        c3.markdown("<div style='height:27px'></div>", unsafe_allow_html=True)
+        c3.download_button(
+            "⬇ Download CSV",
             mfg_df.to_csv(index=False).encode("utf-8"),
             file_name="india_solar_10_vertical_capacity.csv",
             mime="text/csv",
@@ -324,9 +348,9 @@ with tabs[0]:
         def style_capacity(val: Any) -> str:
             s = str(val)
             if s == "Unverified" or s == "DATA_STALE":
-                return "background-color: #451a03; color: #fbbf24; font-weight: 600;"
+                return "background-color: #fef3c7; color: #92400e; font-weight: 600;"
             if s == "CURRENT":
-                return "background-color: #052e16; color: #4ade80; font-weight: 600;"
+                return "background-color: #dcfce7; color: #166534; font-weight: 600;"
             if s == "N/A":
                 return "color: #64748b;"
             return ""
@@ -374,9 +398,9 @@ with tabs[0]:
             fig.add_trace(go.Bar(name="Effective Cell Supply", x=bdf["fy"], y=bdf["effective_cell_supply_gw"], marker_color="#f59e0b"))
             fig.update_layout(
                 barmode="group",
-                template="plotly_dark",
-                paper_bgcolor="#0f172a",
-                plot_bgcolor="#0f172a",
+                template="plotly_white",
+                paper_bgcolor="#ffffff",
+                plot_bgcolor="#ffffff",
                 height=310,
                 margin=dict(l=35, r=15, t=48, b=30),
                 legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, font=dict(size=11)),
@@ -503,15 +527,15 @@ with tabs[1]:
             if not sub_df.empty:
                 sub_df["solar_rb"] = (sub_df[y_col] / float(sub_df[y_col].iloc[0])) * 100.0
                 fig_idx = go.Figure()
-                fig_idx.add_trace(go.Scatter(x=sub_df["date"], y=sub_df["solar_rb"], name="Solar Sub-Index (EW)", line=dict(color="#38bdf8", width=2.4)))
+                fig_idx.add_trace(go.Scatter(x=sub_df["date"], y=sub_df["solar_rb"], name="Solar Sub-Index (EW)", line=dict(color="#0284c7", width=2.5)))
                 if "nifty500" in sub_df.columns and sub_df["nifty500"].notna().any():
                     first_b = float(sub_df["nifty500"].dropna().iloc[0])
                     sub_df["n500_rb"] = (sub_df["nifty500"] / first_b) * 100.0
-                    fig_idx.add_trace(go.Scatter(x=sub_df["date"], y=sub_df["n500_rb"], name="Nifty 500 (^CRSLDX)", line=dict(color="#94a3b8", width=1.8, dash="dot")))
+                    fig_idx.add_trace(go.Scatter(x=sub_df["date"], y=sub_df["n500_rb"], name="Nifty 500 (^CRSLDX)", line=dict(color="#475569", width=1.8, dash="dot")))
                 fig_idx.update_layout(
-                    template="plotly_dark",
-                    paper_bgcolor="#0f172a",
-                    plot_bgcolor="#0f172a",
+                    template="plotly_white",
+                    paper_bgcolor="#ffffff",
+                    plot_bgcolor="#ffffff",
                     height=330,
                     margin=dict(l=35, r=15, t=44, b=28),
                     legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, font=dict(size=11)),
@@ -559,14 +583,14 @@ with tabs[1]:
         k5y = "cagr_5y" if ret_mode == "CAGR %" else "ret_5y"
         lb_rows = []
         for s in stocks_raw:
-            if s.get("layer") not in selected_layers:
+            if (s.get("bucket") or s.get("layer") or "Other") not in selected_layers:
                 continue
             a50 = s.get("above_50dma")
             badge_50 = "YES" if a50 is True else ("NO" if a50 is False else "IPO<50d")
             lb_rows.append({
                 "Ticker": s.get("id"),
                 "Company": s.get("name"),
-                "Layer": s.get("layer"),
+                "Layer": (s.get("bucket") or s.get("layer") or "Other"),
                 "Close (₹)": s.get("last_close"),
                 "1D %": s.get("ret_1d"),
                 "1M %": s.get("ret_1m"),
@@ -580,13 +604,21 @@ with tabs[1]:
                 "Vol/20D": s.get("vol_vs_20d"),
             })
         lb_df = pd.DataFrame(lb_rows)
-        sc1, sc2 = st.columns([3, 1])
+        sc1, sc2, sc3 = st.columns([1.8, 1.8, 0.85])
         q_lb = sc1.text_input("Search ticker or company", key="lb_search", placeholder="e.g. WAAREE, EPC, KPI")
-        if q_lb.strip():
-            mask = lb_df.astype(str).apply(lambda col: col.str.contains(q_lb.strip(), case=False, na=False)).any(axis=1)
-            lb_df = lb_df[mask]
-        sc2.download_button(
-            "Download CSV",
+        if not lb_df.empty:
+            all_lb_cols = list(lb_df.columns)
+            sel_lb_cols = sc2.multiselect("Show Columns", options=all_lb_cols, default=all_lb_cols, key="lb_cols_pick")
+            if q_lb.strip():
+                mask = lb_df.astype(str).apply(lambda col: col.str.contains(q_lb.strip(), case=False, na=False)).any(axis=1)
+                lb_df = lb_df[mask]
+            if sel_lb_cols:
+                lb_df = lb_df[sel_lb_cols]
+        else:
+            sc2.empty()
+        sc3.markdown("<div style='height:27px'></div>", unsafe_allow_html=True)
+        sc3.download_button(
+            "⬇ Download CSV",
             lb_df.to_csv(index=False).encode("utf-8"),
             file_name="india_solar_leaderboard.csv",
             mime="text/csv",
@@ -599,30 +631,38 @@ with tabs[1]:
             try:
                 fv = float(v)
                 if fv > 0:
-                    return "color: #4ade80; font-weight: 600;"
+                    return "color: #15803d; font-weight: 600;"
                 if fv < 0:
-                    return "color: #f87171; font-weight: 600;"
+                    return "color: #dc2626; font-weight: 600;"
             except Exception:
                 pass
             return ""
 
         def style_dma(v: Any) -> str:
             if v == "YES":
-                return "background-color: #052e16; color: #4ade80; font-weight: 700;"
+                return "background-color: #dcfce7; color: #166534; font-weight: 700;"
             if v == "NO":
-                return "background-color: #450a0a; color: #f87171; font-weight: 700;"
-            return "background-color: #1e293b; color: #94a3b8;"
+                return "background-color: #fee2e2; color: #991b1b; font-weight: 700;"
+            return "background-color: #f1f5f9; color: #475569;"
 
-        ret_cols = [c for c in lb_df.columns if c.endswith("%")]
-        st.dataframe(
-            lb_df.style.map(style_ret, subset=ret_cols).map(style_dma, subset=[">50 DMA"]).format(
-                {c: (lambda x: "—" if pd.isna(x) else f"{x:+.2f}%") for c in ret_cols} | {"Close (₹)": lambda x: "—" if pd.isna(x) else f"₹{x:,.2f}"},
-                na_rep="—",
-            ),
-            use_container_width=True,
-            hide_index=True,
-            height=480,
-        )
+        if lb_df.empty:
+            st.info("No stocks match your current layer filter or search query.")
+        else:
+            ret_cols = [c for c in lb_df.columns if c.endswith("%")]
+            styler = lb_df.style
+            if ret_cols:
+                styler = styler.map(style_ret, subset=ret_cols)
+            if ">50 DMA" in lb_df.columns:
+                styler = styler.map(style_dma, subset=[">50 DMA"])
+            fmt_dict = {c: (lambda x: "—" if pd.isna(x) else f"{x:+.2f}%") for c in ret_cols}
+            if "Close (₹)" in lb_df.columns:
+                fmt_dict["Close (₹)"] = lambda x: "—" if pd.isna(x) else f"₹{x:,.2f}"
+            st.dataframe(
+                styler.format(fmt_dict, na_rep="—"),
+                use_container_width=True,
+                hide_index=True,
+                height=480,
+            )
 
 
 # ==============================================================================
@@ -660,9 +700,9 @@ with tabs[2]:
                 fig_p.add_trace(go.Scatter(x=pdf["month"], y=pdf["topcon_cell_usd_w"], name="TOPCon Cell ($/W)", line=dict(color="#22c55e", width=2), mode="lines+markers"))
                 ytitle = "$ / W"
             fig_p.update_layout(
-                template="plotly_dark",
-                paper_bgcolor="#0f172a",
-                plot_bgcolor="#0f172a",
+                template="plotly_white",
+                paper_bgcolor="#ffffff",
+                plot_bgcolor="#ffffff",
                 height=310,
                 margin=dict(l=35, r=15, t=44, b=30),
                 legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, font=dict(size=10.5)),
@@ -774,9 +814,9 @@ with tabs[3]:
                 f"<span class='pill {pcls}'>{stt}</span> "
                 f"<span class='pill pill-slate'>{e.get('category', '')}</span> "
                 f"<span class='pill pill-blue'>{e.get('date', '')}</span>"
-                f"<h4 style='margin:6px 0 4px 0; color:#f8fafc;'>{e.get('title', '')}</h4>"
-                f"<div style='font-size:12.5px; color:#cbd5e1; margin-bottom:5px;'>{e.get('summary', '')}</div>"
-                f"<div style='font-size:11px; color:#94a3b8;'><b>Outlay:</b> {e.get('budget_outlay', '')} &nbsp;|&nbsp; "
+                f"<h4 style='margin:6px 0 4px 0; color:#0f172a;'>{e.get('title', '')}</h4>"
+                f"<div style='font-size:12.5px; color:#334155; margin-bottom:5px;'>{e.get('summary', '')}</div>"
+                f"<div style='font-size:11px; color:#475569;'><b>Outlay:</b> {e.get('budget_outlay', '')} &nbsp;|&nbsp; "
                 f"<b>Target:</b> {e.get('target_capacity', '')} &nbsp;|&nbsp; <b>Source:</b> {e.get('source', '')}</div>"
                 f"</div>",
                 unsafe_allow_html=True,
@@ -883,7 +923,7 @@ with tabs[5]:
     dd_mem = thesis_db.get("companies", {}).get(dd_id, {})
     dd_for = forensics_db.get("companies", {}).get(dd_id, {})
 
-    st.markdown(f"### {dd_co['name']} (`{dd_co['ticker_yf']}`) — {dd_co['layer']}")
+    st.markdown(f"### {dd_co['name']} (`{dd_co['ticker_yf']}`) — {(dd_co.get('bucket') or dd_co.get('layer') or 'Other')}")
     src_caption("**Sources:** `companies.json`, `capacity_gw.json`, `forensics.json`, `thesis_memory.json`")
     dc1, dc2, dc3, dc4 = st.columns(4)
     kpi_card(dc1, "Living Stance", dd_mem.get("stance", "Neutral"), f"Docs ingested: {len(dd_mem.get('ingested_docs', []))}", "blue" if False else "mut")
@@ -949,7 +989,7 @@ with tabs[6]:
                 st.markdown(
                     f"<div class='dark-card' style='padding:10px 12px;'>"
                     f"<span class='pill {pcls}'>{stt}</span> <b>{c.get('claim', '')}</b><br>"
-                    f"<span style='font-size:11px; color:#94a3b8;'>{c.get('publisher','')} ({c.get('publish_date','')}) · {c.get('citation','')}</span></div>",
+                    f"<span style='font-size:11px; color:#475569;'>{c.get('publisher','')} ({c.get('publish_date','')}) · {c.get('citation','')}</span></div>",
                     unsafe_allow_html=True,
                 )
                 vnotes = c.get("verification_notes", [])
@@ -1013,7 +1053,7 @@ with tabs[7]:
                 f"<div class='dark-card' style='padding:9px 12px; margin-bottom:4px;'>"
                 f"<span class='pill pill-blue'>{p.get('entity_id')}</span> <b>{p.get('field')}</b>: "
                 f"<span class='amb'>{p.get('current_value')}</span> &rarr; <span class='pos'>{p.get('proposed_value')}</span><br>"
-                f"<span style='font-size:11px; color:#94a3b8;'>{p.get('citation','')} {p.get('note','')}</span></div>",
+                f"<span style='font-size:11px; color:#475569;'>{p.get('citation','')} {p.get('note','')}</span></div>",
                 unsafe_allow_html=True,
             )
             if pc2.button("Approve & Apply", key=f"app_{p['id']}"):
