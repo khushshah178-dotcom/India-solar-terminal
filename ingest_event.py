@@ -1,13 +1,14 @@
 """
-Structured Ingestion, 10-Vertical Gap Scanner, Contradiction Checker & Belief Revision
-India Solar Intelligence Terminal v1.1
+Structured Ingestion, 12-Category Institutional Concall Rubric, Smart AR Filter & Belief Revision
+India Solar Intelligence Terminal v1.3
 
 Upgrades:
-- Scans ALL 10 solar verticals (including subsidiaries like WESSPL, greenfield SPVs)
-- Passes current capacity_gw.json row to Gemini to catch contradictions vs. site data
-- Detects scanned/image-only PDFs (empty pypdf text) and passes raw PDF bytes directly to Gemini
-- Writes proposed DB updates, contradictions, and suggested charts/metrics to data/pending_updates.json
-- Strictly APPEND-ONLY updates to thesis_memory.json, research_claims.json, and changelog.json
+- 12-Category Institutional Concall Rubric (normalized for apples-to-apples comparisons)
+- Stores topic_entries in BOTH thesis_memory.json (GitHub readable) & SQLite topic_entries
+- Smart 200-300 page Annual Report keyword pre-filter (keeps ~18 highest-signal pages)
+- Auto-stages disclosed spot prices (PRICE_DISCLOSURE) into Tab 8 Data Inbox
+- Tags every Tab 8 item with origin_tab, item_type, and priority
+- Strictly APPEND-ONLY updates to thesis_memory.json, research_claims.json, changelog.json
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ from google import genai
 from google.genai import types
 from pypdf import PdfReader
 
-from memory_store import index_document
+from memory_store import index_document, insert_topic_entries
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
@@ -35,6 +36,29 @@ CHANGELOG_FILE = DATA_DIR / "changelog.json"
 HISTORY_FILE = DATA_DIR / "capacity_history.jsonl"
 
 IST = timezone(timedelta(hours=5, minutes=30))
+
+RUBRIC_CATEGORIES = [
+    "1. Moat, Edge & Retail",
+    "2. Order Book & Trade Shocks",
+    "3. Disclosed Spot Prices",
+    "4. Headline vs Underlying EBITDA",
+    "5. Subsidies & Credits",
+    "6. Seasonality (H1/H2)",
+    "7. Revenue Mix Shift",
+    "8. Capex & Funding",
+    "9. Capacity, Cell/Wafer & BESS",
+    "10. New Demand Vectors",
+    "11. FY Guidance & Execution",
+    "12. Analyst Q&A Concerns",
+]
+
+AR_KEYWORDS = [
+    "management discussion", "md&a", "installed capacity", "production capacity",
+    "utilization", "cost of materials consumed", "employee benefits", "other expenses",
+    "segment information", "segment reporting", "capital work-in-progress", "cwip",
+    "related party", "contingent liabilities", "auditor", "key managerial",
+    "order book", "export", "bess", "ingot", "wafer", "solar cell",
+]
 
 
 def _now_ist() -> str:
@@ -69,10 +93,19 @@ def append_changelog(action: str, target_file: str, entity: str, summary: str) -
     _save_json(CHANGELOG_FILE, log)
 
 
-def append_capacity_history(entity_id: str, field: str, old_val: Any, new_val: Any, source: str, event: str = "APPROVED_UPDATE") -> None:
+def append_capacity_history(
+    entity_id: str,
+    field: str,
+    old_val: Any,
+    new_val: Any,
+    source: str,
+    event: str = "APPROVED_UPDATE",
+    quarter: str = "Q3 FY27",
+) -> None:
     HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
     entry = {
         "timestamp_ist": _now_ist(),
+        "quarter": quarter,
         "entity_id": entity_id,
         "event": event,
         "field": field,
@@ -94,6 +127,26 @@ def extract_pdf_pages(pdf_bytes: bytes) -> list[tuple[int, str]]:
             txt = ""
         pages.append((i, txt))
     return pages
+
+
+def _select_relevant_ar_pages(pages: list[tuple[int, str]], max_pages: int = 18) -> list[tuple[int, str]]:
+    """Pre-filters 200-300 page Annual Reports locally so Notes/CWIP/BOM pages are never truncated."""
+    scored: list[tuple[int, int, str]] = []
+    for pnum, text in pages:
+        if not text or len(text.strip()) < 80:
+            continue
+        low = text.lower()
+        score = sum(2 if kw in low else 0 for kw in AR_KEYWORDS)
+        # Boost pages containing dense financial numbers (Cr / GW / MW / %)
+        if re.search(r"(\d[\d,]*\.\d{1,2})\s*(cr|crore|gw|mw|gwh)", low):
+            score += 3
+        if score > 0:
+            scored.append((score, pnum, text))
+    if not scored:
+        return pages[:max_pages]
+    top = sorted(scored, key=lambda x: (-x[0], x[1]))[:max_pages]
+    # Re-sort chronologically by page number
+    return [(pnum, txt) for _, pnum, txt in sorted(top, key=lambda x: x[1])]
 
 
 def _extract_json_block(text: str) -> dict[str, Any]:
@@ -120,8 +173,9 @@ def _get_company_capacity_row(company_id: str) -> dict[str, Any]:
 
 
 def _append_pending(proposals: list[dict], contradictions: list[dict], charts: list[dict]) -> None:
-    pending = _load_json(PENDING_FILE, {"schema_version": "1.1", "proposed_updates": [], "contradictions": [], "suggested_charts": []})
+    pending = _load_json(PENDING_FILE, {"schema_version": "1.3", "proposed_updates": [], "contradictions": [], "suggested_charts": []})
     pending["updated_at_ist"] = _now_ist()
+    pending["schema_version"] = "1.3"
     pending.setdefault("proposed_updates", []).extend(proposals)
     pending.setdefault("contradictions", []).extend(contradictions)
     pending.setdefault("suggested_charts", []).extend(charts)
@@ -136,12 +190,12 @@ def ingest_company_document(
     doc_type: str,
     title: str,
     pdf_bytes: bytes,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
 ) -> dict[str, Any]:
     """
-    Indexes PDF into SQLite FTS5, checks 10 verticals (including subsidiaries),
-    flags contradictions vs capacity_gw.json, updates thesis_memory.json append-only,
-    and pushes proposals/contradictions/suggested charts to Data Inbox.
+    Indexes PDF into SQLite FTS5, runs the 12-Category Institutional Rubric,
+    checks 10 verticals & contradictions vs capacity_gw.json, auto-stages
+    disclosed spot prices, and saves normalized entries to SQLite + JSON.
     """
     pages = extract_pdf_pages(pdf_bytes)
     doc_id = f"{company_id}_{period}_{doc_type}_{re.sub(r'[^a-zA-Z0-9]+', '_', title)[:24]}"
@@ -158,6 +212,13 @@ def ingest_company_document(
         source=f"{company_id} {period} {doc_type}",
     )
 
+    # Smart page filter for long Annual Reports so back-of-book Notes aren't truncated
+    used_pages = pages
+    ar_filtered = False
+    if not scanned_fallback and doc_type == "annual_report" and len(pages) > 30:
+        used_pages = _select_relevant_ar_pages(pages, max_pages=18)
+        ar_filtered = True
+
     thesis_db = _load_json(THESIS_FILE, {"companies": {}})
     prior_thesis = thesis_db.get("companies", {}).get(company_id, {})
     current_cap_row = _get_company_capacity_row(company_id)
@@ -165,28 +226,51 @@ def ingest_company_document(
     claims_db = _load_json(CLAIMS_FILE, {"claims": []})
     active_claims = [c for c in claims_db.get("claims", []) if c.get("status") in ("Open", "Confirmed", None)][:20]
 
-    prompt = f"""You are a senior Indian Solar Equity Research Analyst performing structured extraction,
-10-vertical subsidiary capacity scanning, contradiction checking, and Bayesian belief revision.
+    rubric_str = "\n".join(f"  - {cat}" for cat in RUBRIC_CATEGORIES)
+
+    prompt = f"""You are a senior Indian Solar Equity Research Analyst performing institutional-grade extraction,
+12-category concall rubric tagging, 10-vertical subsidiary capacity scanning, and contradiction checking.
 
 Company: {company_name} ({company_id})
 Period: {period}
 Document Type: {doc_type}
-Prior Thesis Memory (append-only state): {json.dumps(prior_thesis, ensure_ascii=False)}
+Prior Thesis Memory (append-only): {json.dumps({k: v for k, v in prior_thesis.items() if k != 'topic_tracker'}, ensure_ascii=False)}
 Current Site Capacity Row (`data/capacity_gw.json`): {json.dumps(current_cap_row, ensure_ascii=False)}
-Stored Solar Sector Research Claims to Cross-Check: {json.dumps(active_claims, ensure_ascii=False)}
+Stored Solar Sector Research Claims: {json.dumps(active_claims, ensure_ascii=False)}
+
+12-CATEGORY INSTITUTIONAL RUBRIC (tag EVERY relevant point with exact category names below):
+{rubric_str}
 
 Instructions:
-1. Extract ONLY facts explicitly stated in the attached document. Use exact citations `[Page X]`.
-2. Scan ALL 10 solar verticals (including subsidiaries, JVs, or SPVs like WESSPL etc.):
-   Polysilicon, Ingot/Wafer, Solar Cell, Solar Module, BESS (GWh/MWh), Inverters, Transformers, Electrolyzers, EPC, IPP, Glass/EVA/Frames.
-   Emit any new or changed capacity under `new_capacity_detected`.
-3. Compare EVERY extracted number against `Current Site Capacity Row`. If the filing says a different GW/GWh/util/OB number, emit it in `contradictions_vs_site`.
-4. Propose concrete DB field updates in `proposed_db_updates` (target_file = "capacity_gw.json", entity_id = "{company_id}").
-5. Suggest up to 2 useful new charts or metrics for the terminal in `suggested_charts`.
+1. Extract ONLY facts explicitly stated in the attached document. Use exact `[Page X]` citations.
+2. For `topic_entries`, capture concrete, apples-to-apples institutional details for as many of the 12 categories as appear in the document:
+   - Moat/edge & retail targets (₹ Cr), order book mix & trade shocks (e.g., Section 232 / AD/CVD),
+   - Disclosed spot prices (India export vs US export, module/cell/wafer/poly),
+   - Headline vs underlying EBITDA nuances & one-offs (e.g., US duty refund),
+   - Subsidies & credits (e.g., US IRA 45X $/W, PLI), H1 vs H2 seasonality, module vs non-module revenue mix shift,
+   - Capex plans (₹ Cr), capacity/cell/wafer/BESS milestones, new demand vectors (data centers, etc.), guidance & key analyst Q&A concerns.
+   Tag each entry with `metric_basis` (`ACTUAL`, `HEADLINE`, `UNDERLYING`, `GUIDANCE`, or `QUALITATIVE`) and `period_type` (`QUARTERLY`, `H1`, `H2`, or `ANNUAL`).
+3. Scan ALL 10 solar verticals (including subsidiaries/JVs/SPVs) under `new_capacity_detected`.
+4. Compare extracted numbers against `Current Site Capacity Row`. Put mismatches in `contradictions_vs_site`.
+5. Put any explicitly disclosed module/cell/wafer/polysilicon spot prices in `disclosed_prices` (to stage into Tab 8 for `input_prices.csv`).
+6. Put concrete field updates in `proposed_db_updates` and up to 2 useful chart ideas in `suggested_charts`.
 
 Return STRICT JSON with this exact schema:
 {{
-  "executive_summary": "3-4 crisp bullets as a single string",
+  "executive_summary": "4-6 crisp institutional bullets as a single string",
+  "topic_entries": [
+    {{
+      "category": "exact name from the 12 categories above",
+      "metric_basis": "ACTUAL/HEADLINE/UNDERLYING/GUIDANCE/QUALITATIVE",
+      "period_type": "QUARTERLY/H1/H2/ANNUAL",
+      "summary": "Specific factual takeaway in 1-2 sentences",
+      "key_numbers": "e.g. 24% -> 7-8% US OB; ₹60,000 Cr total OB",
+      "citation": "[Page X]"
+    }}
+  ],
+  "disclosed_prices": [
+    {{"item": "e.g. India Export Module / US Export Module / TOPCon Cell / Polysilicon", "price": "e.g. $0.032/W or ₹20.5/W", "basis": "India Domestic / India Export / US Export / Global Spot", "citation": "[Page X]"}}
+  ],
   "extracted_metrics": [
     {{"metric": "...", "value": "...", "prior_or_guidance": "...", "citation": "[Page X]"}}
   ],
@@ -224,20 +308,26 @@ Return STRICT JSON with this exact schema:
             prompt,
         ]
     else:
-        doc_text = "\n\n".join(f"--- PAGE {p} ---\n{t[:6000]}" for p, t in pages if t.strip())
+        doc_text = "\n\n".join(f"--- PAGE {p} ---\n{t[:6000]}" for p, t in used_pages if t.strip())
         if len(doc_text) > 120000:
             doc_text = doc_text[:120000]
-        contents = f"{prompt}\n\nDOCUMENT TEXT:\n{doc_text}"
+        note_ar = f"[Note: Smart AR Filter selected {len(used_pages)} highest-signal pages out of {len(pages)} total pages]\n\n" if ar_filtered else ""
+        contents = f"{prompt}\n\n{note_ar}DOCUMENT TEXT:\n{doc_text}"
 
     resp = client.models.generate_content(model=model_name, contents=contents)
     parsed = _extract_json_block(resp.text or "{}")
 
-    # Append-only Thesis Memory Update
+    # Persist normalized topic entries to SQLite
+    topic_entries = parsed.get("topic_entries") or []
+    topics_saved = insert_topic_entries(doc_id=doc_id, company_id=company_id, quarter=period, entries=topic_entries)
+
+    # Append-only Thesis Memory Update (JSON mirror for easy GitHub export)
     comp_mem = thesis_db.setdefault("companies", {}).setdefault(company_id, {
         "company_name": company_name,
         "stance": "Neutral",
         "stance_change_log": [],
         "guidance_ledger": [],
+        "topic_tracker": [],
         "ingested_docs": [],
     })
     su = parsed.get("stance_update") or {}
@@ -254,12 +344,15 @@ Return STRICT JSON with this exact schema:
     })
     for g in parsed.get("guidance_ledger_entries") or []:
         comp_mem.setdefault("guidance_ledger", []).append({"logged_at": _now_ist(), "period": period, **g})
+    for te in topic_entries:
+        comp_mem.setdefault("topic_tracker", []).append({"logged_at": _now_ist(), "quarter": period, "doc_id": doc_id, **te})
     comp_mem.setdefault("ingested_docs", []).append({
         "doc_id": doc_id,
         "title": title,
         "period": period,
         "doc_type": doc_type,
         "pages": len(pages),
+        "ar_pages_filtered": len(used_pages) if ar_filtered else None,
         "scanned_pdf_direct_mode": scanned_fallback,
         "ingested_at_ist": _now_ist(),
     })
@@ -281,12 +374,16 @@ Return STRICT JSON with this exact schema:
                 })
         _save_json(CLAIMS_FILE, claims_db)
 
-    # Stage Data Inbox items
+    # Stage Data Inbox items with origin_tab, item_type, priority
     proposals = []
     for p in parsed.get("proposed_db_updates") or []:
         proposals.append({
             "id": f"prop_{doc_id}_{len(proposals)+1}",
             "created_at_ist": _now_ist(),
+            "quarter": period,
+            "origin_tab": "Tab 5",
+            "item_type": "CAPACITY_UPDATE",
+            "priority": "MEDIUM",
             "status": "PENDING",
             **p,
         })
@@ -295,6 +392,10 @@ Return STRICT JSON with this exact schema:
             proposals.append({
                 "id": f"cap_{doc_id}_{len(proposals)+1}",
                 "created_at_ist": _now_ist(),
+                "quarter": period,
+                "origin_tab": "Tab 5",
+                "item_type": "CAPACITY_UPDATE",
+                "priority": "HIGH",
                 "status": "PENDING",
                 "target_file": "capacity_gw.json",
                 "entity_id": company_id,
@@ -304,28 +405,66 @@ Return STRICT JSON with this exact schema:
                 "citation": f"[{company_id} | {period} | {doc_type} | {cap.get('citation', '')}]",
                 "note": f"NEW_CAPACITY_DETECTED ({cap.get('vertical', '')} / {cap.get('subsidiary_or_entity', '')})",
             })
+    for dp in parsed.get("disclosed_prices") or []:
+        if dp.get("item") and dp.get("price"):
+            proposals.append({
+                "id": f"prc_{doc_id}_{len(proposals)+1}",
+                "created_at_ist": _now_ist(),
+                "quarter": period,
+                "origin_tab": "Tab 5",
+                "item_type": "PRICE_DISCLOSURE",
+                "priority": "MEDIUM",
+                "status": "PENDING",
+                "target_file": "input_prices.csv",
+                "entity_id": company_id,
+                "field": f"{dp.get('item')} ({dp.get('basis', 'Spot')})",
+                "current_value": "Verify vs Tab 3",
+                "proposed_value": dp.get("price"),
+                "citation": f"[{company_id} | {period} | {doc_type} | {dp.get('citation', '')}]",
+                "note": "Disclosed management price benchmark — append to Tab 3 if verified.",
+            })
 
     contradictions = [
-        {"id": f"con_{doc_id}_{i+1}", "created_at_ist": _now_ist(), "entity_id": company_id, "source": f"{company_id} {period}", "status": "PENDING", **c}
+        {
+            "id": f"con_{doc_id}_{i+1}",
+            "created_at_ist": _now_ist(),
+            "origin_tab": "Tab 5",
+            "item_type": "CONTRADICTION",
+            "priority": c.get("severity", "HIGH"),
+            "entity_id": company_id,
+            "source": f"{company_id} {period}",
+            "status": "PENDING",
+            **c,
+        }
         for i, c in enumerate(parsed.get("contradictions_vs_site") or [])
     ]
     charts = [
-        {"id": f"cht_{doc_id}_{i+1}", "created_at_ist": _now_ist(), "status": "PENDING", **ch}
+        {
+            "id": f"cht_{doc_id}_{i+1}",
+            "created_at_ist": _now_ist(),
+            "origin_tab": "Tab 5",
+            "item_type": "CHART_IDEA",
+            "priority": "LOW",
+            "status": "PENDING",
+            **ch,
+        }
         for i, ch in enumerate(parsed.get("suggested_charts") or [])
     ]
     _append_pending(proposals, contradictions, charts)
 
     append_changelog(
         action="INGEST_COMPANY_DOC",
-        target_file="thesis_memory.json + pending_updates.json",
+        target_file="thesis_memory.json + solar_memory.db + pending_updates.json",
         entity=company_id,
-        summary=f"Ingested {period} {doc_type} ('{title}', {len(pages)}p). Staged {len(proposals)} proposals, {len(contradictions)} contradictions.",
+        summary=f"Ingested {period} {doc_type} ('{title}', {len(pages)}p). Logged {topics_saved} rubric topics, staged {len(proposals)} updates & {len(contradictions)} contradictions.",
     )
 
     return {
         "doc_id": doc_id,
         "pages": len(pages),
+        "ar_pages_filtered": len(used_pages) if ar_filtered else None,
         "chunks_indexed": chunk_count,
+        "topics_logged": topics_saved,
         "scanned_pdf_direct_mode": scanned_fallback,
         "staged_proposals": len(proposals),
         "staged_contradictions": len(contradictions),
@@ -339,7 +478,7 @@ def ingest_research_paper(
     publisher: str,
     publish_date: str,
     pdf_bytes: bytes,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
 ) -> dict[str, Any]:
     """
     Indexes an India/Global solar research paper permanently into SQLite FTS5,
@@ -425,11 +564,27 @@ Return STRICT JSON:
     _save_json(CLAIMS_FILE, claims_db)
 
     proposals = [
-        {"id": f"ppr_{doc_id}_{i+1}", "created_at_ist": _now_ist(), "status": "PENDING", **p}
+        {
+            "id": f"ppr_{doc_id}_{i+1}",
+            "created_at_ist": _now_ist(),
+            "origin_tab": "Tab 7",
+            "item_type": "CAPACITY_UPDATE",
+            "priority": "MEDIUM",
+            "status": "PENDING",
+            **p,
+        }
         for i, p in enumerate(parsed.get("proposed_db_updates") or [])
     ]
     charts = [
-        {"id": f"chp_{doc_id}_{i+1}", "created_at_ist": _now_ist(), "status": "PENDING", **ch}
+        {
+            "id": f"chp_{doc_id}_{i+1}",
+            "created_at_ist": _now_ist(),
+            "origin_tab": "Tab 7",
+            "item_type": "CHART_IDEA",
+            "priority": "LOW",
+            "status": "PENDING",
+            **ch,
+        }
         for i, ch in enumerate(parsed.get("suggested_charts") or [])
     ]
     _append_pending(proposals, [], charts)

@@ -1,15 +1,17 @@
 """
 Daily Weekday 4:25-4:30 PM IST Market & Regime Updater
-India Solar Intelligence Terminal v1.1
+India Solar Intelligence Terminal v1.3
 
 Fetches FULL available daily history (period='max') via yfinance for all
-companies in data/companies.json plus Nifty 500 (^CRSLDX), computes:
+companies in data/companies.json plus Nifty 500 (^CRSLDX) and Nifty 50 (^NSEI):
 - 1D, 1W, 1M, 3M, 6M, 1Y, 3Y, 5Y, YTD absolute returns + 3Y/5Y CAGR
+- Per-horizon constituent counts (n_1d..n_5y) for honest Return Horizon Strips
 - 3 Equal-Weight Sub-Indices:
     * All Value Chain (all 22)
     * Pure-Play Manufacturing (10)
     * EPC + IPP (9)
-- Full daily index history series for 1M / 3M / 6M / 1Y / 3Y / 5Y / MAX charts
+- Full daily index history series (with both Nifty 500 and Nifty 50)
+- Compact per-stock history CSV (`data/prices_history_stocks.csv`) for 0%-AI Policy Event-Studies
 - Deterministic threshold-based Desk Alerts written to data/desk_alerts.json
 """
 
@@ -26,9 +28,11 @@ ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 COMPANIES_FILE = DATA_DIR / "companies.json"
 PRICES_OUT = DATA_DIR / "prices_daily.json"
+STOCK_HIST_CSV = DATA_DIR / "prices_history_stocks.csv"
 ALERTS_OUT = DATA_DIR / "desk_alerts.json"
 
 BENCHMARK_TICKER = "^CRSLDX"  # Nifty 500
+NIFTY50_TICKER = "^NSEI"      # Nifty 50
 IST = timezone(timedelta(hours=5, minutes=30))
 
 MFG_LAYERS = {"Integrated Cell & Module", "Module & Ancillary"}
@@ -76,14 +80,22 @@ def build_ew_index(df: pd.DataFrame) -> pd.Series:
     return (1.0 + ew_ret).cumprod()
 
 
-def index_stats(idx: pd.Series, bench: pd.Series) -> dict:
+def count_valid(df: pd.DataFrame, lookback: int) -> int:
+    if df.empty:
+        return 0
+    return int(sum(1 for col in df.columns if df[col].dropna().shape[0] > lookback))
+
+
+def index_stats(idx: pd.Series, bench500: pd.Series, bench50: pd.Series, df_constituents: pd.DataFrame) -> dict:
     if idx.empty:
         return {}
     hi_52w = float(idx.tail(252).max())
     s_dd = round((float(idx.iloc[-1]) / hi_52w - 1.0) * 100.0, 2) if hi_52w else None
     s_1m = pct_return(idx, 21)
-    b_1m = pct_return(bench, 21) if not bench.empty else None
+    b_1m = pct_return(bench500, 21) if not bench500.empty else None
+    tot_n = int(df_constituents.shape[1]) if not df_constituents.empty else 0
     return {
+        "total_constituents": tot_n,
         "ret_1d": pct_return(idx, 1),
         "ret_1m": s_1m,
         "ret_3m": pct_return(idx, 63),
@@ -94,20 +106,39 @@ def index_stats(idx: pd.Series, bench: pd.Series) -> dict:
         "cagr_3y": cagr_return(idx, 756, 3.0),
         "cagr_5y": cagr_return(idx, 1260, 5.0),
         "ret_ytd": ytd_return(idx),
+        "n_1d": count_valid(df_constituents, 1),
+        "n_1m": count_valid(df_constituents, 21),
+        "n_3m": count_valid(df_constituents, 63),
+        "n_6m": count_valid(df_constituents, 126),
+        "n_1y": count_valid(df_constituents, 252),
+        "n_3y": count_valid(df_constituents, 756),
+        "n_5y": count_valid(df_constituents, 1260),
         "drawdown_52w_pct": s_dd,
+        "nifty500_ret_1d": pct_return(bench500, 1) if not bench500.empty else None,
         "nifty500_ret_1m": b_1m,
-        "nifty500_ret_3m": pct_return(bench, 63) if not bench.empty else None,
-        "nifty500_ret_6m": pct_return(bench, 126) if not bench.empty else None,
-        "nifty500_ret_1y": pct_return(bench, 252) if not bench.empty else None,
-        "nifty500_ret_3y": pct_return(bench, 756) if not bench.empty else None,
-        "nifty500_ret_5y": pct_return(bench, 1260) if not bench.empty else None,
+        "nifty500_ret_3m": pct_return(bench500, 63) if not bench500.empty else None,
+        "nifty500_ret_6m": pct_return(bench500, 126) if not bench500.empty else None,
+        "nifty500_ret_1y": pct_return(bench500, 252) if not bench500.empty else None,
+        "nifty500_ret_3y": pct_return(bench500, 756) if not bench500.empty else None,
+        "nifty500_ret_5y": pct_return(bench500, 1260) if not bench500.empty else None,
+        "nifty500_cagr_3y": cagr_return(bench500, 756, 3.0) if not bench500.empty else None,
+        "nifty500_cagr_5y": cagr_return(bench500, 1260, 5.0) if not bench500.empty else None,
+        "nifty50_ret_1d": pct_return(bench50, 1) if not bench50.empty else None,
+        "nifty50_ret_1m": pct_return(bench50, 21) if not bench50.empty else None,
+        "nifty50_ret_3m": pct_return(bench50, 63) if not bench50.empty else None,
+        "nifty50_ret_6m": pct_return(bench50, 126) if not bench50.empty else None,
+        "nifty50_ret_1y": pct_return(bench50, 252) if not bench50.empty else None,
+        "nifty50_ret_3y": pct_return(bench50, 756) if not bench50.empty else None,
+        "nifty50_ret_5y": pct_return(bench50, 1260) if not bench50.empty else None,
+        "nifty50_cagr_3y": cagr_return(bench50, 756, 3.0) if not bench50.empty else None,
+        "nifty50_cagr_5y": cagr_return(bench50, 1260, 5.0) if not bench50.empty else None,
         "rel_vs_nifty500_1m_pct": round(s_1m - b_1m, 2) if (s_1m is not None and b_1m is not None) else None,
     }
 
 
 def main() -> None:
     companies = json.loads(COMPANIES_FILE.read_text(encoding="utf-8"))
-    tickers = [c["ticker_yf"] for c in companies] + [BENCHMARK_TICKER]
+    tickers = [c["ticker_yf"] for c in companies] + [BENCHMARK_TICKER, NIFTY50_TICKER]
 
     print(f"Fetching FULL history (period='max') for {len(tickers)} tickers...")
     raw = yf.download(
@@ -218,27 +249,39 @@ def main() -> None:
                 "severity": "MEDIUM",
                 "type": "VOLUME_SPIKE",
                 "entity": c["id"],
-                "message": f"{c['name']} traded {vol_ratio:.1f}x its 20-day average volume.",
+                "message": f"{c['name']} traded {vol_ratio:.2f}x its 20-day average volume.",
             })
 
     close_all = pd.concat(series_all, axis=1).sort_index() if series_all else pd.DataFrame()
     close_mfg = pd.concat(series_mfg, axis=1).sort_index() if series_mfg else pd.DataFrame()
     close_epc_ipp = pd.concat(series_epc_ipp, axis=1).sort_index() if series_epc_ipp else pd.DataFrame()
 
-    bench_close = get_col(BENCHMARK_TICKER, "Close")
+    bench500_close = get_col(BENCHMARK_TICKER, "Close")
+    bench50_close = get_col(NIFTY50_TICKER, "Close")
     idx_all = build_ew_index(close_all)
     idx_mfg = build_ew_index(close_mfg)
     idx_epc = build_ew_index(close_epc_ipp)
 
-    # Full aligned daily series (append-friendly; cap at 10Y trading days only if huge)
+    last_trade_date = close_all.index[-1].strftime("%Y-%m-%d") if not close_all.empty else None
+
+    # Save compact daily stock close history CSV for 0%-AI Policy Event-Studies
+    if not close_all.empty:
+        hist_df = close_all.tail(1800).copy()
+        if not bench500_close.empty:
+            hist_df["NIFTY500"] = bench500_close.reindex(hist_df.index).ffill()
+        if not bench50_close.empty:
+            hist_df["NIFTY50"] = bench50_close.reindex(hist_df.index).ffill()
+        hist_df.index.name = "date"
+        hist_df.round(2).to_csv(STOCK_HIST_CSV)
+
     index_series = []
     if not idx_all.empty:
-        # Restrict start to max 10Y (2520 trading days) for crisp JSON size while preserving 5Y+MAX
         idx_dates = idx_all.tail(2520).index
         all_a = idx_all.reindex(idx_dates).ffill()
         mfg_a = idx_mfg.reindex(idx_dates).ffill() if not idx_mfg.empty else pd.Series(dtype=float)
         epc_a = idx_epc.reindex(idx_dates).ffill() if not idx_epc.empty else pd.Series(dtype=float)
-        ben_a = bench_close.reindex(idx_dates).ffill() if not bench_close.empty else pd.Series(dtype=float)
+        b500_a = bench500_close.reindex(idx_dates).ffill() if not bench500_close.empty else pd.Series(dtype=float)
+        b50_a = bench50_close.reindex(idx_dates).ffill() if not bench50_close.empty else pd.Series(dtype=float)
 
         for dt in idx_dates:
             index_series.append({
@@ -246,10 +289,11 @@ def main() -> None:
                 "solar_all": round(float(all_a.loc[dt]), 6) if pd.notna(all_a.get(dt)) else None,
                 "solar_mfg": round(float(mfg_a.loc[dt]), 6) if (not mfg_a.empty and pd.notna(mfg_a.get(dt))) else None,
                 "solar_epc_ipp": round(float(epc_a.loc[dt]), 6) if (not epc_a.empty and pd.notna(epc_a.get(dt))) else None,
-                "nifty500": round(float(ben_a.loc[dt]), 2) if (not ben_a.empty and pd.notna(ben_a.get(dt))) else None,
+                "nifty500": round(float(b500_a.loc[dt]), 2) if (not b500_a.empty and pd.notna(b500_a.get(dt))) else None,
+                "nifty50": round(float(b50_a.loc[dt]), 2) if (not b50_a.empty and pd.notna(b50_a.get(dt))) else None,
             })
 
-    all_stats = index_stats(idx_all, bench_close)
+    all_stats = index_stats(idx_all, bench500_close, bench50_close, close_all)
     all_stats.update({
         "pct_above_50dma": round((above_50 / dma50_count) * 100.0, 1) if dma50_count else None,
         "pct_above_200dma": round((above_200 / dma200_count) * 100.0, 1) if dma200_count else None,
@@ -262,8 +306,8 @@ def main() -> None:
 
     sub_indices = {
         "all_22": {"label": f"All Value Chain ({len(close_all.columns)})", **all_stats},
-        "mfg_10": {"label": f"Pure-Play Manufacturing ({len(close_mfg.columns)})", **index_stats(idx_mfg, bench_close)},
-        "epc_ipp_9": {"label": f"EPC + IPP ({len(close_epc_ipp.columns)})", **index_stats(idx_epc, bench_close)},
+        "mfg_10": {"label": f"Pure-Play Manufacturing ({len(close_mfg.columns)})", **index_stats(idx_mfg, bench500_close, bench50_close, close_mfg)},
+        "epc_ipp_9": {"label": f"EPC + IPP ({len(close_epc_ipp.columns)})", **index_stats(idx_epc, bench500_close, bench50_close, close_epc_ipp)},
     }
 
     if all_stats.get("pct_above_50dma") is not None and all_stats["pct_above_50dma"] < 30.0:
@@ -299,8 +343,10 @@ def main() -> None:
         json.dumps(
             {
                 "updated_at_ist": now_ist,
-                "schema_version": "1.1",
+                "last_date": last_trade_date,
+                "schema_version": "1.3",
                 "benchmark": BENCHMARK_TICKER,
+                "benchmark_nifty50": NIFTY50_TICKER,
                 "solar_index_stats": all_stats,
                 "sub_indices": sub_indices,
                 "index_series": index_series,
@@ -315,6 +361,7 @@ def main() -> None:
         json.dumps(
             {
                 "updated_at_ist": now_ist,
+                "last_date": last_trade_date,
                 "alert_count": len(alerts),
                 "alerts": alerts,
             },
@@ -322,7 +369,7 @@ def main() -> None:
         ),
         encoding="utf-8",
     )
-    print(f"Saved {len(stocks_out)} stocks, 3 sub-indices, {len(index_series)} history rows & {len(alerts)} alerts at {now_ist}.")
+    print(f"Saved {len(stocks_out)} stocks (as of {last_trade_date}), Nifty 50 + 500, 3 sub-indices, {len(index_series)} history rows & {len(alerts)} alerts at {now_ist}.")
 
 
 if __name__ == "__main__":

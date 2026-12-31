@@ -1,7 +1,9 @@
 """
-Persistent SQLite + FTS5 Searchable Memory Store
-Stores chunked concall transcripts, Reg 33 notes, policy circulars, and
-solar-sector research papers permanently for fast, zero-dependency recall.
+Persistent SQLite + FTS5 Searchable Memory Store (v1.3)
+Stores:
+- documents & chunks_fts (chunked concalls, ARs, Reg 33 notes, policy docs, research papers)
+- topic_entries (normalized 12-category institutional concall rubric for apples-to-apples
+  cross-company & quarter-by-quarter queries)
 """
 
 from __future__ import annotations
@@ -46,6 +48,29 @@ def get_conn() -> sqlite3.Connection:
             content
         )
         """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS topic_entries (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            doc_id TEXT NOT NULL,
+            company_id TEXT NOT NULL,
+            quarter TEXT NOT NULL,
+            category TEXT NOT NULL,
+            metric_basis TEXT DEFAULT 'ACTUAL',
+            period_type TEXT DEFAULT 'QUARTERLY',
+            summary TEXT NOT NULL,
+            key_numbers TEXT,
+            citation TEXT,
+            logged_at TEXT NOT NULL
+        )
+        """
+    )
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_topic_co_qtr ON topic_entries(company_id, quarter)"
+    )
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_topic_cat ON topic_entries(category)"
     )
     return conn
 
@@ -106,6 +131,75 @@ def index_document(
         )
         conn.commit()
         return len(chunks)
+    finally:
+        conn.close()
+
+
+def insert_topic_entries(
+    doc_id: str,
+    company_id: str,
+    quarter: str,
+    entries: list[dict[str, Any]],
+) -> int:
+    """Stores normalized 12-category concall topic entries (append-only per doc/category)."""
+    if not entries:
+        return 0
+    conn = get_conn()
+    now_iso = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    try:
+        # Remove prior entries for the exact same doc_id so re-ingesting same PDF doesn't duplicate
+        conn.execute("DELETE FROM topic_entries WHERE doc_id = ?", (doc_id,))
+        rows = [
+            (
+                doc_id,
+                company_id,
+                quarter,
+                str(e.get("category", "General")).strip(),
+                str(e.get("metric_basis", "ACTUAL")).strip().upper(),
+                str(e.get("period_type", "QUARTERLY")).strip().upper(),
+                str(e.get("summary", "")).strip(),
+                str(e.get("key_numbers", "")).strip(),
+                str(e.get("citation", "")).strip(),
+                now_iso,
+            )
+            for e in entries
+            if str(e.get("summary", "")).strip()
+        ]
+        conn.executemany(
+            """
+            INSERT INTO topic_entries
+            (doc_id, company_id, quarter, category, metric_basis, period_type, summary, key_numbers, citation, logged_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            rows,
+        )
+        conn.commit()
+        return len(rows)
+    finally:
+        conn.close()
+
+
+def query_topic_entries(
+    company_id: str | None = None,
+    category: str | None = None,
+) -> list[dict[str, Any]]:
+    """Fast SQL lookup across companies and quarters for apples-to-apples comparisons."""
+    conn = get_conn()
+    try:
+        where: list[str] = []
+        params: list[Any] = []
+        if company_id and company_id != "ALL":
+            where.append("company_id = ?")
+            params.append(company_id)
+        if category and category != "ALL":
+            where.append("category = ?")
+            params.append(category)
+        sql = "SELECT * FROM topic_entries"
+        if where:
+            sql += " WHERE " + " AND ".join(where)
+        sql += " ORDER BY quarter DESC, company_id ASC, category ASC"
+        rows = conn.execute(sql, params).fetchall()
+        return [dict(r) for r in rows]
     finally:
         conn.close()
 
