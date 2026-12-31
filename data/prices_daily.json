@@ -1,1283 +1,3843 @@
 {
-  "updated_at_ist": "2026-12-31 10:59 IST",
+  "updated_at_ist": "2026-12-31 12:05 IST",
+  "schema_version": "1.1",
   "benchmark": "^CRSLDX",
   "solar_index_stats": {
-    "ret_1d": -0.58,
-    "ret_1m": -11.5,
-    "ret_3m": -20.84,
-    "ret_1y": -29.01,
-    "ret_ytd": -28.74,
-    "drawdown_52w_pct": -37.62,
-    "nifty500_ret_1m": -3.41,
-    "nifty500_ret_1y": -0.3,
-    "rel_vs_nifty500_1m_pct": -8.09,
+    "ret_1d": -0.81,
+    "ret_1m": -11.71,
+    "ret_3m": -21.02,
+    "ret_6m": -35.33,
+    "ret_1y": -29.18,
+    "ret_3y": null,
+    "ret_5y": null,
+    "cagr_3y": null,
+    "cagr_5y": null,
+    "ret_ytd": -28.9,
+    "drawdown_52w_pct": -37.77,
+    "nifty500_ret_1m": -3.48,
+    "nifty500_ret_3m": 5.28,
+    "nifty500_ret_6m": 1.78,
+    "nifty500_ret_1y": -0.37,
+    "nifty500_ret_3y": 30.73,
+    "nifty500_ret_5y": 50.11,
+    "rel_vs_nifty500_1m_pct": -8.23,
     "pct_above_50dma": 9.5,
     "pct_above_200dma": 4.8,
     "above_50dma_count": 2,
     "dma50_total": 21,
     "above_200dma_count": 1,
-    "dma200_total": 21
+    "dma200_total": 21,
+    "universe_count": 22
+  },
+  "sub_indices": {
+    "all_22": {
+      "label": "All Value Chain (22)",
+      "ret_1d": -0.81,
+      "ret_1m": -11.71,
+      "ret_3m": -21.02,
+      "ret_6m": -35.33,
+      "ret_1y": -29.18,
+      "ret_3y": null,
+      "ret_5y": null,
+      "cagr_3y": null,
+      "cagr_5y": null,
+      "ret_ytd": -28.9,
+      "drawdown_52w_pct": -37.77,
+      "nifty500_ret_1m": -3.48,
+      "nifty500_ret_3m": 5.28,
+      "nifty500_ret_6m": 1.78,
+      "nifty500_ret_1y": -0.37,
+      "nifty500_ret_3y": 30.73,
+      "nifty500_ret_5y": 50.11,
+      "rel_vs_nifty500_1m_pct": -8.23,
+      "pct_above_50dma": 9.5,
+      "pct_above_200dma": 4.8,
+      "above_50dma_count": 2,
+      "dma50_total": 21,
+      "above_200dma_count": 1,
+      "dma200_total": 21,
+      "universe_count": 22
+    },
+    "mfg_10": {
+      "label": "Pure-Play Manufacturing (0)"
+    },
+    "epc_ipp_9": {
+      "label": "EPC + IPP (0)"
+    }
   },
   "index_series": [
     {
+      "date": "2024-10-28",
+      "solar_all": 1.0,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22649.95
+    },
+    {
+      "date": "2024-10-29",
+      "solar_all": 1.01051,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22795.05
+    },
+    {
+      "date": "2024-10-30",
+      "solar_all": 1.044672,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22749.8
+    },
+    {
+      "date": "2024-10-31",
+      "solar_all": 1.083756,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22689.35
+    },
+    {
+      "date": "2024-11-01",
+      "solar_all": 1.111944,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22823.55
+    },
+    {
+      "date": "2024-11-04",
+      "solar_all": 1.115831,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22518.3
+    },
+    {
+      "date": "2024-11-05",
+      "solar_all": 1.152695,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22679.85
+    },
+    {
+      "date": "2024-11-06",
+      "solar_all": 1.183045,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23031.2
+    },
+    {
+      "date": "2024-11-07",
+      "solar_all": 1.174727,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22806.25
+    },
+    {
+      "date": "2024-11-08",
+      "solar_all": 1.16634,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22645.65
+    },
+    {
+      "date": "2024-11-11",
+      "solar_all": 1.136773,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22591.4
+    },
+    {
+      "date": "2024-11-12",
+      "solar_all": 1.110759,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22331.05
+    },
+    {
+      "date": "2024-11-13",
+      "solar_all": 1.061114,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21914.95
+    },
+    {
+      "date": "2024-11-14",
+      "solar_all": 1.048809,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21963.1
+    },
+    {
+      "date": "2024-11-18",
+      "solar_all": 1.085994,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21899.4
+    },
+    {
+      "date": "2024-11-19",
+      "solar_all": 1.089454,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22004.35
+    },
+    {
+      "date": "2024-11-21",
+      "solar_all": 1.050776,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21820.85
+    },
+    {
+      "date": "2024-11-22",
+      "solar_all": 1.046108,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22225.55
+    },
+    {
+      "date": "2024-11-25",
+      "solar_all": 1.055709,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22553.5
+    },
+    {
+      "date": "2024-11-26",
+      "solar_all": 1.048739,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22562.45
+    },
+    {
+      "date": "2024-11-27",
+      "solar_all": 1.064138,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22691.7
+    },
+    {
+      "date": "2024-11-28",
+      "solar_all": 1.074729,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22514.35
+    },
+    {
+      "date": "2024-11-29",
+      "solar_all": 1.086496,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22687.0
+    },
+    {
+      "date": "2024-12-02",
+      "solar_all": 1.090786,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22835.85
+    },
+    {
+      "date": "2024-12-03",
+      "solar_all": 1.118278,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23020.85
+    },
+    {
+      "date": "2024-12-04",
+      "solar_all": 1.131285,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23099.5
+    },
+    {
+      "date": "2024-12-05",
+      "solar_all": 1.132277,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23277.95
+    },
+    {
+      "date": "2024-12-06",
+      "solar_all": 1.149035,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23312.1
+    },
+    {
+      "date": "2024-12-09",
+      "solar_all": 1.154927,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23292.0
+    },
+    {
+      "date": "2024-12-10",
+      "solar_all": 1.162858,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23314.9
+    },
+    {
+      "date": "2024-12-11",
+      "solar_all": 1.176393,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23358.15
+    },
+    {
+      "date": "2024-12-12",
+      "solar_all": 1.176693,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23256.4
+    },
+    {
+      "date": "2024-12-13",
+      "solar_all": 1.174089,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23358.95
+    },
+    {
+      "date": "2024-12-16",
+      "solar_all": 1.189714,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23352.45
+    },
+    {
+      "date": "2024-12-17",
+      "solar_all": 1.19175,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23095.75
+    },
+    {
+      "date": "2024-12-18",
+      "solar_all": 1.169207,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22934.4
+    },
+    {
+      "date": "2024-12-19",
+      "solar_all": 1.163505,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22752.15
+    },
+    {
+      "date": "2024-12-20",
+      "solar_all": 1.142053,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22319.4
+    },
+    {
+      "date": "2024-12-23",
+      "solar_all": 1.151272,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22412.3
+    },
+    {
+      "date": "2024-12-24",
+      "solar_all": 1.14704,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22402.7
+    },
+    {
+      "date": "2024-12-26",
+      "solar_all": 1.142851,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22430.35
+    },
+    {
+      "date": "2024-12-27",
+      "solar_all": 1.141528,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22445.2
+    },
+    {
+      "date": "2024-12-30",
+      "solar_all": 1.132853,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22357.15
+    },
+    {
+      "date": "2024-12-31",
+      "solar_all": 1.139306,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22375.4
+    },
+    {
+      "date": "2025-01-01",
+      "solar_all": 1.15185,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22375.4
+    },
+    {
+      "date": "2025-01-02",
+      "solar_all": 1.161219,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22819.75
+    },
+    {
+      "date": "2025-01-03",
+      "solar_all": 1.162894,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22708.15
+    },
+    {
+      "date": "2025-01-06",
+      "solar_all": 1.114145,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22225.4
+    },
+    {
+      "date": "2025-01-07",
+      "solar_all": 1.134293,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22341.65
+    },
+    {
+      "date": "2025-01-08",
+      "solar_all": 1.127373,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22231.8
+    },
+    {
+      "date": "2025-01-09",
+      "solar_all": 1.112671,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22046.55
+    },
+    {
+      "date": "2025-01-10",
+      "solar_all": 1.079355,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21799.0
+    },
+    {
+      "date": "2025-01-13",
+      "solar_all": 1.018019,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21243.45
+    },
+    {
+      "date": "2025-01-14",
+      "solar_all": 1.04752,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21481.05
+    },
+    {
+      "date": "2025-01-15",
+      "solar_all": 1.040816,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21551.2
+    },
+    {
+      "date": "2025-01-16",
+      "solar_all": 1.072395,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21714.55
+    },
+    {
+      "date": "2025-01-17",
+      "solar_all": 1.048596,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21680.25
+    },
+    {
+      "date": "2025-01-20",
+      "solar_all": 1.056993,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21809.0
+    },
+    {
+      "date": "2025-01-21",
+      "solar_all": 1.043438,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21433.2
+    },
+    {
+      "date": "2025-01-22",
+      "solar_all": 1.00276,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21396.55
+    },
+    {
+      "date": "2025-01-23",
+      "solar_all": 0.976098,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21538.05
+    },
+    {
+      "date": "2025-01-24",
+      "solar_all": 0.941029,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21318.9
+    },
+    {
+      "date": "2025-01-27",
+      "solar_all": 0.884063,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20910.95
+    },
+    {
+      "date": "2025-01-28",
+      "solar_all": 0.854359,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20924.75
+    },
+    {
+      "date": "2025-01-29",
+      "solar_all": 0.896738,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21245.5
+    },
+    {
+      "date": "2025-01-30",
+      "solar_all": 0.905269,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21297.5
+    },
+    {
+      "date": "2025-01-31",
+      "solar_all": 0.941398,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21580.9
+    },
+    {
+      "date": "2025-02-01",
+      "solar_all": 0.937922,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21580.9
+    },
+    {
+      "date": "2025-02-03",
+      "solar_all": 0.911501,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21402.55
+    },
+    {
+      "date": "2025-02-04",
+      "solar_all": 0.924356,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21727.45
+    },
+    {
+      "date": "2025-02-05",
+      "solar_all": 0.955186,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21784.25
+    },
+    {
+      "date": "2025-02-06",
+      "solar_all": 0.970524,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21672.45
+    },
+    {
+      "date": "2025-02-07",
+      "solar_all": 0.974504,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21646.15
+    },
+    {
+      "date": "2025-02-10",
+      "solar_all": 0.945727,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21371.3
+    },
+    {
+      "date": "2025-02-11",
+      "solar_all": 0.90393,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20950.45
+    },
+    {
+      "date": "2025-02-12",
+      "solar_all": 0.891686,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20907.85
+    },
+    {
+      "date": "2025-02-13",
+      "solar_all": 0.891962,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20904.35
+    },
+    {
+      "date": "2025-02-14",
+      "solar_all": 0.857708,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20633.1
+    },
+    {
+      "date": "2025-02-17",
+      "solar_all": 0.839229,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20652.35
+    },
+    {
+      "date": "2025-02-18",
+      "solar_all": 0.82255,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20611.4
+    },
+    {
+      "date": "2025-02-19",
+      "solar_all": 0.846377,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20731.45
+    },
+    {
+      "date": "2025-02-20",
+      "solar_all": 0.873034,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20831.1
+    },
+    {
+      "date": "2025-02-21",
+      "solar_all": 0.880099,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20690.25
+    },
+    {
+      "date": "2025-02-24",
+      "solar_all": 0.862879,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20468.45
+    },
+    {
+      "date": "2025-02-25",
+      "solar_all": 0.858609,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20418.75
+    },
+    {
+      "date": "2025-02-27",
+      "solar_all": 0.828022,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20315.55
+    },
+    {
+      "date": "2025-02-28",
+      "solar_all": 0.798456,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 19880.9
+    },
+    {
+      "date": "2025-03-03",
+      "solar_all": 0.780642,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 19896.95
+    },
+    {
+      "date": "2025-03-04",
+      "solar_all": 0.789132,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 19917.85
+    },
+    {
+      "date": "2025-03-05",
+      "solar_all": 0.818358,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20256.5
+    },
+    {
+      "date": "2025-03-06",
+      "solar_all": 0.836905,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20447.1
+    },
+    {
+      "date": "2025-03-07",
+      "solar_all": 0.855252,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20443.4
+    },
+    {
+      "date": "2025-03-10",
+      "solar_all": 0.827436,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20266.5
+    },
+    {
+      "date": "2025-03-11",
+      "solar_all": 0.812583,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20302.5
+    },
+    {
+      "date": "2025-03-12",
+      "solar_all": 0.80457,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20264.35
+    },
+    {
+      "date": "2025-03-13",
+      "solar_all": 0.794817,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20176.05
+    },
+    {
+      "date": "2025-03-17",
+      "solar_all": 0.786731,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20288.3
+    },
+    {
+      "date": "2025-03-18",
+      "solar_all": 0.78758,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20657.2
+    },
+    {
+      "date": "2025-03-19",
+      "solar_all": 0.846085,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20864.5
+    },
+    {
+      "date": "2025-03-20",
+      "solar_all": 0.848858,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21070.05
+    },
+    {
+      "date": "2025-03-21",
+      "solar_all": 0.871474,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21273.9
+    },
+    {
+      "date": "2025-03-24",
+      "solar_all": 0.885612,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21538.1
+    },
+    {
+      "date": "2025-03-25",
+      "solar_all": 0.873745,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21437.75
+    },
+    {
+      "date": "2025-03-26",
+      "solar_all": 0.861938,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21275.45
+    },
+    {
+      "date": "2025-03-27",
+      "solar_all": 0.871757,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21407.95
+    },
+    {
+      "date": "2025-03-28",
+      "solar_all": 0.868775,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21339.55
+    },
+    {
+      "date": "2025-04-01",
+      "solar_all": 0.873826,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21070.75
+    },
+    {
+      "date": "2025-04-02",
+      "solar_all": 0.880036,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21265.65
+    },
+    {
+      "date": "2025-04-03",
+      "solar_all": 0.897536,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21243.4
+    },
+    {
+      "date": "2025-04-04",
+      "solar_all": 0.868923,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20805.35
+    },
+    {
+      "date": "2025-04-07",
+      "solar_all": 0.826775,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20105.7
+    },
+    {
+      "date": "2025-04-08",
+      "solar_all": 0.841153,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20480.8
+    },
+    {
+      "date": "2025-04-09",
+      "solar_all": 0.837097,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20356.75
+    },
+    {
+      "date": "2025-04-11",
+      "solar_all": 0.867538,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20752.85
+    },
+    {
+      "date": "2025-04-15",
+      "solar_all": 0.906021,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21279.4
+    },
+    {
+      "date": "2025-04-16",
+      "solar_all": 0.924978,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21404.35
+    },
+    {
+      "date": "2025-04-17",
+      "solar_all": 0.941852,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21681.55
+    },
+    {
+      "date": "2025-04-21",
+      "solar_all": 0.959648,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22005.75
+    },
+    {
+      "date": "2025-04-22",
+      "solar_all": 0.979793,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22085.15
+    },
+    {
+      "date": "2025-04-23",
+      "solar_all": 1.005234,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22237.6
+    },
+    {
+      "date": "2025-04-24",
+      "solar_all": 0.996696,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22180.65
+    },
+    {
+      "date": "2025-04-25",
+      "solar_all": 0.962322,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21848.15
+    },
+    {
+      "date": "2025-04-28",
+      "solar_all": 0.954737,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22101.85
+    },
+    {
+      "date": "2025-04-29",
+      "solar_all": 0.945905,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22112.4
+    },
+    {
+      "date": "2025-04-30",
+      "solar_all": 0.915643,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22030.05
+    },
+    {
+      "date": "2025-05-02",
+      "solar_all": 0.911996,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22006.0
+    },
+    {
+      "date": "2025-05-05",
+      "solar_all": 0.93904,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22195.15
+    },
+    {
+      "date": "2025-05-06",
+      "solar_all": 0.90275,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21956.6
+    },
+    {
+      "date": "2025-05-07",
+      "solar_all": 0.903482,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22072.45
+    },
+    {
+      "date": "2025-05-08",
+      "solar_all": 0.893656,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21843.05
+    },
+    {
+      "date": "2025-05-09",
+      "solar_all": 0.888794,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21675.55
+    },
+    {
+      "date": "2025-05-12",
+      "solar_all": 0.93353,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22511.4
+    },
+    {
+      "date": "2025-05-13",
+      "solar_all": 0.950644,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22349.4
+    },
+    {
+      "date": "2025-05-14",
+      "solar_all": 0.981575,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22499.5
+    },
+    {
+      "date": "2025-05-15",
+      "solar_all": 0.986698,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22788.8
+    },
+    {
+      "date": "2025-05-16",
+      "solar_all": 1.004488,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22870.9
+    },
+    {
+      "date": "2025-05-19",
+      "solar_all": 1.016833,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22865.8
+    },
+    {
+      "date": "2025-05-20",
+      "solar_all": 1.004028,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22585.6
+    },
+    {
+      "date": "2025-05-21",
+      "solar_all": 1.004544,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22730.65
+    },
+    {
+      "date": "2025-05-22",
+      "solar_all": 1.014271,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22595.0
+    },
+    {
+      "date": "2025-05-23",
+      "solar_all": 1.00915,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22781.05
+    },
+    {
+      "date": "2025-05-26",
+      "solar_all": 1.014359,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22908.3
+    },
+    {
+      "date": "2025-05-27",
+      "solar_all": 1.01153,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22816.5
+    },
+    {
+      "date": "2025-05-28",
+      "solar_all": 1.010526,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22779.4
+    },
+    {
+      "date": "2025-05-29",
+      "solar_all": 1.032923,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22861.35
+    },
+    {
+      "date": "2025-05-30",
+      "solar_all": 1.037197,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22801.95
+    },
+    {
+      "date": "2025-06-02",
+      "solar_all": 1.048268,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22834.5
+    },
+    {
+      "date": "2025-06-03",
+      "solar_all": 1.049659,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22711.3
+    },
+    {
+      "date": "2025-06-04",
+      "solar_all": 1.063777,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22807.85
+    },
+    {
+      "date": "2025-06-05",
+      "solar_all": 1.068546,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22934.5
+    },
+    {
+      "date": "2025-06-06",
+      "solar_all": 1.070233,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23165.1
+    },
+    {
+      "date": "2025-06-09",
+      "solar_all": 1.07937,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23330.55
+    },
+    {
+      "date": "2025-06-10",
+      "solar_all": 1.090392,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23339.95
+    },
+    {
+      "date": "2025-06-11",
+      "solar_all": 1.089386,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23337.85
+    },
+    {
+      "date": "2025-06-12",
+      "solar_all": 1.070331,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23046.45
+    },
+    {
+      "date": "2025-06-13",
+      "solar_all": 1.060552,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22906.2
+    },
+    {
+      "date": "2025-06-16",
+      "solar_all": 1.068264,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23095.05
+    },
+    {
+      "date": "2025-06-17",
+      "solar_all": 1.060065,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22981.5
+    },
+    {
+      "date": "2025-06-18",
+      "solar_all": 1.050692,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22925.2
+    },
+    {
+      "date": "2025-06-19",
+      "solar_all": 1.016483,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22763.5
+    },
+    {
+      "date": "2025-06-20",
+      "solar_all": 1.05267,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23041.1
+    },
+    {
+      "date": "2025-06-23",
+      "solar_all": 1.047626,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23001.5
+    },
+    {
+      "date": "2025-06-24",
+      "solar_all": 1.060084,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23113.2
+    },
+    {
+      "date": "2025-06-25",
+      "solar_all": 1.067184,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23296.85
+    },
+    {
+      "date": "2025-06-26",
+      "solar_all": 1.067262,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23517.55
+    },
+    {
+      "date": "2025-06-27",
+      "solar_all": 1.071996,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23620.15
+    },
+    {
+      "date": "2025-06-30",
+      "solar_all": 1.08013,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23617.2
+    },
+    {
+      "date": "2025-07-01",
+      "solar_all": 1.075004,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23615.45
+    },
+    {
+      "date": "2025-07-02",
+      "solar_all": 1.064401,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23547.25
+    },
+    {
+      "date": "2025-07-03",
+      "solar_all": 1.063059,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23521.85
+    },
+    {
+      "date": "2025-07-04",
+      "solar_all": 1.061964,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23562.45
+    },
+    {
+      "date": "2025-07-07",
+      "solar_all": 1.061277,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23551.2
+    },
+    {
+      "date": "2025-07-08",
+      "solar_all": 1.061505,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23572.55
+    },
+    {
+      "date": "2025-07-09",
+      "solar_all": 1.079569,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23557.45
+    },
+    {
+      "date": "2025-07-10",
+      "solar_all": 1.10064,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23471.4
+    },
+    {
+      "date": "2025-07-11",
+      "solar_all": 1.099459,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23282.7
+    },
+    {
+      "date": "2025-07-14",
+      "solar_all": 1.111215,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23309.05
+    },
+    {
+      "date": "2025-07-15",
+      "solar_all": 1.136534,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23449.15
+    },
+    {
+      "date": "2025-07-16",
+      "solar_all": 1.147452,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23472.5
+    },
+    {
+      "date": "2025-07-17",
+      "solar_all": 1.153117,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23419.7
+    },
+    {
+      "date": "2025-07-18",
+      "solar_all": 1.137556,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23275.15
+    },
+    {
+      "date": "2025-07-21",
+      "solar_all": 1.135716,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23378.45
+    },
+    {
+      "date": "2025-07-22",
+      "solar_all": 1.127685,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23320.9
+    },
+    {
+      "date": "2025-07-23",
+      "solar_all": 1.133797,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23428.4
+    },
+    {
+      "date": "2025-07-24",
+      "solar_all": 1.130475,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23301.1
+    },
+    {
+      "date": "2025-07-25",
+      "solar_all": 1.104028,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23014.8
+    },
+    {
+      "date": "2025-07-28",
+      "solar_all": 1.094033,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22846.95
+    },
+    {
+      "date": "2025-07-29",
+      "solar_all": 1.107479,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23007.35
+    },
+    {
+      "date": "2025-07-30",
+      "solar_all": 1.099948,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23033.55
+    },
+    {
+      "date": "2025-07-31",
+      "solar_all": 1.082448,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22914.95
+    },
+    {
+      "date": "2025-08-01",
+      "solar_all": 1.079367,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22673.65
+    },
+    {
+      "date": "2025-08-04",
+      "solar_all": 1.087049,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22860.4
+    },
+    {
+      "date": "2025-08-05",
+      "solar_all": 1.074036,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22798.5
+    },
+    {
+      "date": "2025-08-06",
+      "solar_all": 1.061356,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22666.85
+    },
+    {
+      "date": "2025-08-07",
+      "solar_all": 1.06846,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22694.1
+    },
+    {
+      "date": "2025-08-08",
+      "solar_all": 1.057068,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22443.15
+    },
+    {
+      "date": "2025-08-11",
+      "solar_all": 1.079069,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22633.45
+    },
+    {
+      "date": "2025-08-12",
+      "solar_all": 1.078306,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22568.6
+    },
+    {
+      "date": "2025-08-13",
+      "solar_all": 1.075096,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22698.1
+    },
+    {
+      "date": "2025-08-14",
+      "solar_all": 1.062542,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22680.25
+    },
+    {
+      "date": "2025-08-18",
+      "solar_all": 1.073939,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22931.5
+    },
+    {
+      "date": "2025-08-19",
+      "solar_all": 1.089573,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23066.6
+    },
+    {
+      "date": "2025-08-20",
+      "solar_all": 1.100431,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23143.15
+    },
+    {
+      "date": "2025-08-21",
+      "solar_all": 1.10048,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23137.15
+    },
+    {
+      "date": "2025-08-22",
+      "solar_all": 1.100806,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22991.3
+    },
+    {
+      "date": "2025-08-25",
+      "solar_all": 1.085629,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23052.0
+    },
+    {
+      "date": "2025-08-26",
+      "solar_all": 1.066913,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22768.65
+    },
+    {
+      "date": "2025-08-28",
+      "solar_all": 1.066516,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22541.65
+    },
+    {
+      "date": "2025-08-29",
+      "solar_all": 1.062265,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22462.95
+    },
+    {
+      "date": "2025-09-01",
+      "solar_all": 1.069297,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22713.55
+    },
+    {
+      "date": "2025-09-02",
+      "solar_all": 1.074093,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22724.4
+    },
+    {
+      "date": "2025-09-03",
+      "solar_all": 1.083826,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22864.65
+    },
+    {
+      "date": "2025-09-04",
+      "solar_all": 1.069861,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22819.65
+    },
+    {
+      "date": "2025-09-05",
+      "solar_all": 1.075343,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22829.15
+    },
+    {
+      "date": "2025-09-08",
+      "solar_all": 1.0845,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22878.65
+    },
+    {
+      "date": "2025-09-09",
+      "solar_all": 1.091723,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22949.1
+    },
+    {
+      "date": "2025-09-10",
+      "solar_all": 1.108472,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23074.15
+    },
+    {
+      "date": "2025-09-11",
+      "solar_all": 1.118889,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23102.65
+    },
+    {
+      "date": "2025-09-12",
+      "solar_all": 1.113497,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23190.25
+    },
+    {
+      "date": "2025-09-15",
+      "solar_all": 1.113691,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23215.85
+    },
+    {
+      "date": "2025-09-16",
+      "solar_all": 1.121485,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23369.3
+    },
+    {
+      "date": "2025-09-17",
+      "solar_all": 1.127102,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23445.2
+    },
+    {
+      "date": "2025-09-18",
+      "solar_all": 1.118248,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23518.9
+    },
+    {
+      "date": "2025-09-19",
+      "solar_all": 1.121509,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23486.65
+    },
+    {
+      "date": "2025-09-22",
+      "solar_all": 1.130022,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23381.45
+    },
+    {
+      "date": "2025-09-23",
+      "solar_all": 1.121884,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23325.25
+    },
+    {
+      "date": "2025-09-24",
+      "solar_all": 1.110339,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23178.25
+    },
+    {
+      "date": "2025-09-25",
+      "solar_all": 1.098098,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23022.4
+    },
+    {
+      "date": "2025-09-26",
+      "solar_all": 1.071416,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22713.15
+    },
+    {
+      "date": "2025-09-29",
+      "solar_all": 1.07372,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22739.1
+    },
+    {
+      "date": "2025-09-30",
+      "solar_all": 1.071639,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22734.1
+    },
+    {
+      "date": "2025-10-01",
+      "solar_all": 1.086596,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22928.3
+    },
+    {
+      "date": "2025-10-03",
+      "solar_all": 1.097086,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23027.7
+    },
+    {
+      "date": "2025-10-06",
+      "solar_all": 1.088543,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23169.65
+    },
+    {
+      "date": "2025-10-07",
+      "solar_all": 1.081768,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23209.5
+    },
+    {
+      "date": "2025-10-08",
+      "solar_all": 1.078242,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23109.35
+    },
+    {
+      "date": "2025-10-09",
+      "solar_all": 1.089702,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23241.75
+    },
+    {
+      "date": "2025-10-10",
+      "solar_all": 1.104922,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23337.55
+    },
+    {
+      "date": "2025-10-13",
+      "solar_all": 1.102219,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23294.8
+    },
+    {
+      "date": "2025-10-14",
+      "solar_all": 1.101787,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23184.05
+    },
+    {
+      "date": "2025-10-15",
+      "solar_all": 1.103893,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23377.35
+    },
+    {
+      "date": "2025-10-16",
+      "solar_all": 1.111512,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23563.8
+    },
+    {
+      "date": "2025-10-17",
+      "solar_all": 1.091735,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23598.05
+    },
+    {
+      "date": "2025-10-20",
+      "solar_all": 1.095418,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23716.1
+    },
+    {
+      "date": "2025-10-21",
+      "solar_all": 1.109244,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23759.2
+    },
+    {
+      "date": "2025-10-23",
+      "solar_all": 1.108619,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23755.9
+    },
+    {
+      "date": "2025-10-24",
+      "solar_all": 1.114741,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23686.6
+    },
+    {
+      "date": "2025-10-27",
+      "solar_all": 1.121616,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23840.9
+    },
+    {
+      "date": "2025-10-28",
+      "solar_all": 1.110699,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23812.55
+    },
+    {
+      "date": "2025-10-29",
+      "solar_all": 1.128817,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23952.4
+    },
+    {
+      "date": "2025-10-30",
+      "solar_all": 1.126884,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23841.3
+    },
+    {
+      "date": "2025-10-31",
+      "solar_all": 1.12624,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23710.4
+    },
+    {
+      "date": "2025-11-03",
+      "solar_all": 1.137152,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23810.7
+    },
+    {
+      "date": "2025-11-04",
+      "solar_all": 1.12198,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23675.45
+    },
+    {
+      "date": "2025-11-06",
+      "solar_all": 1.104755,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23513.15
+    },
+    {
+      "date": "2025-11-07",
+      "solar_all": 1.095777,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23521.5
+    },
+    {
+      "date": "2025-11-10",
+      "solar_all": 1.071045,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23596.9
+    },
+    {
+      "date": "2025-11-11",
+      "solar_all": 1.06532,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23682.65
+    },
+    {
+      "date": "2025-11-12",
+      "solar_all": 1.073131,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23836.9
+    },
+    {
+      "date": "2025-11-13",
+      "solar_all": 1.071051,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23816.0
+    },
+    {
+      "date": "2025-11-14",
+      "solar_all": 1.070247,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23836.35
+    },
+    {
+      "date": "2025-11-17",
+      "solar_all": 1.070508,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23954.55
+    },
+    {
+      "date": "2025-11-18",
+      "solar_all": 1.050244,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23824.65
+    },
+    {
+      "date": "2025-11-19",
+      "solar_all": 1.0435,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23906.3
+    },
+    {
+      "date": "2025-11-20",
+      "solar_all": 1.0466,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23975.45
+    },
+    {
+      "date": "2025-11-21",
+      "solar_all": 1.023737,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23790.25
+    },
+    {
+      "date": "2025-11-24",
+      "solar_all": 0.995152,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23674.55
+    },
+    {
+      "date": "2025-11-25",
+      "solar_all": 0.999223,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23655.05
+    },
+    {
+      "date": "2025-11-26",
+      "solar_all": 1.002351,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23955.2
+    },
+    {
+      "date": "2025-11-27",
+      "solar_all": 0.995111,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23947.75
+    },
+    {
+      "date": "2025-11-28",
+      "solar_all": 0.985899,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23933.2
+    },
+    {
+      "date": "2025-12-01",
+      "solar_all": 0.974305,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23922.45
+    },
+    {
+      "date": "2025-12-02",
+      "solar_all": 0.968963,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23822.25
+    },
+    {
+      "date": "2025-12-03",
+      "solar_all": 0.961623,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23716.3
+    },
+    {
+      "date": "2025-12-04",
+      "solar_all": 0.944939,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23741.1
+    },
+    {
+      "date": "2025-12-05",
+      "solar_all": 0.917004,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23835.25
+    },
+    {
+      "date": "2025-12-08",
+      "solar_all": 0.881486,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23526.2
+    },
+    {
+      "date": "2025-12-09",
+      "solar_all": 0.898883,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23516.25
+    },
+    {
+      "date": "2025-12-10",
+      "solar_all": 0.894914,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23408.8
+    },
+    {
+      "date": "2025-12-11",
+      "solar_all": 0.906305,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23550.85
+    },
+    {
+      "date": "2025-12-12",
+      "solar_all": 0.920329,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23726.2
+    },
+    {
+      "date": "2025-12-15",
+      "solar_all": 0.925016,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23725.2
+    },
+    {
+      "date": "2025-12-16",
+      "solar_all": 0.917688,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23570.15
+    },
+    {
+      "date": "2025-12-17",
+      "solar_all": 0.901538,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23496.05
+    },
+    {
+      "date": "2025-12-18",
+      "solar_all": 0.898254,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23491.5
+    },
+    {
+      "date": "2025-12-19",
+      "solar_all": 0.91441,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23677.55
+    },
+    {
+      "date": "2025-12-22",
+      "solar_all": 0.923657,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23867.65
+    },
+    {
       "date": "2025-12-23",
-      "solar_ew": 100.0,
-      "nifty500": 100.0
+      "solar_all": 0.920634,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23895.15
     },
     {
       "date": "2025-12-24",
-      "solar_ew": 100.77,
-      "nifty500": 99.81
+      "solar_all": 0.927689,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23850.25
     },
     {
       "date": "2025-12-26",
-      "solar_ew": 99.7,
-      "nifty500": 99.52
+      "solar_all": 0.917832,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23780.25
     },
     {
       "date": "2025-12-29",
-      "solar_ew": 98.09,
-      "nifty500": 99.11
+      "solar_all": 0.903058,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23682.1
     },
     {
       "date": "2025-12-30",
-      "solar_ew": 98.83,
-      "nifty500": 99.05
+      "solar_all": 0.909819,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23668.8
     },
     {
       "date": "2025-12-31",
-      "solar_ew": 99.94,
-      "nifty500": 99.9
+      "solar_all": 0.92011,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23871.55
     },
     {
       "date": "2026-01-01",
-      "solar_ew": 100.55,
-      "nifty500": 99.9
+      "solar_all": 0.925718,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23871.55
     },
     {
       "date": "2026-01-02",
-      "solar_ew": 101.79,
-      "nifty500": 100.85
+      "solar_all": 0.937142,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24099.0
     },
     {
       "date": "2026-01-05",
-      "solar_ew": 99.78,
-      "nifty500": 100.68
+      "solar_all": 0.918636,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24058.45
     },
     {
       "date": "2026-01-06",
-      "solar_ew": 98.48,
-      "nifty500": 100.48
+      "solar_all": 0.906606,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24010.5
     },
     {
       "date": "2026-01-07",
-      "solar_ew": 99.86,
-      "nifty500": 100.51
+      "solar_all": 0.919322,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24016.6
     },
     {
       "date": "2026-01-08",
-      "solar_ew": 96.58,
-      "nifty500": 99.1
+      "solar_all": 0.889156,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23680.1
     },
     {
       "date": "2026-01-09",
-      "solar_ew": 94.0,
-      "nifty500": 98.21
+      "solar_all": 0.865398,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23467.35
     },
     {
       "date": "2026-01-12",
-      "solar_ew": 93.85,
-      "nifty500": 98.39
+      "solar_all": 0.864009,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23510.45
     },
     {
       "date": "2026-01-13",
-      "solar_ew": 94.87,
-      "nifty500": 98.27
+      "solar_all": 0.873409,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23480.65
     },
     {
       "date": "2026-01-14",
-      "solar_ew": 94.33,
-      "nifty500": 98.25
+      "solar_all": 0.868453,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23475.85
     },
     {
       "date": "2026-01-15",
-      "solar_ew": 94.33,
-      "nifty500": 98.25
+      "solar_all": 0.868453,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23475.85
     },
     {
       "date": "2026-01-16",
-      "solar_ew": 95.01,
-      "nifty500": 98.28
+      "solar_all": 0.874721,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23485.3
     },
     {
       "date": "2026-01-19",
-      "solar_ew": 93.15,
-      "nifty500": 97.82
+      "solar_all": 0.857542,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23373.75
     },
     {
       "date": "2026-01-20",
-      "solar_ew": 89.24,
-      "nifty500": 96.03
+      "solar_all": 0.821577,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22946.65
     },
     {
       "date": "2026-01-21",
-      "solar_ew": 87.24,
-      "nifty500": 95.56
+      "solar_all": 0.803186,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22835.15
     },
     {
       "date": "2026-01-22",
-      "solar_ew": 89.48,
-      "nifty500": 96.29
+      "solar_all": 0.823784,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23008.75
     },
     {
       "date": "2026-01-23",
-      "solar_ew": 86.13,
-      "nifty500": 95.02
+      "solar_all": 0.792952,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22706.2
     },
     {
       "date": "2026-01-27",
-      "solar_ew": 86.62,
-      "nifty500": 95.5
+      "solar_all": 0.797452,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22819.25
     },
     {
       "date": "2026-01-28",
-      "solar_ew": 88.48,
-      "nifty500": 96.6
+      "solar_all": 0.814618,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23082.1
     },
     {
       "date": "2026-01-29",
-      "solar_ew": 87.84,
-      "nifty500": 96.82
+      "solar_all": 0.808654,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23134.8
     },
     {
       "date": "2026-01-30",
-      "solar_ew": 87.51,
-      "nifty500": 96.59
+      "solar_all": 0.805684,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23079.5
     },
     {
       "date": "2026-02-02",
-      "solar_ew": 86.07,
-      "nifty500": 95.57
+      "solar_all": 0.792399,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22837.0
     },
     {
       "date": "2026-02-03",
-      "solar_ew": 91.52,
-      "nifty500": 98.12
+      "solar_all": 0.842591,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23446.3
     },
     {
       "date": "2026-02-04",
-      "solar_ew": 92.78,
-      "nifty500": 98.49
+      "solar_all": 0.854143,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23534.95
     },
     {
       "date": "2026-02-05",
-      "solar_ew": 91.5,
-      "nifty500": 97.98
+      "solar_all": 0.842378,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23411.7
     },
     {
       "date": "2026-02-06",
-      "solar_ew": 92.46,
-      "nifty500": 98.07
+      "solar_all": 0.851189,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23434.0
     },
     {
       "date": "2026-02-09",
-      "solar_ew": 96.51,
-      "nifty500": 99.11
+      "solar_all": 0.888473,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23683.4
     },
     {
       "date": "2026-02-10",
-      "solar_ew": 97.49,
-      "nifty500": 99.41
+      "solar_all": 0.897565,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23753.75
     },
     {
       "date": "2026-02-11",
-      "solar_ew": 96.01,
-      "nifty500": 99.53
+      "solar_all": 0.883874,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23783.05
     },
     {
       "date": "2026-02-12",
-      "solar_ew": 95.11,
-      "nifty500": 98.98
+      "solar_all": 0.87557,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23651.55
     },
     {
       "date": "2026-02-13",
-      "solar_ew": 93.28,
-      "nifty500": 97.56
+      "solar_all": 0.858751,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23313.15
     },
     {
       "date": "2026-02-16",
-      "solar_ew": 93.19,
-      "nifty500": 98.23
+      "solar_all": 0.857944,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23472.45
     },
     {
       "date": "2026-02-17",
-      "solar_ew": 94.11,
-      "nifty500": 98.51
+      "solar_all": 0.866382,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23540.05
     },
     {
       "date": "2026-02-18",
-      "solar_ew": 94.35,
-      "nifty500": 98.96
+      "solar_all": 0.868625,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23645.8
     },
     {
       "date": "2026-02-19",
-      "solar_ew": 92.98,
-      "nifty500": 97.5
+      "solar_all": 0.856016,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23297.45
     },
     {
       "date": "2026-02-20",
-      "solar_ew": 92.6,
-      "nifty500": 97.91
+      "solar_all": 0.852518,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23395.0
     },
     {
       "date": "2026-02-23",
-      "solar_ew": 92.02,
-      "nifty500": 98.28
+      "solar_all": 0.847174,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23484.95
     },
     {
       "date": "2026-02-24",
-      "solar_ew": 90.89,
-      "nifty500": 97.53
+      "solar_all": 0.836808,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23304.6
     },
     {
       "date": "2026-02-25",
-      "solar_ew": 88.11,
-      "nifty500": 97.94
+      "solar_all": 0.811186,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23403.8
     },
     {
       "date": "2026-02-26",
-      "solar_ew": 87.17,
-      "nifty500": 98.13
+      "solar_all": 0.802556,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23448.5
     },
     {
       "date": "2026-02-27",
-      "solar_ew": 87.23,
-      "nifty500": 96.95
+      "solar_all": 0.803096,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23166.85
     },
     {
       "date": "2026-03-02",
-      "solar_ew": 84.33,
-      "nifty500": 95.57
+      "solar_all": 0.776389,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22835.95
     },
     {
       "date": "2026-03-04",
-      "solar_ew": 82.52,
-      "nifty500": 93.78
+      "solar_all": 0.759676,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22409.8
     },
     {
       "date": "2026-03-05",
-      "solar_ew": 83.58,
-      "nifty500": 94.99
+      "solar_all": 0.769472,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22697.8
     },
     {
       "date": "2026-03-06",
-      "solar_ew": 83.29,
-      "nifty500": 94.08
+      "solar_all": 0.766834,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22481.3
     },
     {
       "date": "2026-03-09",
-      "solar_ew": 81.33,
-      "nifty500": 92.31
+      "solar_all": 0.748789,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22056.55
     },
     {
       "date": "2026-03-10",
-      "solar_ew": 84.09,
-      "nifty500": 93.5
+      "solar_all": 0.774157,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22342.95
     },
     {
       "date": "2026-03-11",
-      "solar_ew": 84.66,
-      "nifty500": 92.25
+      "solar_all": 0.779383,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22042.3
     },
     {
       "date": "2026-03-12",
-      "solar_ew": 86.81,
-      "nifty500": 91.64
+      "solar_all": 0.799164,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21897.5
     },
     {
       "date": "2026-03-13",
-      "solar_ew": 84.74,
-      "nifty500": 89.52
+      "solar_all": 0.780163,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21391.2
     },
     {
       "date": "2026-03-16",
-      "solar_ew": 84.03,
-      "nifty500": 89.97
+      "solar_all": 0.773573,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21498.8
     },
     {
       "date": "2026-03-17",
-      "solar_ew": 85.6,
-      "nifty500": 90.68
+      "solar_all": 0.788022,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21669.3
     },
     {
       "date": "2026-03-18",
-      "solar_ew": 89.17,
-      "nifty500": 91.72
+      "solar_all": 0.820884,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21917.4
     },
     {
       "date": "2026-03-19",
-      "solar_ew": 87.49,
-      "nifty500": 88.83
+      "solar_all": 0.805447,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21225.8
     },
     {
       "date": "2026-03-20",
-      "solar_ew": 89.46,
-      "nifty500": 89.26
+      "solar_all": 0.823634,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21327.9
     },
     {
       "date": "2026-03-23",
-      "solar_ew": 85.89,
-      "nifty500": 86.48
+      "solar_all": 0.790748,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20664.25
     },
     {
       "date": "2026-03-24",
-      "solar_ew": 87.56,
-      "nifty500": 88.16
+      "solar_all": 0.806062,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21067.0
     },
     {
       "date": "2026-03-25",
-      "solar_ew": 89.26,
-      "nifty500": 89.89
+      "solar_all": 0.821776,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21478.2
     },
     {
       "date": "2026-03-27",
-      "solar_ew": 86.39,
-      "nifty500": 87.97
+      "solar_all": 0.795358,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21020.15
     },
     {
       "date": "2026-03-30",
-      "solar_ew": 83.27,
-      "nifty500": 85.91
+      "solar_all": 0.766582,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20528.05
     },
     {
       "date": "2026-04-01",
-      "solar_ew": 89.19,
-      "nifty500": 87.61
+      "solar_all": 0.821146,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20935.15
     },
     {
       "date": "2026-04-02",
-      "solar_ew": 90.43,
-      "nifty500": 87.63
+      "solar_all": 0.832513,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 20938.35
     },
     {
       "date": "2026-04-06",
-      "solar_ew": 91.75,
-      "nifty500": 88.7
+      "solar_all": 0.844694,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21194.05
     },
     {
       "date": "2026-04-07",
-      "solar_ew": 91.81,
-      "nifty500": 89.12
+      "solar_all": 0.845193,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21296.45
     },
     {
       "date": "2026-04-08",
-      "solar_ew": 95.25,
-      "nifty500": 92.64
+      "solar_all": 0.876926,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22137.1
     },
     {
       "date": "2026-04-09",
-      "solar_ew": 95.92,
-      "nifty500": 92.23
+      "solar_all": 0.883109,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22037.5
     },
     {
       "date": "2026-04-10",
-      "solar_ew": 98.78,
-      "nifty500": 93.52
+      "solar_all": 0.90939,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22346.75
     },
     {
       "date": "2026-04-13",
-      "solar_ew": 100.87,
-      "nifty500": 92.82
+      "solar_all": 0.928633,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22179.05
     },
     {
       "date": "2026-04-15",
-      "solar_ew": 105.02,
-      "nifty500": 94.56
+      "solar_all": 0.96687,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22595.55
     },
     {
       "date": "2026-04-16",
-      "solar_ew": 106.4,
-      "nifty500": 94.82
+      "solar_all": 0.979525,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22656.3
     },
     {
       "date": "2026-04-17",
-      "solar_ew": 109.04,
-      "nifty500": 95.71
+      "solar_all": 1.00389,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22869.4
     },
     {
       "date": "2026-04-20",
-      "solar_ew": 109.25,
-      "nifty500": 95.69
+      "solar_all": 1.005787,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22865.8
     },
     {
       "date": "2026-04-21",
-      "solar_ew": 108.95,
-      "nifty500": 96.43
+      "solar_all": 1.003059,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23042.35
     },
     {
       "date": "2026-04-22",
-      "solar_ew": 110.78,
-      "nifty500": 96.22
+      "solar_all": 1.019852,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22991.5
     },
     {
       "date": "2026-04-23",
-      "solar_ew": 111.76,
-      "nifty500": 95.46
+      "solar_all": 1.028876,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22810.85
     },
     {
       "date": "2026-04-24",
-      "solar_ew": 109.68,
-      "nifty500": 94.45
+      "solar_all": 1.009788,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22570.05
     },
     {
       "date": "2026-04-27",
-      "solar_ew": 112.75,
-      "nifty500": 95.51
+      "solar_all": 1.037975,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22821.4
     },
     {
       "date": "2026-04-28",
-      "solar_ew": 114.18,
-      "nifty500": 95.27
+      "solar_all": 1.051172,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22765.6
     },
     {
       "date": "2026-04-29",
-      "solar_ew": 112.98,
-      "nifty500": 95.71
+      "solar_all": 1.040091,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22871.0
     },
     {
       "date": "2026-04-30",
-      "solar_ew": 110.27,
-      "nifty500": 94.93
+      "solar_all": 1.015165,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22683.55
     },
     {
       "date": "2026-05-04",
-      "solar_ew": 111.32,
-      "nifty500": 95.55
+      "solar_all": 1.024804,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22830.75
     },
     {
       "date": "2026-05-05",
-      "solar_ew": 111.06,
-      "nifty500": 95.45
+      "solar_all": 1.022433,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22808.25
     },
     {
       "date": "2026-05-06",
-      "solar_ew": 112.52,
-      "nifty500": 96.81
+      "solar_all": 1.035854,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23133.4
     },
     {
       "date": "2026-05-07",
-      "solar_ew": 113.52,
-      "nifty500": 97.15
+      "solar_all": 1.045077,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23214.0
     },
     {
       "date": "2026-05-08",
-      "solar_ew": 111.77,
-      "nifty500": 96.74
+      "solar_all": 1.02901,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23115.65
     },
     {
       "date": "2026-05-11",
-      "solar_ew": 110.83,
-      "nifty500": 95.4
+      "solar_all": 1.020317,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22795.75
     },
     {
       "date": "2026-05-12",
-      "solar_ew": 106.46,
-      "nifty500": 93.32
+      "solar_all": 0.980099,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22299.9
     },
     {
       "date": "2026-05-13",
-      "solar_ew": 107.62,
-      "nifty500": 93.65
+      "solar_all": 0.990746,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22377.35
     },
     {
       "date": "2026-05-14",
-      "solar_ew": 106.87,
-      "nifty500": 94.63
+      "solar_all": 0.983865,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22613.1
     },
     {
       "date": "2026-05-15",
-      "solar_ew": 105.6,
-      "nifty500": 94.29
+      "solar_all": 0.972171,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22531.15
     },
     {
       "date": "2026-05-18",
-      "solar_ew": 104.05,
-      "nifty500": 94.0
+      "solar_all": 0.957961,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22461.05
     },
     {
       "date": "2026-05-19",
-      "solar_ew": 106.04,
-      "nifty500": 94.25
+      "solar_all": 0.97624,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22521.75
     },
     {
       "date": "2026-05-20",
-      "solar_ew": 106.15,
-      "nifty500": 94.49
+      "solar_all": 0.977286,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22578.15
     },
     {
       "date": "2026-05-21",
-      "solar_ew": 106.81,
-      "nifty500": 94.59
+      "solar_all": 0.983307,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22602.85
     },
     {
       "date": "2026-05-22",
-      "solar_ew": 107.03,
-      "nifty500": 94.79
+      "solar_all": 0.985366,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22651.3
     },
     {
       "date": "2026-05-25",
-      "solar_ew": 109.61,
-      "nifty500": 95.96
+      "solar_all": 1.009074,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22929.45
     },
     {
       "date": "2026-05-26",
-      "solar_ew": 109.37,
-      "nifty500": 95.82
+      "solar_all": 1.006906,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22897.2
     },
     {
       "date": "2026-05-27",
-      "solar_ew": 109.6,
-      "nifty500": 96.12
+      "solar_all": 1.008986,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22967.4
     },
     {
       "date": "2026-05-29",
-      "solar_ew": 108.98,
-      "nifty500": 94.82
+      "solar_all": 1.003304,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22657.0
     },
     {
       "date": "2026-06-01",
-      "solar_ew": 106.45,
-      "nifty500": 93.9
+      "solar_all": 0.98004,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22437.95
     },
     {
       "date": "2026-06-02",
-      "solar_ew": 108.32,
-      "nifty500": 94.25
+      "solar_all": 0.997225,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22521.1
     },
     {
       "date": "2026-06-03",
-      "solar_ew": 108.63,
-      "nifty500": 93.96
+      "solar_all": 1.000091,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22451.85
     },
     {
       "date": "2026-06-04",
-      "solar_ew": 109.71,
-      "nifty500": 94.15
+      "solar_all": 1.010028,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22497.7
     },
     {
       "date": "2026-06-05",
-      "solar_ew": 109.8,
-      "nifty500": 94.02
+      "solar_all": 1.010848,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22465.35
     },
     {
       "date": "2026-06-08",
-      "solar_ew": 107.12,
-      "nifty500": 92.8
+      "solar_all": 0.986204,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22173.7
     },
     {
       "date": "2026-06-09",
-      "solar_ew": 108.79,
-      "nifty500": 93.62
+      "solar_all": 1.001529,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22370.15
     },
     {
       "date": "2026-06-10",
-      "solar_ew": 106.76,
-      "nifty500": 93.05
+      "solar_all": 0.982913,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22233.85
     },
     {
       "date": "2026-06-11",
-      "solar_ew": 104.65,
-      "nifty500": 92.55
+      "solar_all": 0.963443,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22114.45
     },
     {
       "date": "2026-06-12",
-      "solar_ew": 107.92,
-      "nifty500": 94.58
+      "solar_all": 0.993579,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22599.8
     },
     {
       "date": "2026-06-15",
-      "solar_ew": 109.23,
-      "nifty500": 95.8
+      "solar_all": 1.005589,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22891.3
     },
     {
       "date": "2026-06-16",
-      "solar_ew": 109.7,
-      "nifty500": 96.24
+      "solar_all": 1.009931,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22997.25
     },
     {
       "date": "2026-06-17",
-      "solar_ew": 110.08,
-      "nifty500": 96.71
+      "solar_all": 1.013458,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23109.7
     },
     {
       "date": "2026-06-18",
-      "solar_ew": 109.85,
-      "nifty500": 97.12
+      "solar_all": 1.011275,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23206.45
     },
     {
       "date": "2026-06-19",
-      "solar_ew": 110.79,
-      "nifty500": 96.86
+      "solar_all": 1.019958,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23144.2
     },
     {
       "date": "2026-06-22",
-      "solar_ew": 111.31,
-      "nifty500": 97.35
+      "solar_all": 1.024755,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23261.85
     },
     {
       "date": "2026-06-23",
-      "solar_ew": 109.81,
-      "nifty500": 96.3
+      "solar_all": 1.010916,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23010.95
     },
     {
       "date": "2026-06-24",
-      "solar_ew": 110.39,
-      "nifty500": 96.78
+      "solar_all": 1.016252,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23126.3
     },
     {
       "date": "2026-06-25",
-      "solar_ew": 109.91,
-      "nifty500": 96.73
+      "solar_all": 1.011894,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23113.7
     },
     {
       "date": "2026-06-29",
-      "solar_ew": 109.11,
-      "nifty500": 96.25
+      "solar_all": 1.004507,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23000.0
     },
     {
       "date": "2026-06-30",
-      "solar_ew": 109.88,
-      "nifty500": 96.24
+      "solar_all": 1.011554,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22995.65
     },
     {
       "date": "2026-07-01",
-      "solar_ew": 110.38,
-      "nifty500": 96.72
+      "solar_all": 1.016177,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23111.65
     },
     {
       "date": "2026-07-02",
-      "solar_ew": 111.42,
-      "nifty500": 97.36
+      "solar_all": 1.025731,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23264.8
     },
     {
       "date": "2026-07-03",
-      "solar_ew": 110.56,
-      "nifty500": 97.51
+      "solar_all": 1.017883,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23301.15
     },
     {
       "date": "2026-07-06",
-      "solar_ew": 109.72,
-      "nifty500": 98.07
+      "solar_all": 1.010139,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23433.95
     },
     {
       "date": "2026-07-07",
-      "solar_ew": 107.6,
-      "nifty500": 97.8
+      "solar_all": 0.9906,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23368.85
     },
     {
       "date": "2026-07-08",
-      "solar_ew": 105.88,
-      "nifty500": 95.87
+      "solar_all": 0.974772,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22908.05
     },
     {
       "date": "2026-07-09",
-      "solar_ew": 108.95,
-      "nifty500": 96.59
+      "solar_all": 1.003017,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23081.15
     },
     {
       "date": "2026-07-10",
-      "solar_ew": 110.31,
-      "nifty500": 97.71
+      "solar_all": 1.015534,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23348.4
     },
     {
       "date": "2026-07-13",
-      "solar_ew": 110.11,
-      "nifty500": 97.71
+      "solar_all": 1.013678,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23347.05
     },
     {
       "date": "2026-07-14",
-      "solar_ew": 109.48,
-      "nifty500": 97.09
+      "solar_all": 1.007909,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23199.45
     },
     {
       "date": "2026-07-15",
-      "solar_ew": 109.95,
-      "nifty500": 97.36
+      "solar_all": 1.012206,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23263.9
     },
     {
       "date": "2026-07-16",
-      "solar_ew": 109.79,
-      "nifty500": 97.23
+      "solar_all": 1.010779,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23232.65
     },
     {
       "date": "2026-07-17",
-      "solar_ew": 109.05,
-      "nifty500": 97.66
+      "solar_all": 1.003945,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23336.3
     },
     {
       "date": "2026-07-20",
-      "solar_ew": 108.67,
-      "nifty500": 97.67
+      "solar_all": 1.000425,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23338.05
     },
     {
       "date": "2026-07-21",
-      "solar_ew": 107.06,
-      "nifty500": 97.73
+      "solar_all": 0.985628,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23352.15
     },
     {
       "date": "2026-07-22",
-      "solar_ew": 105.49,
-      "nifty500": 96.86
+      "solar_all": 0.971158,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23145.05
     },
     {
       "date": "2026-07-23",
-      "solar_ew": 104.11,
-      "nifty500": 96.18
+      "solar_all": 0.958501,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22982.4
     },
     {
       "date": "2026-07-24",
-      "solar_ew": 104.25,
-      "nifty500": 95.89
+      "solar_all": 0.959756,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22913.3
     },
     {
       "date": "2026-07-27",
-      "solar_ew": 104.33,
-      "nifty500": 96.89
+      "solar_all": 0.960474,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23153.1
     },
     {
       "date": "2026-07-28",
-      "solar_ew": 102.56,
-      "nifty500": 96.73
+      "solar_all": 0.944214,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23114.9
     },
     {
       "date": "2026-07-29",
-      "solar_ew": 102.73,
-      "nifty500": 97.73
+      "solar_all": 0.945803,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23352.6
     },
     {
       "date": "2026-07-30",
-      "solar_ew": 101.03,
-      "nifty500": 97.73
+      "solar_all": 0.930084,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23353.55
     },
     {
       "date": "2026-07-31",
-      "solar_ew": 101.76,
-      "nifty500": 98.18
+      "solar_all": 0.936876,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23460.7
     },
     {
       "date": "2026-08-03",
-      "solar_ew": 102.6,
-      "nifty500": 99.61
+      "solar_all": 0.944582,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23802.85
     },
     {
       "date": "2026-08-04",
-      "solar_ew": 102.49,
-      "nifty500": 99.14
+      "solar_all": 0.943555,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23690.15
     },
     {
       "date": "2026-08-05",
-      "solar_ew": 102.19,
-      "nifty500": 99.33
+      "solar_all": 0.94075,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23735.55
     },
     {
       "date": "2026-08-06",
-      "solar_ew": 101.77,
-      "nifty500": 99.31
+      "solar_all": 0.936886,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23729.45
     },
     {
       "date": "2026-08-07",
-      "solar_ew": 101.13,
-      "nifty500": 99.23
+      "solar_all": 0.931055,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23712.1
     },
     {
       "date": "2026-08-10",
-      "solar_ew": 100.44,
-      "nifty500": 99.36
+      "solar_all": 0.92466,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23743.2
     },
     {
       "date": "2026-08-11",
-      "solar_ew": 99.86,
-      "nifty500": 99.1
+      "solar_all": 0.919357,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23681.15
     },
     {
       "date": "2026-08-12",
-      "solar_ew": 99.04,
-      "nifty500": 99.07
+      "solar_all": 0.911805,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23672.45
     },
     {
       "date": "2026-08-13",
-      "solar_ew": 98.69,
-      "nifty500": 99.01
+      "solar_all": 0.908583,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23658.1
     },
     {
       "date": "2026-08-14",
-      "solar_ew": 98.01,
-      "nifty500": 98.74
+      "solar_all": 0.90231,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23594.9
     },
     {
       "date": "2026-08-17",
-      "solar_ew": 97.1,
-      "nifty500": 98.62
+      "solar_all": 0.893897,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23564.45
     },
     {
       "date": "2026-08-18",
-      "solar_ew": 97.54,
-      "nifty500": 98.23
+      "solar_all": 0.897983,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23472.4
     },
     {
       "date": "2026-08-19",
-      "solar_ew": 96.06,
-      "nifty500": 97.87
+      "solar_all": 0.884379,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23386.2
     },
     {
       "date": "2026-08-20",
-      "solar_ew": 96.28,
-      "nifty500": 98.4
+      "solar_all": 0.886427,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23512.95
     },
     {
       "date": "2026-08-21",
-      "solar_ew": 96.74,
-      "nifty500": 98.47
+      "solar_all": 0.890612,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23530.3
     },
     {
       "date": "2026-08-24",
-      "solar_ew": 97.4,
-      "nifty500": 98.4
+      "solar_all": 0.896677,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23511.75
     },
     {
       "date": "2026-08-25",
-      "solar_ew": 97.47,
-      "nifty500": 98.81
+      "solar_all": 0.897303,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23611.6
     },
     {
       "date": "2026-08-26",
-      "solar_ew": 97.19,
-      "nifty500": 98.59
+      "solar_all": 0.894756,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23559.2
     },
     {
       "date": "2026-08-27",
-      "solar_ew": 96.61,
-      "nifty500": 98.27
+      "solar_all": 0.889385,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23482.0
     },
     {
       "date": "2026-08-28",
-      "solar_ew": 96.35,
-      "nifty500": 98.47
+      "solar_all": 0.887068,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23528.55
     },
     {
       "date": "2026-08-31",
-      "solar_ew": 95.19,
-      "nifty500": 98.14
+      "solar_all": 0.876392,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23450.35
     },
     {
       "date": "2026-09-01",
-      "solar_ew": 94.64,
-      "nifty500": 97.68
+      "solar_all": 0.871326,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23339.9
     },
     {
       "date": "2026-09-02",
-      "solar_ew": 94.11,
-      "nifty500": 97.19
+      "solar_all": 0.866417,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23222.8
     },
     {
       "date": "2026-09-03",
-      "solar_ew": 94.99,
-      "nifty500": 97.32
+      "solar_all": 0.874493,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23254.05
     },
     {
       "date": "2026-09-04",
-      "solar_ew": 95.15,
-      "nifty500": 97.32
+      "solar_all": 0.875956,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23254.15
     },
     {
       "date": "2026-09-07",
-      "solar_ew": 95.05,
-      "nifty500": 96.91
+      "solar_all": 0.875061,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23156.2
     },
     {
       "date": "2026-09-08",
-      "solar_ew": 91.33,
-      "nifty500": 96.7
+      "solar_all": 0.840804,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23106.1
     },
     {
       "date": "2026-09-09",
-      "solar_ew": 91.0,
-      "nifty500": 96.08
+      "solar_all": 0.837761,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22958.75
     },
     {
       "date": "2026-09-10",
-      "solar_ew": 90.55,
-      "nifty500": 96.05
+      "solar_all": 0.833644,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22952.35
     },
     {
       "date": "2026-09-11",
-      "solar_ew": 90.53,
-      "nifty500": 95.7
+      "solar_all": 0.833474,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22866.5
     },
     {
       "date": "2026-09-15",
-      "solar_ew": 87.86,
-      "nifty500": 94.07
+      "solar_all": 0.808831,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22477.45
     },
     {
       "date": "2026-09-16",
-      "solar_ew": 87.47,
-      "nifty500": 94.3
+      "solar_all": 0.805307,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22532.0
     },
     {
       "date": "2026-09-17",
-      "solar_ew": 88.0,
-      "nifty500": 94.81
+      "solar_all": 0.810131,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22654.65
     },
     {
       "date": "2026-09-18",
-      "solar_ew": 89.59,
-      "nifty500": 95.59
+      "solar_all": 0.824775,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22840.55
     },
     {
       "date": "2026-09-21",
-      "solar_ew": 90.88,
-      "nifty500": 95.67
+      "solar_all": 0.836653,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22860.05
     },
     {
       "date": "2026-09-22",
-      "solar_ew": 91.38,
-      "nifty500": 95.39
+      "solar_all": 0.841287,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22794.2
     },
     {
       "date": "2026-09-23",
-      "solar_ew": 92.74,
-      "nifty500": 95.98
+      "solar_all": 0.853752,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22935.1
     },
     {
       "date": "2026-09-24",
-      "solar_ew": 91.19,
-      "nifty500": 94.38
+      "solar_all": 0.839526,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22552.6
     },
     {
       "date": "2026-09-25",
-      "solar_ew": 91.22,
-      "nifty500": 94.59
+      "solar_all": 0.839787,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22603.5
     },
     {
       "date": "2026-09-28",
-      "solar_ew": 89.97,
-      "nifty500": 93.04
+      "solar_all": 0.828301,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22232.15
     },
     {
       "date": "2026-09-29",
-      "solar_ew": 89.48,
-      "nifty500": 92.49
+      "solar_all": 0.823762,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22101.0
     },
     {
       "date": "2026-09-30",
-      "solar_ew": 89.39,
-      "nifty500": 92.37
+      "solar_all": 0.822965,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22072.1
     },
     {
       "date": "2026-10-01",
-      "solar_ew": 88.0,
-      "nifty500": 91.47
+      "solar_all": 0.810123,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21857.75
     },
     {
       "date": "2026-10-05",
-      "solar_ew": 87.08,
-      "nifty500": 91.95
+      "solar_all": 0.801666,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21971.6
     },
     {
       "date": "2026-10-06",
-      "solar_ew": 88.67,
-      "nifty500": 92.92
+      "solar_all": 0.816336,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22202.85
     },
     {
       "date": "2026-10-07",
-      "solar_ew": 88.18,
-      "nifty500": 92.32
+      "solar_all": 0.81186,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22059.9
     },
     {
       "date": "2026-10-08",
-      "solar_ew": 85.6,
-      "nifty500": 90.46
+      "solar_all": 0.788044,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21616.15
     },
     {
       "date": "2026-10-09",
-      "solar_ew": 85.73,
-      "nifty500": 91.51
+      "solar_all": 0.789267,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21866.65
     },
     {
       "date": "2026-10-12",
-      "solar_ew": 85.79,
-      "nifty500": 91.33
+      "solar_all": 0.789801,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21822.75
     },
     {
       "date": "2026-10-13",
-      "solar_ew": 86.04,
-      "nifty500": 92.45
+      "solar_all": 0.792118,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22090.0
     },
     {
       "date": "2026-10-14",
-      "solar_ew": 87.52,
-      "nifty500": 92.23
+      "solar_all": 0.805696,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22038.0
     },
     {
       "date": "2026-10-15",
-      "solar_ew": 85.8,
-      "nifty500": 92.83
+      "solar_all": 0.789947,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22180.8
     },
     {
       "date": "2026-10-16",
-      "solar_ew": 85.78,
-      "nifty500": 93.2
+      "solar_all": 0.789752,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22270.05
     },
     {
       "date": "2026-10-19",
-      "solar_ew": 84.18,
-      "nifty500": 92.24
+      "solar_all": 0.775004,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22041.6
     },
     {
       "date": "2026-10-21",
-      "solar_ew": 80.67,
-      "nifty500": 91.39
+      "solar_all": 0.74265,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21837.9
     },
     {
       "date": "2026-10-22",
-      "solar_ew": 79.09,
-      "nifty500": 90.8
+      "solar_all": 0.728109,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21696.55
     },
     {
       "date": "2026-10-23",
-      "solar_ew": 76.37,
-      "nifty500": 89.67
+      "solar_all": 0.703128,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21427.6
     },
     {
       "date": "2026-10-26",
-      "solar_ew": 76.4,
-      "nifty500": 90.43
+      "solar_all": 0.7034,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21608.75
     },
     {
       "date": "2026-10-27",
-      "solar_ew": 78.27,
-      "nifty500": 90.96
+      "solar_all": 0.720597,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21734.9
     },
     {
       "date": "2026-10-28",
-      "solar_ew": 78.05,
-      "nifty500": 90.93
+      "solar_all": 0.718584,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21727.45
     },
     {
       "date": "2026-10-29",
-      "solar_ew": 78.55,
-      "nifty500": 91.82
+      "solar_all": 0.723194,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21941.5
     },
     {
       "date": "2026-10-30",
-      "solar_ew": 76.67,
-      "nifty500": 91.63
+      "solar_all": 0.705836,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 21895.9
     },
     {
       "date": "2026-11-02",
-      "solar_ew": 78.28,
-      "nifty500": 93.08
+      "solar_all": 0.720666,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22241.4
     },
     {
       "date": "2026-11-03",
-      "solar_ew": 77.73,
-      "nifty500": 94.25
+      "solar_all": 0.715566,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22520.35
     },
     {
       "date": "2026-11-04",
-      "solar_ew": 80.36,
-      "nifty500": 95.29
+      "solar_all": 0.739779,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 22769.2
     },
     {
       "date": "2026-11-05",
-      "solar_ew": 81.56,
-      "nifty500": 97.19
+      "solar_all": 0.750876,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23224.7
     },
     {
       "date": "2026-11-06",
-      "solar_ew": 80.75,
-      "nifty500": 98.17
+      "solar_all": 0.743378,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23456.95
     },
     {
       "date": "2026-11-09",
-      "solar_ew": 82.46,
-      "nifty500": 98.63
+      "solar_all": 0.759173,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23567.0
     },
     {
       "date": "2026-11-11",
-      "solar_ew": 84.32,
-      "nifty500": 99.52
+      "solar_all": 0.776263,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23779.3
     },
     {
       "date": "2026-11-12",
-      "solar_ew": 84.19,
-      "nifty500": 99.88
+      "solar_all": 0.775042,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23865.8
     },
     {
       "date": "2026-11-13",
-      "solar_ew": 82.85,
-      "nifty500": 99.33
+      "solar_all": 0.762782,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23734.2
     },
     {
       "date": "2026-11-16",
-      "solar_ew": 79.79,
-      "nifty500": 99.4
+      "solar_all": 0.734541,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23752.4
     },
     {
       "date": "2026-11-17",
-      "solar_ew": 80.05,
-      "nifty500": 99.7
+      "solar_all": 0.736951,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23822.3
     },
     {
       "date": "2026-11-18",
-      "solar_ew": 78.77,
-      "nifty500": 98.89
+      "solar_all": 0.725224,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23630.25
     },
     {
       "date": "2026-11-19",
-      "solar_ew": 78.89,
-      "nifty500": 100.01
+      "solar_all": 0.726297,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23897.15
     },
     {
       "date": "2026-11-20",
-      "solar_ew": 77.86,
-      "nifty500": 100.81
+      "solar_all": 0.716838,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24088.8
     },
     {
       "date": "2026-11-23",
-      "solar_ew": 77.54,
-      "nifty500": 99.38
+      "solar_all": 0.713898,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23748.15
     },
     {
       "date": "2026-11-25",
-      "solar_ew": 77.3,
-      "nifty500": 100.55
+      "solar_all": 0.711608,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24025.4
     },
     {
       "date": "2026-11-26",
-      "solar_ew": 78.04,
-      "nifty500": 100.8
+      "solar_all": 0.718469,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24086.5
     },
     {
       "date": "2026-11-27",
-      "solar_ew": 80.08,
-      "nifty500": 100.23
+      "solar_all": 0.737268,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23949.35
     },
     {
       "date": "2026-11-30",
-      "solar_ew": 80.31,
-      "nifty500": 102.07
+      "solar_all": 0.739401,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24389.8
     },
     {
       "date": "2026-12-01",
-      "solar_ew": 80.48,
-      "nifty500": 101.48
+      "solar_all": 0.740915,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24248.8
     },
     {
       "date": "2026-12-02",
-      "solar_ew": 80.76,
-      "nifty500": 100.67
+      "solar_all": 0.74347,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24054.3
     },
     {
       "date": "2026-12-03",
-      "solar_ew": 81.45,
-      "nifty500": 100.64
+      "solar_all": 0.74988,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24049.25
     },
     {
       "date": "2026-12-04",
-      "solar_ew": 81.11,
-      "nifty500": 100.72
+      "solar_all": 0.7467,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24066.25
     },
     {
       "date": "2026-12-07",
-      "solar_ew": 81.27,
-      "nifty500": 101.43
+      "solar_all": 0.748213,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24236.9
     },
     {
       "date": "2026-12-08",
-      "solar_ew": 83.15,
-      "nifty500": 101.64
+      "solar_all": 0.765516,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24287.6
     },
     {
       "date": "2026-12-09",
-      "solar_ew": 82.36,
-      "nifty500": 101.73
+      "solar_all": 0.758257,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24307.75
     },
     {
       "date": "2026-12-10",
-      "solar_ew": 81.35,
-      "nifty500": 100.91
+      "solar_all": 0.748954,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24111.9
     },
     {
       "date": "2026-12-11",
-      "solar_ew": 80.43,
-      "nifty500": 101.39
+      "solar_all": 0.740432,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24227.25
     },
     {
       "date": "2026-12-14",
-      "solar_ew": 79.29,
-      "nifty500": 101.37
+      "solar_all": 0.729953,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24223.1
     },
     {
       "date": "2026-12-15",
-      "solar_ew": 79.18,
-      "nifty500": 101.28
+      "solar_all": 0.728988,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24200.5
     },
     {
       "date": "2026-12-16",
-      "solar_ew": 79.1,
-      "nifty500": 100.44
+      "solar_all": 0.728215,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24001.4
     },
     {
       "date": "2026-12-17",
-      "solar_ew": 79.38,
-      "nifty500": 100.56
+      "solar_all": 0.730823,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24029.6
     },
     {
       "date": "2026-12-18",
-      "solar_ew": 77.56,
-      "nifty500": 100.95
+      "solar_all": 0.714052,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 24122.05
     },
     {
       "date": "2026-12-21",
-      "solar_ew": 75.64,
-      "nifty500": 100.09
+      "solar_all": 0.696353,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23916.5
     },
     {
       "date": "2026-12-22",
-      "solar_ew": 73.97,
-      "nifty500": 99.56
+      "solar_all": 0.681026,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23789.2
     },
     {
       "date": "2026-12-23",
-      "solar_ew": 74.74,
-      "nifty500": 99.93
+      "solar_all": 0.688061,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23878.25
     },
     {
       "date": "2026-12-24",
-      "solar_ew": 74.76,
-      "nifty500": 99.03
+      "solar_all": 0.68826,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23664.05
     },
     {
       "date": "2026-12-28",
-      "solar_ew": 73.94,
-      "nifty500": 99.34
+      "solar_all": 0.680716,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23737.3
     },
     {
       "date": "2026-12-29",
-      "solar_ew": 73.28,
-      "nifty500": 99.0
+      "solar_all": 0.674655,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23656.8
     },
     {
       "date": "2026-12-30",
-      "solar_ew": 71.64,
-      "nifty500": 98.11
+      "solar_all": 0.659529,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23443.05
     },
     {
       "date": "2026-12-31",
-      "solar_ew": 71.22,
-      "nifty500": 98.02
+      "solar_all": 0.654165,
+      "solar_mfg": null,
+      "solar_epc_ipp": null,
+      "nifty500": 23405.5
     }
   ],
   "stocks": [
@@ -1297,21 +3857,27 @@
         "VIKRAMSOLR"
       ],
       "status": "OK",
+      "history_days": 539,
+      "first_date": "2024-10-28",
       "last_date": "2026-12-31",
-      "last_close": 1825.4,
-      "ret_1d": -2.01,
-      "ret_1w": -5.38,
-      "ret_1m": -23.62,
-      "ret_3m": -25.65,
-      "ret_6m": -38.01,
-      "ret_1y": -40.33,
-      "ret_ytd": -38.45,
+      "last_close": 1814.2,
+      "ret_1d": -2.61,
+      "ret_1w": -5.96,
+      "ret_1m": -24.09,
+      "ret_3m": -26.1,
+      "ret_6m": -38.39,
+      "ret_1y": -40.7,
+      "ret_3y": null,
+      "ret_5y": null,
+      "cagr_3y": null,
+      "cagr_5y": null,
+      "ret_ytd": -38.83,
       "high_52w": 3500.15,
-      "low_52w": 1825.4,
-      "drawdown_52w_pct": -47.85,
+      "low_52w": 1814.2,
+      "drawdown_52w_pct": -48.17,
       "above_50dma": false,
       "above_200dma": false,
-      "vol_vs_20d": 0.33
+      "vol_vs_20d": 0.51
     },
     {
       "id": "PREMIERENE",
@@ -1329,21 +3895,27 @@
         "VIKRAMSOLR"
       ],
       "status": "OK",
+      "history_days": 577,
+      "first_date": "2024-09-03",
       "last_date": "2026-12-31",
-      "last_close": 676.8,
-      "ret_1d": -2.25,
-      "ret_1w": -3.45,
-      "ret_1m": -18.56,
-      "ret_3m": -25.26,
-      "ret_6m": -35.57,
-      "ret_1y": -23.49,
-      "ret_ytd": -19.53,
+      "last_close": 679.0,
+      "ret_1d": -1.94,
+      "ret_1w": -3.14,
+      "ret_1m": -18.29,
+      "ret_3m": -25.01,
+      "ret_6m": -35.36,
+      "ret_1y": -23.24,
+      "ret_3y": null,
+      "ret_5y": null,
+      "cagr_3y": null,
+      "cagr_5y": null,
+      "ret_ytd": -19.27,
       "high_52w": 1116.57,
-      "low_52w": 676.8,
-      "drawdown_52w_pct": -39.39,
+      "low_52w": 679.0,
+      "drawdown_52w_pct": -39.19,
       "above_50dma": false,
       "above_200dma": false,
-      "vol_vs_20d": 0.3
+      "vol_vs_20d": 0.37
     },
     {
       "id": "EMMVEE",
@@ -1361,21 +3933,27 @@
         "VIKRAMSOLR"
       ],
       "status": "OK",
+      "history_days": 277,
+      "first_date": "2025-11-18",
       "last_date": "2026-12-31",
-      "last_close": 220.7,
-      "ret_1d": -2.19,
-      "ret_1w": -6.48,
-      "ret_1m": -19.29,
-      "ret_3m": -30.06,
-      "ret_6m": -35.46,
-      "ret_1y": 17.49,
-      "ret_ytd": 15.09,
+      "last_close": 219.95,
+      "ret_1d": -2.53,
+      "ret_1w": -6.8,
+      "ret_1m": -19.56,
+      "ret_3m": -30.3,
+      "ret_6m": -35.68,
+      "ret_1y": 17.09,
+      "ret_3y": null,
+      "ret_5y": null,
+      "cagr_3y": null,
+      "cagr_5y": null,
+      "ret_ytd": 14.7,
       "high_52w": 364.23,
       "low_52w": 182.08,
-      "drawdown_52w_pct": -39.41,
+      "drawdown_52w_pct": -39.61,
       "above_50dma": false,
       "above_200dma": false,
-      "vol_vs_20d": 0.15
+      "vol_vs_20d": 0.25
     },
     {
       "id": "VIKRAMSOLR",
@@ -1393,21 +3971,27 @@
         "INA"
       ],
       "status": "OK",
+      "history_days": 333,
+      "first_date": "2025-08-26",
       "last_date": "2026-12-31",
-      "last_close": 137.91,
-      "ret_1d": -1.63,
-      "ret_1w": -4.38,
-      "ret_1m": -0.88,
-      "ret_3m": -13.85,
-      "ret_6m": -23.24,
-      "ret_1y": -43.55,
-      "ret_ytd": -42.05,
+      "last_close": 138.04,
+      "ret_1d": -1.54,
+      "ret_1w": -4.29,
+      "ret_1m": -0.79,
+      "ret_3m": -13.77,
+      "ret_6m": -23.17,
+      "ret_1y": -43.5,
+      "ret_3y": null,
+      "ret_5y": null,
+      "cagr_3y": null,
+      "cagr_5y": null,
+      "ret_ytd": -42.0,
       "high_52w": 246.3,
       "low_52w": 125.29,
-      "drawdown_52w_pct": -44.01,
+      "drawdown_52w_pct": -43.95,
       "above_50dma": false,
       "above_200dma": false,
-      "vol_vs_20d": 0.03
+      "vol_vs_20d": 0.04
     },
     {
       "id": "SAATVIKGL",
@@ -1425,21 +4009,27 @@
         "INA"
       ],
       "status": "OK",
+      "history_days": 311,
+      "first_date": "2025-09-26",
       "last_date": "2026-12-31",
-      "last_close": 397.85,
-      "ret_1d": -0.72,
-      "ret_1w": 1.32,
-      "ret_1m": -5.6,
-      "ret_3m": -5.81,
-      "ret_6m": -14.43,
-      "ret_1y": 0.23,
-      "ret_ytd": 5.7,
+      "last_close": 395.1,
+      "ret_1d": -1.41,
+      "ret_1w": 0.62,
+      "ret_1m": -6.25,
+      "ret_3m": -6.46,
+      "ret_6m": -15.02,
+      "ret_1y": -0.47,
+      "ret_3y": null,
+      "ret_5y": null,
+      "cagr_3y": null,
+      "cagr_5y": null,
+      "ret_ytd": 4.97,
       "high_52w": 487.65,
       "low_52w": 333.65,
-      "drawdown_52w_pct": -18.41,
+      "drawdown_52w_pct": -18.98,
       "above_50dma": true,
       "above_200dma": false,
-      "vol_vs_20d": 0.05
+      "vol_vs_20d": 0.06
     },
     {
       "id": "WEBELSOLAR",
@@ -1457,21 +4047,27 @@
         "EMMVEE"
       ],
       "status": "OK",
+      "history_days": 4844,
+      "first_date": "2007-05-15",
       "last_date": "2026-12-31",
-      "last_close": 61.16,
-      "ret_1d": 1.7,
-      "ret_1w": -7.09,
-      "ret_1m": -6.85,
-      "ret_3m": -14.76,
-      "ret_6m": -39.42,
-      "ret_1y": -29.22,
-      "ret_ytd": -31.61,
+      "last_close": 61.12,
+      "ret_1d": 1.63,
+      "ret_1w": -7.15,
+      "ret_1m": -6.91,
+      "ret_3m": -14.82,
+      "ret_6m": -39.46,
+      "ret_1y": -29.26,
+      "ret_3y": 165.69,
+      "ret_5y": 702.12,
+      "cagr_3y": 38.5,
+      "cagr_5y": 51.65,
+      "ret_ytd": -31.65,
       "high_52w": 121.8,
       "low_52w": 51.72,
-      "drawdown_52w_pct": -49.79,
+      "drawdown_52w_pct": -49.82,
       "above_50dma": false,
       "above_200dma": false,
-      "vol_vs_20d": 0.19
+      "vol_vs_20d": 0.29
     },
     {
       "id": "ALPEXSOLAR",
@@ -1489,6 +4085,8 @@
         "INA"
       ],
       "status": "OK",
+      "history_days": 706,
+      "first_date": "2024-02-15",
       "last_date": "2026-12-29",
       "last_close": 643.75,
       "ret_1d": 1.36,
@@ -1497,6 +4095,10 @@
       "ret_3m": -24.0,
       "ret_6m": -30.22,
       "ret_1y": -20.08,
+      "ret_3y": null,
+      "ret_5y": null,
+      "cagr_3y": null,
+      "cagr_5y": null,
       "ret_ytd": -21.64,
       "high_52w": 1142.9,
       "low_52w": 595.45,
@@ -1521,21 +4123,27 @@
         "SAATVIKGL"
       ],
       "status": "OK",
+      "history_days": 1041,
+      "first_date": "2022-10-10",
       "last_date": "2026-12-31",
-      "last_close": 64.52,
-      "ret_1d": -2.74,
-      "ret_1w": -10.79,
-      "ret_1m": -6.7,
-      "ret_3m": -28.74,
-      "ret_6m": -43.33,
-      "ret_1y": -50.31,
-      "ret_ytd": -52.54,
+      "last_close": 64.9,
+      "ret_1d": -2.17,
+      "ret_1w": -10.26,
+      "ret_1m": -6.15,
+      "ret_3m": -28.32,
+      "ret_6m": -43.0,
+      "ret_1y": -50.02,
+      "ret_3y": -1.02,
+      "ret_5y": null,
+      "cagr_3y": -0.34,
+      "cagr_5y": null,
+      "ret_ytd": -52.26,
       "high_52w": 156.54,
       "low_52w": 62.89,
-      "drawdown_52w_pct": -58.78,
+      "drawdown_52w_pct": -58.54,
       "above_50dma": false,
       "above_200dma": false,
-      "vol_vs_20d": 0.15
+      "vol_vs_20d": 0.18
     },
     {
       "id": "SOLEX",
@@ -1553,21 +4161,27 @@
         "VIKRAMSOLR"
       ],
       "status": "OK",
+      "history_days": 2192,
+      "first_date": "2018-02-06",
       "last_date": "2026-12-31",
-      "last_close": 526.15,
-      "ret_1d": 3.13,
-      "ret_1w": -5.21,
-      "ret_1m": -9.71,
-      "ret_3m": -25.39,
-      "ret_6m": -52.2,
-      "ret_1y": -63.37,
-      "ret_ytd": -57.48,
+      "last_close": 524.9,
+      "ret_1d": 2.88,
+      "ret_1w": -5.43,
+      "ret_1m": -9.93,
+      "ret_3m": -25.57,
+      "ret_6m": -52.32,
+      "ret_1y": -63.45,
+      "ret_3y": 13.77,
+      "ret_5y": 1039.73,
+      "cagr_3y": 4.39,
+      "cagr_5y": 62.69,
+      "ret_ytd": -57.58,
       "high_52w": 1447.36,
       "low_52w": 510.2,
-      "drawdown_52w_pct": -63.65,
+      "drawdown_52w_pct": -63.73,
       "above_50dma": false,
       "above_200dma": false,
-      "vol_vs_20d": 0.07
+      "vol_vs_20d": 0.09
     },
     {
       "id": "BORORENEW",
@@ -1584,21 +4198,27 @@
         "PREMIERENE"
       ],
       "status": "OK",
+      "history_days": 2124,
+      "first_date": "2018-05-25",
       "last_date": "2026-12-31",
-      "last_close": 335.4,
-      "ret_1d": 0.09,
-      "ret_1w": -4.5,
-      "ret_1m": -13.52,
-      "ret_3m": -25.84,
-      "ret_6m": -44.31,
-      "ret_1y": -38.59,
-      "ret_ytd": -38.25,
+      "last_close": 332.5,
+      "ret_1d": -0.78,
+      "ret_1w": -5.32,
+      "ret_1m": -14.27,
+      "ret_3m": -26.48,
+      "ret_6m": -44.79,
+      "ret_1y": -39.12,
+      "ret_3y": -23.74,
+      "ret_5y": -43.7,
+      "cagr_3y": -8.64,
+      "cagr_5y": -10.85,
+      "ret_ytd": -38.78,
       "high_52w": 651.65,
-      "low_52w": 334.6,
-      "drawdown_52w_pct": -48.53,
+      "low_52w": 332.5,
+      "drawdown_52w_pct": -48.98,
       "above_50dma": false,
       "above_200dma": false,
-      "vol_vs_20d": 0.08
+      "vol_vs_20d": 0.15
     },
     {
       "id": "SHAKTIPUMP",
@@ -1615,18 +4235,24 @@
         "WAAREERTL"
       ],
       "status": "OK",
+      "history_days": 3743,
+      "first_date": "2011-10-25",
       "last_date": "2026-12-31",
-      "last_close": 331.45,
-      "ret_1d": -0.76,
-      "ret_1w": -6.49,
-      "ret_1m": -8.59,
-      "ret_3m": -28.74,
-      "ret_6m": -43.09,
-      "ret_1y": -53.47,
-      "ret_ytd": -54.14,
+      "last_close": 331.95,
+      "ret_1d": -0.61,
+      "ret_1w": -6.35,
+      "ret_1m": -8.45,
+      "ret_3m": -28.64,
+      "ret_6m": -43.01,
+      "ret_1y": -53.4,
+      "ret_3y": 99.33,
+      "ret_5y": 240.12,
+      "cagr_3y": 25.85,
+      "cagr_5y": 27.74,
+      "ret_ytd": -54.07,
       "high_52w": 741.07,
-      "low_52w": 331.45,
-      "drawdown_52w_pct": -55.27,
+      "low_52w": 331.95,
+      "drawdown_52w_pct": -55.21,
       "above_50dma": false,
       "above_200dma": false,
       "vol_vs_20d": 0.05
@@ -1647,21 +4273,27 @@
         "BONDADA"
       ],
       "status": "OK",
+      "history_days": 427,
+      "first_date": "2025-04-09",
       "last_date": "2026-12-31",
-      "last_close": 548.8,
-      "ret_1d": -2.82,
-      "ret_1w": -13.45,
-      "ret_1m": -28.79,
-      "ret_3m": -33.56,
-      "ret_6m": -46.1,
-      "ret_1y": -43.39,
-      "ret_ytd": -43.28,
+      "last_close": 542.45,
+      "ret_1d": -3.95,
+      "ret_1w": -14.45,
+      "ret_1m": -29.61,
+      "ret_3m": -34.33,
+      "ret_6m": -46.73,
+      "ret_1y": -44.04,
+      "ret_3y": null,
+      "ret_5y": null,
+      "cagr_3y": null,
+      "cagr_5y": null,
+      "ret_ytd": -43.94,
       "high_52w": 1116.1,
-      "low_52w": 548.8,
-      "drawdown_52w_pct": -50.83,
+      "low_52w": 542.45,
+      "drawdown_52w_pct": -51.4,
       "above_50dma": false,
       "above_200dma": false,
-      "vol_vs_20d": 0.95
+      "vol_vs_20d": 1.37
     },
     {
       "id": "SWSOLAR",
@@ -1679,21 +4311,27 @@
         "SOLARWORLD"
       ],
       "status": "OK",
+      "history_days": 1822,
+      "first_date": "2019-08-20",
       "last_date": "2026-12-31",
-      "last_close": 140.54,
-      "ret_1d": 0.27,
-      "ret_1w": -5.96,
-      "ret_1m": -14.54,
-      "ret_3m": -17.69,
-      "ret_6m": -42.5,
-      "ret_1y": -35.38,
-      "ret_ytd": -34.38,
+      "last_close": 140.6,
+      "ret_1d": 0.31,
+      "ret_1w": -5.92,
+      "ret_1m": -14.51,
+      "ret_3m": -17.65,
+      "ret_6m": -42.47,
+      "ret_1y": -35.35,
+      "ret_3y": -65.49,
+      "ret_5y": -64.9,
+      "cagr_3y": -29.86,
+      "cagr_5y": -18.89,
+      "ret_ytd": -34.35,
       "high_52w": 249.15,
       "low_52w": 135.97,
-      "drawdown_52w_pct": -43.59,
+      "drawdown_52w_pct": -43.57,
       "above_50dma": false,
       "above_200dma": false,
-      "vol_vs_20d": 0.17
+      "vol_vs_20d": 0.2
     },
     {
       "id": "ORIANA",
@@ -1711,6 +4349,8 @@
         "BONDADA"
       ],
       "status": "OK",
+      "history_days": 832,
+      "first_date": "2023-08-11",
       "last_date": "2026-12-29",
       "last_close": 173.25,
       "ret_1d": -0.06,
@@ -1719,6 +4359,10 @@
       "ret_3m": -42.95,
       "ret_6m": -89.14,
       "ret_1y": -91.78,
+      "ret_3y": -54.43,
+      "ret_5y": null,
+      "cagr_3y": -23.05,
+      "cagr_5y": null,
       "ret_ytd": -92.29,
       "high_52w": 2328.95,
       "low_52w": 163.15,
@@ -1742,22 +4386,28 @@
         "SWSOLAR",
         "ORIANA"
       ],
-      "status": "OK",
+      "status": "IPO_LT_50D",
+      "history_days": 42,
+      "first_date": "2026-10-29",
       "last_date": "2026-12-31",
-      "last_close": 253.85,
-      "ret_1d": -4.12,
-      "ret_1w": 8.14,
-      "ret_1m": -6.48,
+      "last_close": 256.0,
+      "ret_1d": -3.31,
+      "ret_1w": 9.05,
+      "ret_1m": -5.69,
       "ret_3m": null,
       "ret_6m": null,
       "ret_1y": null,
-      "ret_ytd": -7.15,
+      "ret_3y": null,
+      "ret_5y": null,
+      "cagr_3y": null,
+      "cagr_5y": null,
+      "ret_ytd": -6.36,
       "high_52w": 294.75,
       "low_52w": 232.9,
-      "drawdown_52w_pct": -13.88,
+      "drawdown_52w_pct": -13.15,
       "above_50dma": null,
       "above_200dma": null,
-      "vol_vs_20d": 0.14
+      "vol_vs_20d": 0.42
     },
     {
       "id": "SOLARWORLD",
@@ -1775,21 +4425,27 @@
         "ORIANA"
       ],
       "status": "OK",
+      "history_days": 307,
+      "first_date": "2025-09-30",
       "last_date": "2026-12-31",
-      "last_close": 99.02,
-      "ret_1d": -0.79,
-      "ret_1w": -0.53,
-      "ret_1m": -17.06,
-      "ret_3m": -26.52,
-      "ret_6m": -45.3,
-      "ret_1y": -63.02,
-      "ret_ytd": -63.88,
+      "last_close": 99.43,
+      "ret_1d": -0.38,
+      "ret_1w": -0.12,
+      "ret_1m": -16.72,
+      "ret_3m": -26.21,
+      "ret_6m": -45.07,
+      "ret_1y": -62.86,
+      "ret_3y": null,
+      "ret_5y": null,
+      "cagr_3y": null,
+      "cagr_5y": null,
+      "ret_ytd": -63.73,
       "high_52w": 280.95,
       "low_52w": 95.98,
-      "drawdown_52w_pct": -64.76,
+      "drawdown_52w_pct": -64.61,
       "above_50dma": false,
       "above_200dma": false,
-      "vol_vs_20d": 0.02
+      "vol_vs_20d": 0.08
     },
     {
       "id": "ADANIGREEN",
@@ -1807,21 +4463,27 @@
         "KPIGREEN"
       ],
       "status": "OK",
+      "history_days": 2108,
+      "first_date": "2018-06-18",
       "last_date": "2026-12-31",
-      "last_close": 1048.2,
-      "ret_1d": 1.18,
-      "ret_1w": -0.6,
-      "ret_1m": -13.73,
-      "ret_3m": -15.13,
-      "ret_6m": -29.75,
-      "ret_1y": 2.68,
-      "ret_ytd": 3.26,
+      "last_close": 1047.5,
+      "ret_1d": 1.11,
+      "ret_1w": -0.66,
+      "ret_1m": -13.79,
+      "ret_3m": -15.18,
+      "ret_6m": -29.8,
+      "ret_1y": 2.62,
+      "ret_3y": -35.5,
+      "ret_5y": -25.45,
+      "cagr_3y": -13.6,
+      "cagr_5y": -5.7,
+      "ret_ytd": 3.19,
       "high_52w": 1604.5,
       "low_52w": 772.8,
-      "drawdown_52w_pct": -34.67,
+      "drawdown_52w_pct": -34.71,
       "above_50dma": false,
       "above_200dma": false,
-      "vol_vs_20d": 0.24
+      "vol_vs_20d": 0.29
     },
     {
       "id": "NTPCGREEN",
@@ -1838,21 +4500,27 @@
         "ACMESOLAR"
       ],
       "status": "OK",
+      "history_days": 519,
+      "first_date": "2024-11-27",
       "last_date": "2026-12-31",
-      "last_close": 76.2,
-      "ret_1d": -0.41,
-      "ret_1w": -3.69,
-      "ret_1m": -7.11,
-      "ret_3m": -17.36,
-      "ret_6m": -20.21,
-      "ret_1y": -15.9,
-      "ret_ytd": -19.41,
+      "last_close": 76.24,
+      "ret_1d": -0.35,
+      "ret_1w": -3.64,
+      "ret_1m": -7.06,
+      "ret_3m": -17.32,
+      "ret_6m": -20.17,
+      "ret_1y": -15.86,
+      "ret_3y": null,
+      "ret_5y": null,
+      "cagr_3y": null,
+      "cagr_5y": null,
+      "ret_ytd": -19.37,
       "high_52w": 118.86,
-      "low_52w": 76.2,
-      "drawdown_52w_pct": -35.89,
+      "low_52w": 76.24,
+      "drawdown_52w_pct": -35.86,
       "above_50dma": false,
       "above_200dma": false,
-      "vol_vs_20d": 0.5
+      "vol_vs_20d": 0.6
     },
     {
       "id": "ACMESOLAR",
@@ -1870,21 +4538,27 @@
         "KPIGREEN"
       ],
       "status": "OK",
+      "history_days": 527,
+      "first_date": "2024-11-13",
       "last_date": "2026-12-31",
-      "last_close": 408.35,
-      "ret_1d": -0.54,
-      "ret_1w": 1.74,
-      "ret_1m": -5.78,
-      "ret_3m": -6.75,
-      "ret_6m": 7.31,
-      "ret_1y": 74.22,
-      "ret_ytd": 72.1,
+      "last_close": 408.85,
+      "ret_1d": -0.41,
+      "ret_1w": 1.87,
+      "ret_1m": -5.66,
+      "ret_3m": -6.63,
+      "ret_6m": 7.44,
+      "ret_1y": 74.44,
+      "ret_3y": null,
+      "ret_5y": null,
+      "cagr_3y": null,
+      "cagr_5y": null,
+      "ret_ytd": 72.31,
       "high_52w": 458.65,
       "low_52w": 198.78,
-      "drawdown_52w_pct": -10.97,
+      "drawdown_52w_pct": -10.86,
       "above_50dma": true,
       "above_200dma": true,
-      "vol_vs_20d": 0.25
+      "vol_vs_20d": 0.29
     },
     {
       "id": "KPIGREEN",
@@ -1902,21 +4576,27 @@
         "ADANIGREEN"
       ],
       "status": "OK",
+      "history_days": 1342,
+      "first_date": "2021-07-27",
       "last_date": "2026-12-31",
-      "last_close": 256.0,
-      "ret_1d": -6.96,
-      "ret_1w": -9.75,
-      "ret_1m": -16.29,
-      "ret_3m": -24.65,
-      "ret_6m": -35.2,
-      "ret_1y": -38.61,
-      "ret_ytd": -48.99,
+      "last_close": 252.0,
+      "ret_1d": -8.41,
+      "ret_1w": -11.16,
+      "ret_1m": -17.59,
+      "ret_3m": -25.83,
+      "ret_6m": -36.21,
+      "ret_1y": -39.57,
+      "ret_3y": -2.0,
+      "ret_5y": 925.24,
+      "cagr_3y": -0.67,
+      "cagr_5y": 59.28,
+      "ret_ytd": -49.78,
       "high_52w": 501.83,
-      "low_52w": 256.0,
-      "drawdown_52w_pct": -48.99,
+      "low_52w": 252.0,
+      "drawdown_52w_pct": -49.78,
       "above_50dma": false,
       "above_200dma": false,
-      "vol_vs_20d": 0.71
+      "vol_vs_20d": 1.06
     },
     {
       "id": "TARIL",
@@ -1932,21 +4612,27 @@
         "CGPOWER"
       ],
       "status": "OK",
+      "history_days": 4686,
+      "first_date": "2007-12-28",
       "last_date": "2026-12-31",
-      "last_close": 259.3,
-      "ret_1d": 1.99,
-      "ret_1w": -5.21,
-      "ret_1m": -13.48,
-      "ret_3m": -4.12,
-      "ret_6m": -26.13,
-      "ret_1y": -12.91,
-      "ret_ytd": -9.01,
+      "last_close": 258.55,
+      "ret_1d": 1.69,
+      "ret_1w": -5.48,
+      "ret_1m": -13.73,
+      "ret_3m": -4.4,
+      "ret_6m": -26.35,
+      "ret_1y": -13.16,
+      "ret_3y": 169.42,
+      "ret_5y": 1720.33,
+      "cagr_3y": 39.15,
+      "cagr_5y": 78.66,
+      "ret_ytd": -9.28,
       "high_52w": 358.62,
       "low_52w": 229.37,
-      "drawdown_52w_pct": -27.7,
+      "drawdown_52w_pct": -27.9,
       "above_50dma": false,
       "above_200dma": false,
-      "vol_vs_20d": 0.44
+      "vol_vs_20d": 0.52
     },
     {
       "id": "CGPOWER",
@@ -1962,21 +4648,27 @@
         "TARIL"
       ],
       "status": "OK",
+      "history_days": 6083,
+      "first_date": "2002-07-01",
       "last_date": "2026-12-31",
-      "last_close": 752.4,
-      "ret_1d": -3.0,
-      "ret_1w": -4.77,
-      "ret_1m": -7.68,
-      "ret_3m": -15.08,
-      "ret_6m": -21.32,
-      "ret_1y": 12.28,
-      "ret_ytd": 16.39,
+      "last_close": 752.3,
+      "ret_1d": -3.02,
+      "ret_1w": -4.78,
+      "ret_1m": -7.69,
+      "ret_3m": -15.09,
+      "ret_6m": -21.33,
+      "ret_1y": 12.26,
+      "ret_3y": 66.98,
+      "ret_5y": 389.91,
+      "cagr_3y": 18.64,
+      "cagr_5y": 37.41,
+      "ret_ytd": 16.37,
       "high_52w": 976.5,
       "low_52w": 529.48,
-      "drawdown_52w_pct": -22.95,
+      "drawdown_52w_pct": -22.96,
       "above_50dma": false,
       "above_200dma": false,
-      "vol_vs_20d": 0.28
+      "vol_vs_20d": 0.39
     }
   ]
 }
