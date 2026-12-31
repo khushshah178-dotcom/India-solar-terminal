@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "note": "Populated deterministically as Annual Reports / Reg 33 filings are ingested. Empty fields intentionally stay null rather than invented.",
+  "metrics_definition": {
+    "cfo_to_ebitda": "Healthy > 0.70x; Flag < 0.50x",
+    "wc_days": "Cash Conversion Cycle (Days); Flag rising > +25d YoY",
+    "cwip_to_gross_block_pct": "High capex execution risk if > 40% without commissioning milestones",
+    "rpt_pct_revenue": "Related-party transactions as % of revenue; Flag > 10%",
+    "promoter_pledge_pct": "Flag > 10%",
+    "auditor_kmp_flag": "Any mid-term auditor or CFO exit within 12 months"
+  },
+  "companies": {
+    "SWSOLAR": {
+      "promoter_pledge_pct": 27.62,
+      "source": "Screener / Finology public snapshot (Sep 2026)",
+      "flag": "HIGH_PLEDGE"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "last_updated": null,
+  "sector_thesis": {
+    "stance": "Not Initialized",
+    "conviction_0_to_10": null,
+    "summary": "Will be populated by the Belief-Revision & Multi-Agent IC pipeline once Q3/Q4 concalls and research papers are ingested.",
+    "key_bull_drivers": [],
+    "key_bear_risks": [],
+    "what_changes_my_mind": []
+  },
+  "companies": {},
+  "stance_change_log": [],
+  "guidance_ledger": []
+}

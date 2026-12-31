@@ -1,0 +1,109 @@
+{
+  "as_of_date": "2026-12-30",
+  "source_note": "Seeded from public Screener.in / company disclosures as of late Dec 2026; verify exact dates on quarterly filing ingestion.",
+  "manufacturing": [
+    {
+      "id": "WAAREEENER",
+      "module_gw_live": 27.4,
+      "cell_gw_live": 5.4,
+      "cell_gw_uc_planned": null,
+      "ingot_wafer_status": "Under construction",
+      "order_book_gw": 25.6,
+      "order_book_cr": null,
+      "fy26_module_util_pct": 71.0
+    },
+    {
+      "id": "PREMIERENE",
+      "module_gw_live": 11.1,
+      "cell_gw_live": 10.6,
+      "cell_gw_uc_planned": null,
+      "ingot_wafer_status": "10 GW planned",
+      "order_book_gw": 10.7,
+      "order_book_cr": 16260,
+      "fy26_module_util_pct": 77.0
+    },
+    {
+      "id": "EMMVEE",
+      "module_gw_live": 10.3,
+      "cell_gw_live": 2.94,
+      "cell_gw_uc_planned": null,
+      "ingot_wafer_status": null,
+      "order_book_gw": 10.4,
+      "order_book_cr": null,
+      "fy26_module_util_pct": 43.0
+    },
+    {
+      "id": "VIKRAMSOLR",
+      "module_gw_live": 15.5,
+      "cell_gw_live": 0.0,
+      "cell_gw_uc_planned": 9.0,
+      "ingot_wafer_status": null,
+      "order_book_gw": 8.2,
+      "order_book_cr": null,
+      "fy26_module_util_pct": 75.0
+    },
+    {
+      "id": "SAATVIKGL",
+      "module_gw_live": 6.1,
+      "cell_gw_live": 0.0,
+      "cell_gw_uc_planned": 2.4,
+      "ingot_wafer_status": "6 GW planned",
+      "order_book_gw": 6.68,
+      "order_book_cr": null,
+      "fy26_module_util_pct": 84.0
+    },
+    {
+      "id": "WEBELSOLAR",
+      "module_gw_live": 0.55,
+      "cell_gw_live": 1.2,
+      "cell_gw_uc_planned": 4.0,
+      "ingot_wafer_status": null,
+      "order_book_gw": null,
+      "order_book_cr": 1280,
+      "fy26_module_util_pct": 68.0
+    },
+    {
+      "id": "ALPEXSOLAR",
+      "module_gw_live": 2.4,
+      "cell_gw_live": 0.0,
+      "cell_gw_uc_planned": 2.2,
+      "ingot_wafer_status": null,
+      "order_book_gw": null,
+      "order_book_cr": 1600,
+      "fy26_module_util_pct": 77.5
+    },
+    {
+      "id": "INA",
+      "module_gw_live": 5.5,
+      "cell_gw_live": 0.0,
+      "cell_gw_uc_planned": 4.5,
+      "ingot_wafer_status": null,
+      "order_book_gw": 2.2,
+      "order_book_cr": null,
+      "fy26_module_util_pct": 60.0
+    },
+    {
+      "id": "SOLEX",
+      "module_gw_live": 4.0,
+      "cell_gw_live": 0.0,
+      "cell_gw_uc_planned": 2.2,
+      "ingot_wafer_status": "Planned",
+      "order_book_gw": null,
+      "order_book_cr": 4000,
+      "fy26_module_util_pct": 70.0
+    }
+  ],
+  "epc": [
+    { "id": "WAAREERTL", "cum_epc_gwp": 6.35, "order_book_cr": 5500, "om_gwp": 1.5 },
+    { "id": "SWSOLAR", "cum_epc_gwp": 29.8, "order_book_cr": 12481, "om_gwp": 18.9 },
+    { "id": "ORIANA", "cum_epc_gwp": 1.0, "order_book_cr": 9000, "bess_mwh_uc": 2500 },
+    { "id": "BONDADA", "cum_epc_gwp": 1.7, "order_book_cr": 10446, "bess_mwh_uc": 1250 },
+    { "id": "SOLARWORLD", "cum_epc_gwp": 0.69, "order_book_cr": 3857, "bess_mwh_uc": 1164 }
+  ],
+  "ipp": [
+    { "id": "ADANIGREEN", "mw_operational": 19294, "mw_solar": 13515, "mw_under_construction": null, "bess_mwh": 10100 },
+    { "id": "NTPCGREEN", "mw_operational": 10076, "mw_solar": 9309, "mw_under_construction": 16400, "bess_mwh": 1920 },
+    { "id": "ACMESOLAR", "mw_operational": 2990, "mw_solar": null, "mw_under_construction": 5081, "bess_mwh": 5240 },
+    { "id": "KPIGREEN", "mw_operational": 1340, "mw_solar": null, "mw_under_construction": 5300, "bess_mwh": 1130 }
+  ]
+}

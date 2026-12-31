@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "description": "Permanent memory ledger of solar-sector research paper claims. Every new filing, concall, or paper recalls matching claims here to mark them Confirmed, Contradicted, or Outdated.",
+  "papers": [],
+  "claims": []
+}

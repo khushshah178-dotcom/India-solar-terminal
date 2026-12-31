@@ -1,0 +1,20 @@
+{
+  "note": "Illustrative editable planning template (GW/yr). Replace or refine as you ingest MNRE, ICRA, CRISIL, BNEF, or IEA solar research papers into data/research_claims.json.",
+  "years": [
+    { "fy": "FY25", "domestic_demand_gw": 28, "export_demand_gw": 6, "effective_module_supply_gw": 52, "effective_cell_supply_gw": 14 },
+    { "fy": "FY26", "domestic_demand_gw": 34, "export_demand_gw": 5, "effective_module_supply_gw": 85, "effective_cell_supply_gw": 25 },
+    { "fy": "FY27E", "domestic_demand_gw": 40, "export_demand_gw": 5, "effective_module_supply_gw": 110, "effective_cell_supply_gw": 48 },
+    { "fy": "FY28E", "domestic_demand_gw": 46, "export_demand_gw": 6, "effective_module_supply_gw": 135, "effective_cell_supply_gw": 72 },
+    { "fy": "FY29E", "domestic_demand_gw": 52, "export_demand_gw": 7, "effective_module_supply_gw": 145, "effective_cell_supply_gw": 88 }
+  ],
+  "value_chain_economics": [
+    { "stage": "1. Polysilicon", "input": "Metallurgical Silicon", "output": "Poly-Si (9N–11N)", "unit": "$/kg", "typical_gross_margin_band": "Cyclical / Low-Mid", "india_bottleneck": "Almost 0 domestic capacity today; heavily import-reliant" },
+    { "stage": "2. Ingot & Wafer", "input": "Polysilicon", "output": "Mono/TOPCon Wafers", "unit": "$/wafer", "typical_gross_margin_band": "10–20%", "india_bottleneck": "Early build-out (Waaree, Premier, Saatvik, Reliance)" },
+    { "stage": "3. Solar Cell", "input": "Wafer + Silver Paste", "output": "PERC / TOPCon Cell", "unit": "$/W", "typical_gross_margin_band": "18–30% (DCR protected)", "india_bottleneck": "KEY MOAT until ALMM List-II capacity stabilizes" },
+    { "stage": "4. Solar Module", "input": "Cell + Glass + EVA + Frame", "output": "PV Module (550–620 Wp)", "unit": "₹/W or $/W", "typical_gross_margin_band": "10–20% (higher for US/DCR)", "india_bottleneck": "High overcapacity risk; spread & utilization game" },
+    { "stage": "5. BOS / Inverters / Glass", "input": "Specialty glass, steel, electronics", "output": "Glass, Frames, Pumps, Inverters", "unit": "₹/W or ₹/unit", "typical_gross_margin_band": "15–25%", "india_bottleneck": "Anti-dumping / localization drives pricing power" },
+    { "stage": "6. Solar EPC", "input": "Modules + BOS + Land", "output": "Commissioned MWp Plant", "unit": "₹ Cr/MW", "typical_gross_margin_band": "5–19%", "india_bottleneck": "Execution speed, working capital, grid evacuation" },
+    { "stage": "7. Transformers & Grid", "input": "CRGO Steel + Copper", "output": "Power Transformers / Switchgear", "unit": "₹ Cr/MVA", "typical_gross_margin_band": "15–22%", "india_bottleneck": "Severe global & domestic delivery lead-times" },
+    { "stage": "8. IPP / Developers", "input": "EPC Plant + Debt", "output": "25-Yr PPA Electricity (MU)", "unit": "₹/kWh", "typical_gross_margin_band": "80–90% EBITDA (high D&A/Int)", "india_bottleneck": "Cost of debt, CUF, transmission & curtailment" }
+  ]
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "date": "2024-04-01",
+    "region": "India",
+    "category": "ALMM List-I",
+    "title": "ALMM List-I (Modules) Re-Imposed",
+    "impact_direction": "POSITIVE",
+    "affected_layers": ["Integrated Cell & Module", "Module & Ancillary"],
+    "summary": "Restricts government-supported & open-access/net-metering projects to domestically listed module makers, protecting Indian module utilization."
+  },
+  {
+    "date": "2024-02-13",
+    "region": "India",
+    "category": "Demand Scheme",
+    "title": "PM-Surya Ghar: Muft Bijli Yojana",
+    "impact_direction": "POSITIVE",
+    "affected_layers": ["Integrated Cell & Module", "Module & Ancillary", "Pumps & BOS"],
+    "summary": "Rooftop residential solar subsidy program driving sustained domestic DCR module and inverter demand."
+  },
+  {
+    "date": "2026-06-01",
+    "region": "India",
+    "category": "ALMM List-II",
+    "title": "ALMM List-II (Solar Cells) Domestic Mandate",
+    "impact_direction": "POSITIVE_INTEGRATED",
+    "affected_layers": ["Integrated Cell & Module", "Module & Ancillary"],
+    "summary": "Mandates domestic solar cells for ALMM-eligible projects. Structurally benefits integrated cell makers (Waaree, Premier, Emmvee, Websol) while pressuring pure module assemblers until captive cells ramp."
+  },
+  {
+    "date": "2026-01-01",
+    "region": "USA",
+    "category": "Trade / Tariffs",
+    "title": "US AD/CVD & Export Tariff Scrutiny",
+    "impact_direction": "NEGATIVE_EXPORTS",
+    "affected_layers": ["Integrated Cell & Module"],
+    "summary": "Ongoing US trade policy, FEOC rules, and tariff volatility directly impact Indian module exporters (highest sensitivity: Waaree, Vikram, Solex)."
+  },
+  {
+    "date": "2026-10-01",
+    "region": "India",
+    "category": "Grid & Storage",
+    "title": "FDRE & BESS Tender Acceleration",
+    "impact_direction": "POSITIVE",
+    "affected_layers": ["Renewable IPP", "Solar EPC & O&M", "Grid & Transformers"],
+    "summary": "Shift from plain vanilla solar PPAs toward Firm & Dispatchable Renewable Energy (solar + wind + BESS) boosts storage/EPC order books and transformer demand."
+  }
+]
