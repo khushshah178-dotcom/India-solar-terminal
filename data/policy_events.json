@@ -67,19 +67,13 @@
         "event": "Vendor Registrations Halted",
         "date_type": "Pause",
         "note": "Fresh vendor registrations stopped from 22 Dec; portal shows closed alert while archiving inactive applications."
-      },
-      {
-        "date": "2027-01-04",
-        "event": "Portal Scheduled to Reopen (4 PM)",
-        "date_type": "Reopening",
-        "note": "Reopening for freed-up slots under tighter 7-day vendor selection / 30-day completion timelines."
       }
     ]
   },
   {
-    "date": "2026-06-01",
+    "date": "2024-12-09",
     "end_date": "2026-12-31",
-    "end_note": "C&I OA/NM bridge ends (full cutoff Jan 1, 2027)",
+    "end_note": "No blanket extension past 31 Dec 2026 (case-by-case NISE portal window till 15 Jan 2027).",
     "region": "India",
     "category": "ALMM List-II",
     "title": "ALMM List-II (Solar Cells) Mandatory",
@@ -108,7 +102,7 @@
       "SOLEX",
       "ALPEXSOLAR"
     ],
-    "summary": "Mandates domestic solar cells for ALMM projects — the single biggest moat separating integrated makers from pure assemblers.",
+    "summary": "MNRE mandate requiring ALMM-enlisted domestic solar PV cells for covered projects. Administrative notes (not Event Study rows): List-II first published 31 Jul 2025; bid cut-off 31 Aug 2025; no-extension reiteration 25 May 2026; mandatory start 1 Jun 2026; portal clarification 4 Aug 2026; case-by-case NISE Category I/II exemption window closes 15 Jan 2027.",
     "why_it_matters": "India has 100+ GW of module assembly capacity, which creates fierce price competition. ALMM List-II forces projects to use domestically manufactured solar cells (~49 GW enlisted). That scarcity creates a structural profit pool for cell makers while squeezing module-only assemblers until their own cells go live.",
     "tiers_or_mechanics": [
       "Enforced from 1 Jun 2026 for government-backed, net-metering & open-access solar projects.",
@@ -116,20 +110,29 @@
       "Creates dual-tier pricing: integrated DCR modules command a huge premium over non-DCR / global modules."
     ],
     "risks_watch": "If domestic cell supply jumps faster than demand in FY27–FY28, cell margins could normalize; any MNRE grandfathering/extensions would temporarily soften DCR pricing.",
-    "source": "MNRE / ESI (Dec 2026)",
-    "source_url": "https://energy-solutions.co/policy-intelligence/trade-and-tariffs/india-almm-solar-mandate",
+    "source": "MNRE O.M.s & PIB PRID 2286144",
+    "source_url": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2286144",
     "timeline": [
       {
-        "date": "2026-06-01",
-        "event": "Enforced",
-        "note": "ALMM List-II cell mandate went live.",
-        "date_type": "Enforced"
+        "date": "2024-12-09",
+        "event": "Mandate Announced (O.M. 283/59/2024)",
+        "date_type": "Announcement",
+        "tier": "TIER1",
+        "note": "Original order making ALMM List-II (solar PV cells) applicable from 1 Jun 2026."
       },
       {
-        "date": "2026-12-31",
-        "event": "Bridge Ends",
-        "note": "C&I open-access / net-metering bridge expires; full mandate 1 Jan 2027.",
-        "date_type": "Deadline"
+        "date": "2026-07-18",
+        "event": "Limited Extension Granted (O.M. 283/53/2026)",
+        "date_type": "Extension",
+        "tier": "TIER1",
+        "note": "Superseded May/June O.M.s; gave Net-Metering & Open Access RE projects exemption window till 31 Dec 2026."
+      },
+      {
+        "date": "2026-12-16",
+        "event": "No Blanket Extension (O.M. 283/80/2026)",
+        "date_type": "Deadline",
+        "tier": "TIER1",
+        "note": "Confirmed firm stop on 31 Dec 2026; only case-by-case Category I/II exemption via NISE portal till 15 Jan 2027."
       }
     ]
   },
@@ -405,16 +408,16 @@
     ]
   },
   {
-    "date": "2028-06-01",
+    "date": "2026-03-18",
     "end_date": "2028-06-01",
-    "end_note": "Target trigger (≥3 units & ≥15 GW wafer)",
+    "end_note": "Effective 1 Jun 2028 with grandfathering provisions.",
     "region": "India",
     "category": "ALMM List-III",
-    "title": "ALMM List-III (Ingots & Wafers) Draft Mandate",
+    "title": "ALMM List-III (Ingots & Wafers)",
     "outlay_badge": "≥15 GW Wafer Trigger",
     "outlay_cr_sort": 0,
     "impact_rank": 8,
-    "status": "UPCOMING",
+    "status": "Announced",
     "budget_outlay": "Draft Mandate",
     "target_capacity": "Trigger: ≥3 units & ≥15 GW",
     "actual_delivered": "Draft — Waaree, Premier, Emmvee, Vikram wafer projects planned",
@@ -436,7 +439,7 @@
       "SOLEX",
       "ALPEXSOLAR"
     ],
-    "summary": "Next backward-integration wave: mandatory domestic ingots & wafers targeted for June 2028 once capacity hits 15 GW.",
+    "summary": "MNRE expanded ALMM framework upstream to solar ingots & wafers (effective 1 Jun 2028 with grandfathering for pipeline projects).",
     "why_it_matters": "Just like ALMM List-II shifted margins from pure module makers to cell makers, List-III will push the next profit pool upstream into ingots & wafers — driving ₹10,000+ Cr of announced wafer capex by Tier-1 players.",
     "tiers_or_mechanics": [
       "Draft target enforcement: 1 Jun 2028.",
@@ -444,14 +447,22 @@
       "Major announced projects: Waaree (10 GW Nagpur), Premier (10 GW), Emmvee (9 GW), Vikram (9 GW)."
     ],
     "risks_watch": "Heavy upfront capex & execution/technology risk; timeline may slip if domestic wafer plants miss commissioning milestones.",
-    "source": "MNRE Draft / JRST (2026)",
-    "source_url": "https://energy-solutions.co/policy-intelligence/trade-and-tariffs/india-almm-solar-mandate",
+    "source": "PIB / MNRE PRID 2241551",
+    "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2241551&reg=48&lang=2",
     "timeline": [
       {
-        "date": "2026-06-01",
-        "event": "Draft Issued",
-        "note": "Conditional 1 Jun 2028 trigger: ≥3 independent units & ≥15 GW wafer.",
-        "date_type": "Announcement"
+        "date": "2026-03-18",
+        "event": "Mandate Announced (PIB PRID 2241551)",
+        "date_type": "Announcement",
+        "tier": "TIER1",
+        "note": "MNRE expanded ALMM framework upstream to solar ingots & wafers, effective 1 Jun 2028."
+      },
+      {
+        "date": "2028-06-01",
+        "event": "Target Enforcement Date",
+        "date_type": "Enforced",
+        "tier": "TIER1",
+        "note": "Mandatory domestic ingot/wafer sourcing (subject to grandfathering for pipeline projects)."
       }
     ]
   },
@@ -600,6 +611,227 @@
         "event": "Awarded",
         "note": "8.74 GW integrated capacity awarded across 3 bidders.",
         "date_type": "Announcement"
+      }
+    ]
+  },
+  {
+    "date": "2026-11-01",
+    "end_date": "2030-03-31",
+    "end_note": "Deployment window for 92 GWh storage target.",
+    "region": "India",
+    "category": "Storage & BESS",
+    "title": "Grid-Scale Energy Storage VGF Scheme (92 GWh)",
+    "outlay_badge": "₹14,500 Cr",
+    "outlay_cr_sort": 14500,
+    "impact_rank": 1,
+    "status": "Approved",
+    "budget_outlay": "₹14,500 Cr Cabinet-approved VGF",
+    "target_capacity": "92 GWh (30 GWh BESS + 60 GWh PSP + 2 GWh emerging)",
+    "actual_delivered": "Approved Nov 2026; tendering ahead",
+    "impact_direction": "Bullish",
+    "affected_layers": [
+      "BESS & Storage",
+      "Renewable IPP",
+      "EPC/O&M"
+    ],
+    "winners_tickers": [
+      "WAAREEENER",
+      "PREMIERENE",
+      "NTPC",
+      "TATAPOWER",
+      "JSWENERGY",
+      "ACMESOLAR"
+    ],
+    "pressured_tickers": [],
+    "summary": "Separate Union Cabinet VGF approved Nov 2026 for 92 GWh grid-scale energy storage: 30 GWh BESS, 60 GWh pumped storage (PSP), and 2 GWh emerging storage.",
+    "why_it_matters": "Directly underwrites India's largest storage buildout, de-risking FDRE/RTC tenders and boosting utility-scale solar + storage developer IRRs.",
+    "tiers_or_mechanics": "30 GWh BESS · 60 GWh PSP · 2 GWh emerging storage technologies; complements existing ₹9,160 Cr BESS VGF schemes.",
+    "risks_watch": "Actual commissioning pace (existing Tranche-I saw 1.06 GWh commissioned vs. 12.23 GWh awarded as of Dec 2026).",
+    "source": "PIB PRID 2345540",
+    "source_url": "https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2345540",
+    "timeline": [
+      {
+        "date": "2026-11-01",
+        "event": "Cabinet Approval (₹14,500 Cr / 92 GWh)",
+        "date_type": "Approval",
+        "tier": "TIER1",
+        "note": "Union Cabinet approved ₹14,500 Cr VGF for 30 GWh BESS + 60 GWh PSP + 2 GWh emerging storage."
+      }
+    ]
+  },
+  {
+    "date": "2026-07-31",
+    "end_date": "2031-03-31",
+    "end_note": "Implementation period FY26-27 to FY30-31.",
+    "region": "India",
+    "category": "Demand & Subsidy",
+    "title": "Pradhan Mantri Surya Sarovar Yojana (PM-SSY)",
+    "outlay_badge": "₹5,070 Cr",
+    "outlay_cr_sort": 5070,
+    "impact_rank": 2,
+    "status": "Approved",
+    "budget_outlay": "₹5,070 Cr (FY27–FY31)",
+    "target_capacity": "5,000 MW Floating Solar + 10,000 MWh co-located storage",
+    "actual_delivered": "Approved 31 Jul 2026",
+    "impact_direction": "Bullish",
+    "affected_layers": [
+      "EPC/O&M",
+      "BESS & Storage",
+      "Integrated Cell & Module"
+    ],
+    "winners_tickers": [
+      "WAAREEENER",
+      "PREMIERENE",
+      "NTPC",
+      "SWANCORP",
+      "SWSOLAR",
+      "KPI"
+    ],
+    "pressured_tickers": [],
+    "summary": "Flagship floating solar + co-located storage scheme (2-hour minimum BESS) on inland reservoirs and water bodies, approved 31 Jul 2026.",
+    "why_it_matters": "Opens land-free utility solar pipeline while bundling 10 GWh of storage demand.",
+    "tiers_or_mechanics": "5,000 MW floating solar + 10,000 MWh co-located ESS (min 2-hour storage) from FY26-27 to FY30-31.",
+    "risks_watch": "Floater/anchoring execution costs, water-body clearances, and tender award cadence.",
+    "source": "PIB Year-End Review 2026 (PRID 2355165)",
+    "source_url": "https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2355165",
+    "timeline": [
+      {
+        "date": "2026-07-31",
+        "event": "Scheme Approved (₹5,070 Cr / 5 GW + 10 GWh)",
+        "date_type": "Approval",
+        "tier": "TIER1",
+        "note": "Approved floating solar scheme with co-located 2-hour energy storage across FY27–FY31."
+      }
+    ]
+  },
+  {
+    "date": "2026-09-30",
+    "end_date": "2030-03-31",
+    "end_note": "Intra-state transmission buildout phase.",
+    "region": "India",
+    "category": "Grid & Transmission",
+    "title": "Green Energy Corridor Phase-III (GEC-III)",
+    "outlay_badge": "Grid Expansion",
+    "outlay_cr_sort": 0,
+    "impact_rank": 3,
+    "status": "Approved",
+    "budget_outlay": "Cabinet-approved intra-state transmission scheme",
+    "target_capacity": "Intra-state RE evacuation strengthening",
+    "actual_delivered": "Cabinet approved 30 Sep 2026",
+    "impact_direction": "Bullish",
+    "affected_layers": [
+      "Grid/T&D",
+      "Renewable IPP",
+      "EPC/O&M"
+    ],
+    "winners_tickers": [
+      "POWERGRID",
+      "TRIL",
+      "VOLTAMP",
+      "HITACHI",
+      "NTPC",
+      "ADANIGREEN"
+    ],
+    "pressured_tickers": [],
+    "summary": "Union Cabinet approval (30 Sep 2026) for GEC Phase-III to expand intra-state transmission networks and unlock RE evacuation bottlenecks.",
+    "why_it_matters": "Grid evacuation delays have been a top bottleneck slowing utility solar commissioning across key RE states.",
+    "tiers_or_mechanics": "State-level InSTS transmission reinforcement enabling higher solar/wind absorption.",
+    "risks_watch": "State DISCOM/transco execution timelines and right-of-way delays.",
+    "source": "PIB / Servotech 2026 Policy Review",
+    "source_url": "https://www.servotech.in/blog/india-solar-updates-2026/",
+    "timeline": [
+      {
+        "date": "2026-09-30",
+        "event": "Cabinet Approval (GEC-III)",
+        "date_type": "Approval",
+        "tier": "TIER1",
+        "note": "Union Cabinet approved Green Energy Corridor Phase-III for intra-state transmission networks."
+      }
+    ]
+  },
+  {
+    "date": "2026-06-01",
+    "end_date": "2028-06-30",
+    "end_note": "100% ISTS waiver deadline for eligible co-located BESS.",
+    "region": "India",
+    "category": "Storage & BESS",
+    "title": "ISTS Transmission Charge Waiver (Co-located BESS)",
+    "outlay_badge": "100% Waiver",
+    "outlay_cr_sort": 0,
+    "impact_rank": 3,
+    "status": "Active",
+    "budget_outlay": "Inter-state transmission charge waiver",
+    "target_capacity": "Eligible co-located BESS projects",
+    "actual_delivered": "35.8 GWh BESS under construction as of Mar 2026",
+    "impact_direction": "Bullish",
+    "affected_layers": [
+      "BESS & Storage",
+      "Renewable IPP"
+    ],
+    "winners_tickers": [
+      "NTPC",
+      "TATAPOWER",
+      "JSWENERGY",
+      "ACMESOLAR",
+      "ADANIGREEN"
+    ],
+    "pressured_tickers": [],
+    "summary": "Eligible co-located BESS projects commissioned by 30 June 2028 receive a 100% waiver of inter-state transmission charges (subject to applicable conditions).",
+    "why_it_matters": "Pulls forward BESS commissioning before mid-2028 to lock in lower delivered tariffs.",
+    "tiers_or_mechanics": "100% ISTS charge waiver for qualifying co-located BESS commissioned on or before 30 Jun 2028.",
+    "risks_watch": "Cell supply timelines and project delays risking waiver expiry.",
+    "source": "PIB PRID 2345540",
+    "source_url": "https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2345540",
+    "timeline": [
+      {
+        "date": "2028-06-30",
+        "event": "Waiver Commissioning Cutoff",
+        "date_type": "Deadline",
+        "tier": "TIER1",
+        "note": "Eligible co-located BESS must commission by 30 Jun 2028 for 100% ISTS waiver."
+      }
+    ]
+  },
+  {
+    "date": "2026-01-01",
+    "end_date": "2027-03-31",
+    "end_note": "Ongoing electrification of public institutions & tribal households.",
+    "region": "India",
+    "category": "Demand & Subsidy",
+    "title": "PM JANMAN & DA-JGUA Solar Power Scheme",
+    "outlay_badge": "MNRE Scheme",
+    "outlay_cr_sort": 0,
+    "impact_rank": 4,
+    "status": "Active",
+    "budget_outlay": "Central MNRE support",
+    "target_capacity": "Tribal households & public institutions solarisation",
+    "actual_delivered": "256 new public institutions sanctioned under DA-JGUA (2026)",
+    "impact_direction": "Bullish",
+    "affected_layers": [
+      "Pumps & BOS",
+      "Module & Ancillary",
+      "EPC/O&M"
+    ],
+    "winners_tickers": [
+      "SHAKTIPUMP",
+      "OSWALPUMPS",
+      "SOLEX",
+      "ZODIAC"
+    ],
+    "pressured_tickers": [],
+    "summary": "Off-grid & distributed solar power scheme covering PVTGs (PM JANMAN) and tribal-majority villages/public institutions under DA-JGUA.",
+    "why_it_matters": "Adds steady decentralized solar, BOS, and small-inverter order flow beyond rooftop subsidies.",
+    "tiers_or_mechanics": "Direct solarisation of un-electrified households and public institutions under PM JANMAN & DA-JGUA.",
+    "risks_watch": "Smaller ticket size vs. PM-Surya Ghar and state implementation pace.",
+    "source": "PIB Year-End Review 2026 (PRID 2355165)",
+    "source_url": "https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2355165",
+    "timeline": [
+      {
+        "date": "2026-12-25",
+        "event": "2026 Year-End Progress (256 Institutions)",
+        "date_type": "Announcement",
+        "tier": "TIER1",
+        "note": "256 new public institutions sanctioned under DA-JGUA solarisation component."
       }
     ]
   }
