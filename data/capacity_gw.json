@@ -8,37 +8,45 @@
       "company_name": "Waaree Energies",
       "module_gw_live": 27.4,
       "cell_gw_live": 5.4,
-      "cell_gw_uc_planned": "Chikili cell manufacturing plant (₹105.90 Cr CWIP)",
+      "cell_gw_uc_planned": "Unverified",
       "ingot_wafer_gw": "10 GW UC (Nagpur)",
       "bess_gwh_live": 5.15,
       "bess_gwh_target": 20.0,
       "inverter_gw": "4.0 GW planned",
-      "transformer_mva": "4,000 MVA",
+      "transformer_mva": "N/A",
       "electrolyzer_mw": "1000 MW planned",
-      "epc_gwp": "55% stake acquired for INR1,225 Cr; 100 KTPA T&D EPC",
+      "epc_gwp": "Unverified",
       "ipp_mw": "Unverified",
-      "glass_eva_frames": "2,500 TPD (Capex: INR 3,900 Cr)",
+      "glass_eva_frames": "N/A",
       "order_book_gw": 25.6,
-      "order_book_cr": "₹26,536.77 Cr (FY26 Revenue realization)",
+      "order_book_cr": "Unverified",
       "fy26_module_util_pct": 71.0,
       "default_captive_cell_pct": 25.0,
       "default_asp_inr_w": 20.5,
-      "last_verified_date": "2027-01-01",
-      "source_doc": "Waaree Press Releases (Jul/Nov 2026), Screener.in, Economic Times"
+      "last_verified_date": "2026-12-31",
+      "source_doc": "Waaree Press Releases (Jul/Nov 2026), Screener.in, Economic Times",
+      "almm_list1_gw": null,
+      "almm_list2_gw": null,
+      "us_export_pct": null,
+      "ob_dcr_gw": null,
+      "ob_utility_gw": null,
+      "ob_ci_gw": null,
+      "ob_us_export_gw": null,
+      "ob_execution_timeline": null
     },
     {
       "id": "PREMIERENE",
       "company_name": "Premier Energies",
       "module_gw_live": 11.1,
       "cell_gw_live": 10.6,
-      "cell_gw_uc_planned": "7 GW (Naidupeta)",
+      "cell_gw_uc_planned": "N/A",
       "ingot_wafer_gw": "10 GW planned (Dec 2027)",
-      "bess_gwh_live": "Reorganized under PBTPL sub-holding structure",
+      "bess_gwh_live": 0.0,
       "bess_gwh_target": "Phase 1 Jul 2027",
       "inverter_gw": "Planned",
       "transformer_mva": "Planned",
       "electrolyzer_mw": "N/A",
-      "epc_gwp": "JV formed for renewable EPC",
+      "epc_gwp": "Unverified",
       "ipp_mw": "Unverified",
       "glass_eva_frames": "Al frames planned",
       "order_book_gw": 10.7,
@@ -46,8 +54,16 @@
       "fy26_module_util_pct": 77.0,
       "default_captive_cell_pct": 75.0,
       "default_asp_inr_w": 21.0,
-      "last_verified_date": "2027-01-01",
-      "source_doc": "Premier Energies guidance report, Saur Energy FY26"
+      "last_verified_date": "2026-12-31",
+      "source_doc": "Premier Energies guidance report, Saur Energy FY26",
+      "almm_list1_gw": null,
+      "almm_list2_gw": null,
+      "us_export_pct": null,
+      "ob_dcr_gw": null,
+      "ob_utility_gw": null,
+      "ob_ci_gw": null,
+      "ob_us_export_gw": null,
+      "ob_execution_timeline": null
     },
     {
       "id": "EMMVEE",
@@ -70,7 +86,15 @@
       "default_captive_cell_pct": 45.0,
       "default_asp_inr_w": 20.0,
       "last_verified_date": "2026-12-31",
-      "source_doc": "Saur Energy FY26, JRST Ingot-Wafer tracker"
+      "source_doc": "Saur Energy FY26, JRST Ingot-Wafer tracker",
+      "almm_list1_gw": null,
+      "almm_list2_gw": null,
+      "us_export_pct": null,
+      "ob_dcr_gw": null,
+      "ob_utility_gw": null,
+      "ob_ci_gw": null,
+      "ob_us_export_gw": null,
+      "ob_execution_timeline": null
     },
     {
       "id": "VIKRAMSOLR",
@@ -80,7 +104,7 @@
       "cell_gw_uc_planned": 9.0,
       "ingot_wafer_gw": "9 GW approved (TN, FY29)",
       "bess_gwh_live": "N/A",
-      "bess_gwh_target": "5 GWh (Phase 1 by FY27)",
+      "bess_gwh_target": "Unverified",
       "inverter_gw": "N/A",
       "transformer_mva": "N/A",
       "electrolyzer_mw": "N/A",
@@ -92,8 +116,16 @@
       "fy26_module_util_pct": 75.0,
       "default_captive_cell_pct": 0.0,
       "default_asp_inr_w": 19.8,
-      "last_verified_date": "2027-01-01",
-      "source_doc": "Screener.in, JRST Ingot-Wafer tracker"
+      "last_verified_date": "2026-12-31",
+      "source_doc": "Screener.in, JRST Ingot-Wafer tracker",
+      "almm_list1_gw": null,
+      "almm_list2_gw": null,
+      "us_export_pct": null,
+      "ob_dcr_gw": null,
+      "ob_utility_gw": null,
+      "ob_ci_gw": null,
+      "ob_us_export_gw": null,
+      "ob_execution_timeline": null
     },
     {
       "id": "SAATVIKGL",
@@ -116,7 +148,15 @@
       "default_captive_cell_pct": 10.0,
       "default_asp_inr_w": 19.5,
       "last_verified_date": "2026-12-31",
-      "source_doc": "MOFSL IC Note (Jul 2026)"
+      "source_doc": "MOFSL IC Note (Jul 2026)",
+      "almm_list1_gw": null,
+      "almm_list2_gw": null,
+      "us_export_pct": null,
+      "ob_dcr_gw": null,
+      "ob_utility_gw": null,
+      "ob_ci_gw": null,
+      "ob_us_export_gw": null,
+      "ob_execution_timeline": null
     },
     {
       "id": "WEBELSOLAR",
@@ -139,7 +179,15 @@
       "default_captive_cell_pct": 100.0,
       "default_asp_inr_w": 21.5,
       "last_verified_date": "2026-12-31",
-      "source_doc": "Screener.in (Q2 FY27 cell util 91%)"
+      "source_doc": "Screener.in (Q2 FY27 cell util 91%)",
+      "almm_list1_gw": null,
+      "almm_list2_gw": null,
+      "us_export_pct": null,
+      "ob_dcr_gw": null,
+      "ob_utility_gw": null,
+      "ob_ci_gw": null,
+      "ob_us_export_gw": null,
+      "ob_execution_timeline": null
     },
     {
       "id": "ALPEXSOLAR",
@@ -162,7 +210,15 @@
       "default_captive_cell_pct": 15.0,
       "default_asp_inr_w": 19.5,
       "last_verified_date": "2026-12-31",
-      "source_doc": "Screener.in, public disclosures"
+      "source_doc": "Screener.in, public disclosures",
+      "almm_list1_gw": null,
+      "almm_list2_gw": null,
+      "us_export_pct": null,
+      "ob_dcr_gw": null,
+      "ob_utility_gw": null,
+      "ob_ci_gw": null,
+      "ob_us_export_gw": null,
+      "ob_execution_timeline": null
     },
     {
       "id": "INA",
@@ -185,7 +241,15 @@
       "default_captive_cell_pct": 0.0,
       "default_asp_inr_w": 19.2,
       "last_verified_date": "2026-12-31",
-      "source_doc": "Public disclosures (cell UC in MP)"
+      "source_doc": "Public disclosures (cell UC in MP)",
+      "almm_list1_gw": null,
+      "almm_list2_gw": null,
+      "us_export_pct": null,
+      "ob_dcr_gw": null,
+      "ob_utility_gw": null,
+      "ob_ci_gw": null,
+      "ob_us_export_gw": null,
+      "ob_execution_timeline": null
     },
     {
       "id": "SOLEX",
@@ -208,7 +272,15 @@
       "default_captive_cell_pct": 0.0,
       "default_asp_inr_w": 19.2,
       "last_verified_date": "2026-12-31",
-      "source_doc": "Public disclosures (2.2 GW cells Dec 2027)"
+      "source_doc": "Public disclosures (2.2 GW cells Dec 2027)",
+      "almm_list1_gw": null,
+      "almm_list2_gw": null,
+      "us_export_pct": null,
+      "ob_dcr_gw": null,
+      "ob_utility_gw": null,
+      "ob_ci_gw": null,
+      "ob_us_export_gw": null,
+      "ob_execution_timeline": null
     },
     {
       "id": "BORORENEW",
@@ -231,7 +303,15 @@
       "default_captive_cell_pct": 0.0,
       "default_asp_inr_w": 0.0,
       "last_verified_date": "2026-12-31",
-      "source_doc": "Screener.in (Glass ancillary)"
+      "source_doc": "Screener.in (Glass ancillary)",
+      "almm_list1_gw": null,
+      "almm_list2_gw": null,
+      "us_export_pct": null,
+      "ob_dcr_gw": null,
+      "ob_utility_gw": null,
+      "ob_ci_gw": null,
+      "ob_us_export_gw": null,
+      "ob_execution_timeline": null
     },
     {
       "id": "SWELECTES",
@@ -240,7 +320,15 @@
       "cell_gw_live": null,
       "cell_gw_uc_planned": "Unverified",
       "bess_gwh_live": null,
-      "last_verified_date": "Pending Filing"
+      "last_verified_date": "Pending Filing",
+      "almm_list1_gw": null,
+      "almm_list2_gw": null,
+      "us_export_pct": null,
+      "ob_dcr_gw": null,
+      "ob_utility_gw": null,
+      "ob_ci_gw": null,
+      "ob_us_export_gw": null,
+      "ob_execution_timeline": null
     },
     {
       "id": "UTLSOLAR",
@@ -249,7 +337,15 @@
       "cell_gw_live": null,
       "cell_gw_uc_planned": "Unverified",
       "bess_gwh_live": null,
-      "last_verified_date": "Pending Filing"
+      "last_verified_date": "Pending Filing",
+      "almm_list1_gw": null,
+      "almm_list2_gw": null,
+      "us_export_pct": null,
+      "ob_dcr_gw": null,
+      "ob_utility_gw": null,
+      "ob_ci_gw": null,
+      "ob_us_export_gw": null,
+      "ob_execution_timeline": null
     },
     {
       "id": "TATAPOWER",
@@ -258,7 +354,15 @@
       "cell_gw_live": null,
       "cell_gw_uc_planned": "Unverified",
       "bess_gwh_live": null,
-      "last_verified_date": "Pending Filing"
+      "last_verified_date": "Pending Filing",
+      "almm_list1_gw": null,
+      "almm_list2_gw": null,
+      "us_export_pct": null,
+      "ob_dcr_gw": null,
+      "ob_utility_gw": null,
+      "ob_ci_gw": null,
+      "ob_us_export_gw": null,
+      "ob_execution_timeline": null
     },
     {
       "id": "RELIANCE",
@@ -267,7 +371,15 @@
       "cell_gw_live": null,
       "cell_gw_uc_planned": "Unverified",
       "bess_gwh_live": null,
-      "last_verified_date": "Pending Filing"
+      "last_verified_date": "Pending Filing",
+      "almm_list1_gw": null,
+      "almm_list2_gw": null,
+      "us_export_pct": null,
+      "ob_dcr_gw": null,
+      "ob_utility_gw": null,
+      "ob_ci_gw": null,
+      "ob_us_export_gw": null,
+      "ob_execution_timeline": null
     }
   ],
   "ipp": [

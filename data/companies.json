@@ -454,5 +454,29 @@
     "bucket": "Diversified Giants",
     "in_house_mfg": "N/A (Utility / Generation)",
     "symbol": "NTPC"
+  },
+  {
+    "id": "POWERINDIA",
+    "name": "Hitachi Energy India Ltd",
+    "ticker": "POWERINDIA.NS",
+    "layer": "Grid & Transformers",
+    "sub_sector": "HVDC / Grid & Transformers",
+    "price_only": true,
+    "core_solar": false,
+    "note": "Price-only T&D / grid-evacuation benchmark (HVDC, EHV transformers).",
+    "ticker_yf": "POWERINDIA.NS",
+    "bucket": "Grid & Transformers"
+  },
+  {
+    "id": "GEVT&D",
+    "name": "GE Vernova T&D India Ltd",
+    "ticker": "GVT&D.NS",
+    "layer": "Grid & Transformers",
+    "sub_sector": "EHV / Grid & Transformers",
+    "price_only": true,
+    "core_solar": false,
+    "note": "Price-only T&D / grid-evacuation benchmark (substations, EHV switchgear).",
+    "ticker_yf": "GVT&D.NS",
+    "bucket": "Grid & Transformers"
   }
 ]

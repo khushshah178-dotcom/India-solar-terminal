@@ -183,7 +183,8 @@
         "note": "Renewable equipment IGST reduced from 12% to 5%.",
         "date_type": "Announcement"
       }
-    ]
+    ],
+    "notes": "Note: IGST reduction to 5% is a domestic GST change, separate from BCD + AIDC customs duties."
   },
   {
     "date": "2019-02-19",
@@ -399,7 +400,8 @@
         "note": "Export-heavy players reported US order book rationalization.",
         "date_type": "Announcement"
       }
-    ]
+    ],
+    "pressured_note": "WAAREEENER: US order book reduced (24% → 7–8% export share); local Texas module facility partially offsets tariff exposure."
   },
   {
     "date": "2026-03-18",
