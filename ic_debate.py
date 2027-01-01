@@ -61,26 +61,6 @@ def _call_gemini(prompt: str, api_key: str, model: str = DEFAULT_MODEL) -> str:
     return resp.text or ""
 
 
-def ask_copilot(question: str, company_id: str = "ALL", api_key: str | None = None, model: str = DEFAULT_MODEL) -> str:
-    api_key = api_key or os.getenv("GEMINI_API_KEY", "")
-    if not api_key:
-        return "Add your `GEMINI_API_KEY` in the sidebar or Streamlit Secrets to run the grounded Sector Copilot."
-    pack = _build_evidence_pack(question, company_id=company_id)
-    prompt = f"""
-You are the Grounded India Solar Sector Copilot.
-Answer the user's question STRICTLY using the EVIDENCE PACK below.
-- Do NOT invent numbers, dates, or forecasts missing from the pack.
-- Cite every key claim inline as [Source | Period | Page] or [JSON table name].
-- If the evidence pack lacks the answer, say exactly what filing/paper needs to be uploaded.
-
-QUESTION: {question}
-
-EVIDENCE PACK:
-{json.dumps(pack, indent=2, ensure_ascii=False)[:90000]}
-"""
-    return _call_gemini(prompt, api_key=api_key, model=model)
-
-
 def run_ic_debate(topic: str, company_id: str = "ALL", api_key: str | None = None, model: str = DEFAULT_MODEL) -> dict[str, str]:
     """Runs a 3-role Investment Committee debate: Bull Analyst -> Bear/Forensic Analyst -> CIO Synthesizer."""
     api_key = api_key or os.getenv("GEMINI_API_KEY", "")
@@ -134,3 +114,30 @@ EVIDENCE PACK:
 """
     cio_memo = _call_gemini(cio_prompt, api_key=api_key, model=model)
     return {"bull": bull_memo, "bear": bear_memo, "cio": cio_memo}
+
+
+def _format_financials_and_ar_context(company_id: str | None = None) -> str:
+    """Pulls live structured INR Cr financials & 4-pass AR deep red flags into the IC/CIO Debate."""
+    lines: list[str] = []
+    try:
+        from memory_store import get_financials_extracted, get_ar_deep
+        fins = get_financials_extracted(company_id=company_id or "ALL")
+        if fins:
+            lines.append("STRUCTURED AUDITED FINANCIALS (INR Cr, 0% AI):")
+            for r in fins[:12]:
+                lines.append(
+                    f"  - {r.get('company_id')} {r.get('period')} [{r.get('basis','?')}]: "
+                    f"Rev={r.get('revenue_cr')} Cr | OpEBITDA={r.get('op_ebitda_cr')} Cr ({r.get('ebitda_margin_pct')}%) | "
+                    f"PAT={r.get('pat_cr')} Cr | NetDebt/EBITDA={r.get('net_debt_ebitda')} | Check={r.get('identity_status')}"
+                )
+        if company_id and company_id != "ALL":
+            ar = get_ar_deep(company_id)
+            if ar and ar.get("pass1_meta_audit"):
+                p1 = ar["pass1_meta_audit"]
+                p4 = ar.get("pass4_ops_brsr") or {}
+                lines.append(f"ANNUAL REPORT DEEP SUMMARY ({company_id} {ar.get('fy')}):")
+                lines.append(f"  - Auditor Opinion: {p1.get('opinion_type','[NR]')} | Subsequent Events: {str(p1.get('subsequent_events',''))[:180]}")
+                lines.append(f"  - Critical [NR] Gaps: {', '.join(str(x) for x in (p4.get('critical_nr_gaps') or [])[:6])}")
+    except Exception:
+        pass
+    return "\n".join(lines)

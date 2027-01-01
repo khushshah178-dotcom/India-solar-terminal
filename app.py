@@ -52,8 +52,29 @@ from memory_store import (
     query_topic_entries,
     search_memory,
 )
-from nse_fetcher import download_nse_pdf, fetch_nse_announcements, validate_pdf_document
+import uuid as _uuid
+from nse_fetcher import detect_doc_type_and_fy, download_nse_pdf, fetch_nse_announcements, validate_pdf_document
 from github_sync import is_github_sync_configured, sync_data_files_to_github
+from ar_deep_extractor import run_ar_4pass_extraction
+from ar_formulas import build_ar_excel_bytes, build_ar_scorecard, compute_year_ratios, run_tie_outs_and_traps
+from ui_v19_panels import (
+    append_price_benchmark,
+    lookup_live_current_value,
+    render_ar_deep_tab_section,
+    render_coverage_snapshot,
+    render_major_moves_strip,
+    render_price_benchmarks_panel,
+    render_qoq_financial_charts,
+    render_revert_applied_control,
+    render_saved_data_manager,
+    transcribe_voice_if_provided,
+)
+from memory_store import (
+    delete_document_and_claims,
+    get_ar_deep,
+    get_coverage_matrix,
+    list_ar_deep,
+)
 from policy_discovery import scan_policy_announcements
 from memory_store import (
     build_cross_tab_diagnosis, delete_document_records, ensure_v18_schema,
@@ -190,7 +211,30 @@ st.markdown(
 
     button[data-baseweb="tab"] { font-size: 13px !important; font-weight: 600 !important; padding: 8px 12px !important; color: #334155 !important; }
     button[data-baseweb="tab"][aria-selected="true"] { color: #0284c7 !important; }
-    </style>
+    
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+html, body, [class*="css"] { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important; }
+.stApp { background: #f8fafc !important; }
+.mono, td, .stMetricValue, [data-testid="stMetricValue"] { font-family: 'JetBrains Mono', monospace !important; font-variant-numeric: tabular-nums; }
+@keyframes fadeUpSoft { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.25); } }
+.pulse-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; animation: pulseDot 1.8s infinite; vertical-align: middle; }
+.pulse-green { background: #10b981; }
+.pulse-amber { background: #f59e0b; }
+.dark-card { background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 12px !important; box-shadow: 0 1px 3px rgba(15,23,42,0.04) !important; transition: transform 0.16s ease, box-shadow 0.16s ease; animation: fadeUpSoft 0.25s ease; }
+.dark-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,23,42,0.07) !important; }
+/* Tone down loud bright-blue default multiselect chips into sleek slate pills */
+span[data-baseweb="tag"] { background-color: #e2e8f0 !important; color: #0f172a !important; border-radius: 6px !important; border: 1px solid #cbd5e1 !important; font-weight: 500 !important; }
+span[data-baseweb="tag"] svg { fill: #475569 !important; }
+/* Sleek pill tab bar */
+button[data-baseweb="tab"] { font-size: 13px !important; font-weight: 600 !important; padding: 6px 12px !important; border-radius: 8px !important; color: #475569 !important; }
+button[data-baseweb="tab"][aria-selected="true"] { background: #0f172a !important; color: #f8fafc !important; }
+div[data-baseweb="tab-highlight"] { display: none !important; }
+.kpi-strip { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 14px 0; }
+.kpi-chip { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 14px; font-size: 12px; color: #475569; box-shadow: 0 1px 2px rgba(15,23,42,0.03); }
+.kpi-chip b { color: #0f172a; font-family: 'JetBrains Mono', monospace; font-size: 13px; margin-left: 4px; }
+
+</style>
     """,
     unsafe_allow_html=True,
 )
@@ -531,9 +575,9 @@ with st.sidebar:
     st.markdown("### ☀️ India Solar Terminal")
     _unsynced = st.session_state.get("unsynced_changes", 0)
     if _unsynced > 0:
-        st.markdown(f"<span class='pill pill-amber'>🟡 {_unsynced} Unsynced Change(s)</span>", unsafe_allow_html=True)
+        st.markdown(f"<span class='pill pill-amber'><span class='pulse-dot pulse-amber'></span>{_unsynced} Unsynced</span>", unsafe_allow_html=True)
     else:
-        st.markdown("<span class='pill pill-green'>🟢 All Synced (Session)</span>", unsafe_allow_html=True)
+        st.markdown("<span class='pill pill-green'><span class='pulse-dot pulse-green'></span>All Synced</span>", unsafe_allow_html=True)
     if st.button("🟢 SYNC CHANGES TO GITHUB", key="sb_gh_sync", use_container_width=True):
         _sr = sync_data_files_to_github()
         if _sr["ok"]:
@@ -541,7 +585,7 @@ with st.sidebar:
             st.success(_sr["message"])
         else:
             st.warning(_sr["message"])
-    st.caption("v1.7 · 32-Stock Universe · Institutional AI Desk")
+    st.caption("v1.9 · 32-Stock Universe · Institutional AI Desk")
 
     gemini_model = st.selectbox(
         "Gemini Model",
@@ -577,17 +621,18 @@ with st.sidebar:
     )
 
 # --- Header ---
-st.markdown("## India Solar Intelligence Terminal <span class='pill pill-blue'>v1.8 LIVE</span>", unsafe_allow_html=True)
+st.markdown("## India Solar Intelligence Terminal <span class='pill pill-blue'>v1.9 LIVE</span>", unsafe_allow_html=True)
 
 tabs = st.tabs([
-    "1. Overview & Value Chain",
-    "2. Desk Brief & Pulse",
-    "3. Prices & FY28E EBITDA",
-    "4. Policy & Schemes",
-    "5. Earnings & Concall Brain",
-    "6. Sector Pulse & Deep-Dive",
-    "7. Research Lab & CIO",
-    "8. Data Inbox & Signals",
+    "1. Overview",
+    "2. Desk Brief",
+    "3. Prices",
+    "4. Policy",
+    "5. Concalls",
+    "6. Financials & AR",
+    "7. Sector Pulse",
+    "8. Research & CIO",
+    "9. Data Inbox",
 ])
 
 # ==============================================================================
@@ -632,7 +677,8 @@ with tabs[0]:
         c1, c2, c3 = st.columns([1.8, 1.8, 0.85])
         q_mfg = c1.text_input("Search manufacturer / vertical", key="mfg_search", placeholder="e.g. Waaree, BESS, Unverified")
         all_mfg_cols = list(mfg_df.columns)
-        sel_mfg_cols = c2.multiselect("Show Columns", options=all_mfg_cols, default=all_mfg_cols, key="mfg_cols_pick")
+        with c2.popover("⚙️ Columns"):
+            sel_mfg_cols = st.multiselect("Visible Columns", options=all_mfg_cols, default=all_mfg_cols, key="mfg_cols_pick")
         if q_mfg.strip():
             mask = mfg_df.astype(str).apply(lambda s: s.str.contains(q_mfg.strip(), case=False, na=False)).any(axis=1)
             mfg_df = mfg_df[mask]
@@ -1050,7 +1096,8 @@ with tabs[1]:
         q_lb = sc1.text_input("Search ticker or company", key="lb_search", placeholder="e.g. WAAREE, EPC, KPI")
         if not lb_df.empty:
             all_lb_cols = list(lb_df.columns)
-            sel_lb_cols = sc2.multiselect("Show Columns", options=all_lb_cols, default=all_lb_cols, key="lb_cols_pick")
+            with sc2.popover("⚙️ Columns"):
+                sel_lb_cols = st.multiselect("Visible Columns", options=all_lb_cols, default=all_lb_cols, key="lb_cols_pick")
             if q_lb.strip():
                 mask = lb_df.astype(str).apply(lambda col: col.str.contains(q_lb.strip(), case=False, na=False)).any(axis=1)
                 lb_df = lb_df[mask]
@@ -1355,12 +1402,14 @@ with tabs[2]:
 # ==============================================================================
 # TAB 4: POLICY & SCHEMES INTELLIGENCE DESK
 # ==============================================================================
+    render_price_benchmarks_panel()
+
 with tabs[3]:
     st.markdown("### Policy, Schemes & Regulatory Intelligence Desk")
     src_caption("**Official Sources:** MNRE, PIB, CBIC (Union Budget 2025-26), Rajya Sabha replies & Energy Solutions Intelligence (Dec 2026)")
 
     # BLOCK 1: Live Policy News Strip with Date Filter & Newest-First Sort
-    with st.expander("📡 Live Policy News Radar (Google News RSS — Auto-Refresh 30 min · Send to Tab 8 Inbox)", expanded=True):
+    with st.expander("📡 Live Policy News Radar (Google News RSS — Auto-Refresh 30 min · Send to Tab 9 Inbox)", expanded=True):
         rc1, rc2 = st.columns([2.2, 1])
         rss_topic = rc1.selectbox(
             "Track Policy Keyword",
@@ -1418,7 +1467,7 @@ with tabs[3]:
                     })
                     save_json("pending_updates.json", p_live)
                     append_changelog("STAGE_POLICY_NEWS", "pending_updates.json", "POLICY", f"Staged news item: {it['title'][:60]}")
-                    st.toast("Sent to Tab 8: Data Inbox!")
+                    st.toast("Sent to Tab 9: Data Inbox!")
                     st.rerun()
         else:
             st.caption("No live RSS items returned for this window. Try expanding to Last 30 Days or Last 90 Days.")
@@ -1536,7 +1585,17 @@ with tabs[3]:
                                 if pd.notna(_pb) and _pb > 0 and pd.notna(_pe):
                                     vals.append((_pe / _pb - 1.0) * 100.0)
                             return (sum(vals) / len(vals)) if vals else None
-                        _pre5 = _avg_ret(_bi - 5)
+                        def _pre5_ret(_base_i: int, _look_i: int) -> float | None:
+                            if _look_i < 0 or _base_i < 0 or _look_i >= len(shdf_all):
+                                return None
+                            vals = []
+                            for _tk in _tks:
+                                _p_early = shdf_all[_tk].iloc[_look_i]
+                                _p_base = shdf_all[_tk].iloc[_base_i]
+                                if pd.notna(_p_early) and _p_early > 0 and pd.notna(_p_base):
+                                    vals.append((_p_base / _p_early - 1.0) * 100.0)
+                            return (sum(vals) / len(vals)) if vals else None
+                        _pre5 = _pre5_ret(_bi, _bi - 5)
                         _d0 = _avg_ret(_t0i)
                         _w1 = _avg_ret(_t0i + 5)
                         _m1 = _avg_ret(_t0i + 21)
@@ -1650,6 +1709,8 @@ with tabs[3]:
         else:
             st.info("Run **Daily Solar Market Update** GitHub Action once to generate `data/prices_history_stocks.csv`.")
 
+    if 'sum_rows' in locals() and sum_rows:
+        render_major_moves_strip(sum_rows)
     st.markdown("#### Cross-Tab Policy AI Analyst (Full-Width Brief)")
     with st.container(border=True):
         st.caption("Grounded in Live Terminal Context — spot prices, capacities, concalls & policy rules")
@@ -1666,6 +1727,9 @@ with tabs[3]:
                 st.session_state["pol_autorun"] = True
 
         pol_followup = st.text_input("Optional follow-up question", placeholder="e.g. How does this impact DCR module spreads vs exports?", key="pol_followup_q")
+        _pol_voice = transcribe_voice_if_provided(get_api_key(), gemini_model, "pol_voice_in", "🎙️ Speak policy question")
+        if _pol_voice and not locals().get("pol_q"):
+            pol_q = _pol_voice
         run_pol_ai = st.button("🧠 Analyze Scheme Impact", key="pol_ai_btn", type="primary") or st.session_state.pop("pol_autorun", False)
         if run_pol_ai:
             api_key = get_api_key()
@@ -1739,6 +1803,7 @@ with tabs[3]:
 # TAB 5: EARNINGS & CROSS-SECTOR CONCALL BRAIN (2-MODE: CONCALLS | FINANCIALS)
 # ==============================================================================
 with tabs[4]:
+    render_coverage_snapshot(companies, key_prefix='t5_cov')
     t5_mode = st.radio(
         "Tab 5 Mode",
         ["Concalls & Guidance", "Financials (Reg 33 & Annual Report)"],
@@ -1883,8 +1948,8 @@ with tabs[4]:
                                     reconcile_guidance_vs_actuals(api_key, cid, model_name=gemini_model)
                                     reconcile_promises_with_evidence(api_key, cid, model_name=gemini_model)
                                     logs.append(f"🔄 **{cid} {p_lbl}**: Auto-reconciled FY guidance & promises.")
-                                except Exception:
-                                    pass
+                                except Exception as _rec_ex:
+                                    logs.append(f"ℹ️ **{cid} {p_lbl}**: Auto-reconcile note ({_rec_ex}).")
                             ok = True
                             break
                         except Exception as ex:
@@ -1950,7 +2015,7 @@ with tabs[4]:
                         ar_note = f" (Smart AR Filter: {res['ar_pages_filtered']} key pages)" if res.get("ar_pages_filtered") else ""
                         st.session_state["last_ingest_banner"] = (
                             f"Done! {res['pages']} pages{ar_note} · **{res['topics_logged']}** rubric topics saved · "
-                            f"Staged **{res['staged_proposals']}** updates & **{res['staged_contradictions']}** contradictions in **Tab 8: Data Inbox**."
+                            f"Staged **{res['staged_proposals']}** updates & **{res['staged_contradictions']}** contradictions in **Tab 9: Data Inbox**."
                         )
                         st.session_state["unsynced_changes"] = st.session_state.get("unsynced_changes", 0) + 1
                         st.session_state["last_ingest_summary"] = clean_ai_markdown(res["analysis"].get("executive_summary", ""))
@@ -2115,7 +2180,7 @@ with tabs[4]:
                 with st.spinner(f"Reconciling open guidance against actuals for {sel_co_id}..."):
                     try:
                         rec_res = reconcile_guidance_vs_actuals(api_key, sel_co_id, model_name=gemini_model)
-                        st.success(f"Reconciled {rec_res.get('updated', 0)} item(s)!")
+                        st.success(f"Reconciled {rec_res if isinstance(rec_res, int) else rec_res.get('updated', 0)} item(s)!")
                         st.rerun()
                     except Exception as ex:
                         st.error(f"Reconciliation failed: {ex}")
@@ -2157,6 +2222,54 @@ with tabs[4]:
 # TAB 6: SECTOR PULSE & COMPANY DEEP-DIVE
 # ==============================================================================
 with tabs[5]:
+    st.markdown("### Financials & Institutional 4-Pass Annual Report Engine")
+    st.caption("Dedicated tab for **Reg 33 Quarterly Results (PDF Vision)** and **4-Pass Annual Reports** (`data/ar_extraction_rules.md` — verbatim rules, 0% AI math, 3 Tie-Outs, 6 Traps).")
+    _f_cos = [f"{c['id']} — {c['name']}" for c in companies]
+    _fc1, _fc2, _fc3 = st.columns([2.2, 1.0, 1.2])
+    _f_sel_lbl = _fc1.selectbox("Company", _f_cos, key="t6f_co")
+    _f_co_id = _f_sel_lbl.split(" — ")[0]
+    _f_fy = _fc2.selectbox("FY", ["FY27", "FY26", "FY25", "FY24", "FY23"], index=1, key="t6f_fy")
+    _f_dtype = _fc3.selectbox("Filing Type", ["annual_report", "reg33_result"], format_func=lambda x: "Annual Report" if x == "annual_report" else "Reg 33 Result", key="t6f_dtype")
+
+    # Quick Upload with automatic cover-page type/FY detector!
+    with st.expander("📤 Upload Reg 33 or Annual Report PDF (Auto-Detects Type & FY)", expanded=False):
+        _f_up = st.file_uploader("Upload PDF", type=["pdf"], key="t6f_up")
+        if _f_up is not None:
+            _fb = _f_up.getvalue()
+            _det = detect_doc_type_and_fy(_fb, _f_up.name)
+            if _det.get("detected_type") and _det["detected_type"] != _f_dtype:
+                st.warning(f"⚠️ Cover page looks like **`{_det['detected_type']}`** ({_det.get('page_count',0)}p, FY: `{_det.get('detected_fy') or '?'}`), not `{_f_dtype}`. Double-check the Filing Type dropdown above before running!")
+            _f_q = "FY" if _f_dtype == "annual_report" else st.selectbox("Quarter", ["Q1", "Q2", "Q3", "Q4"], key="t6f_q")
+            if st.button("⚡ Save & Extract Filing", type="primary", key="t6f_save_btn"):
+                _ak = get_api_key()
+                if not _ak:
+                    st.error("Add Gemini API Key in sidebar or Secrets first.")
+                else:
+                    with st.spinner(f"Extracting {_f_co_id} {_f_q} {_f_fy} ({_f_dtype})..."):
+                        try:
+                            _res = ingest_company_document(
+                                api_key=_ak,
+                                pdf_bytes=_fb,
+                                filename=_f_up.name,
+                                company_id=_f_co_id,
+                                quarter=_f_fy if _f_q == "FY" else f"{_f_q} {_f_fy}",
+                                doc_type=_f_dtype,
+                                model_name=gemini_model,
+                            )
+                            st.session_state["unsynced_changes"] = st.session_state.get("unsynced_changes", 0) + 1
+                            st.success(f"Saved {_res.get('pages', 0)} pages · {_res.get('topics_logged', 0)} rubric topics!")
+                            st.rerun()
+                        except Exception as _fex:
+                            st.error(f"Extraction error: {_fex}")
+
+    st.markdown(f"#### Structured Quarterly / Annual Trends — {_f_co_id}")
+    _fins_t6 = get_financials_extracted(company_id=_f_co_id)
+    render_qoq_financial_charts(_fins_t6, _f_co_id)
+
+    st.markdown("")
+    render_ar_deep_tab_section(_f_co_id, get_api_key(), gemini_model)
+
+with tabs[6]:
     t6_mode = st.radio("Mode", ["Sector Earnings Pulse", "Company Deep-Dive"], horizontal=True, key="t6_mode")
 
     if t6_mode == "Sector Earnings Pulse":
@@ -2397,7 +2510,7 @@ with tabs[5]:
 # ==============================================================================
 # TAB 7: RESEARCH LAB & MULTI-AGENT CIO
 # ==============================================================================
-with tabs[6]:
+with tabs[7]:
     r_left, r_right = st.columns([1.15, 1])
     with r_left:
         st.markdown("### Permanent Solar Research Paper Memory")
@@ -2486,7 +2599,7 @@ with tabs[6]:
 # ==============================================================================
 # TAB 8: UNIFIED DATA INBOX & GATEKEEPER
 # ==============================================================================
-with tabs[7]:
+with tabs[8]:
     st.markdown("### Data Inbox & Signals (Unified Human-in-the-Loop Gatekeeper)")
     src_caption("**Zero-Deletion Governance:** All signals from Tabs 3, 4, 5 & 7 land here first. Approve to commit live to `capacity_gw.json`, `policy_events.json` or `demand_supply_bridge.json`!")
 
@@ -2574,8 +2687,19 @@ with tabs[7]:
 
     pending_props = [p for p in props if p.get("status") == "PENDING" and matches_filter(p, "CAPACITY_UPDATE")]
     st.markdown(f"#### 1. Proposed Updates & Signals ({len(pending_props)} Shown / {sum(1 for p in props if p.get('status')=='PENDING')} Total Pending)")
+    _pending_pds = [p for p in pending_props if p.get("item_type") == "PRICE_DISCLOSURE"]
+    if _pending_pds:
+        if st.button(f"➕ Bulk Add All {len(_pending_pds)} Price Benchmarks to Tab 3 (Keep Existing Values)", key="bulk_add_bm_btn"):
+            for _bp in _pending_pds:
+                append_price_benchmark(_bp)
+                _bp["status"] = "APPROVED"
+            save_json("pending_updates.json", pending_db)
+            st.session_state["unsynced_changes"] = st.session_state.get("unsynced_changes", 0) + len(_pending_pds)
+            st.success(f"Added {len(_pending_pds)} benchmarks to Tab 3! Click Sync in sidebar.")
+            st.rerun()
+
     if pending_props:
-        for p in pending_props:
+        for _p_idx, p in enumerate(pending_props):
             pc1, pc2, pc3 = st.columns([3.5, 0.9, 0.7])
             prio = p.get("priority", "MEDIUM")
             prio_cls = "pill-red" if prio == "HIGH" else ("pill-amber" if prio == "MEDIUM" else "pill-slate")
@@ -2585,11 +2709,11 @@ with tabs[7]:
                 f"<span class='pill pill-blue'>{p.get('item_type','CAPACITY_UPDATE')}</span>"
                 f"<span class='pill {prio_cls}'>{prio}</span> "
                 f"<b>{p.get('entity_id')} · {p.get('field')}</b>: "
-                f"<span class='amb'>{p.get('current_value')}</span> &rarr; <span class='pos'>{p.get('proposed_value')}</span><br>"
+                f"<span class='amb'>{lookup_live_current_value(p)}</span> &rarr; <span class='pos'>{p.get('proposed_value')}</span><br>"
                 f"<span style='font-size:11px; color:#475569;'>{p.get('citation','')} {p.get('note','')}</span></div>",
                 unsafe_allow_html=True,
             )
-            if pc2.button("Approve & Apply", key=f"app_{p['id']}"):
+            if pc2.button("Approve & Apply", key=f"app_{_p_idx}_{p['id']}"):
                 tgt = p.get("target_file")
                 if tgt == "capacity_gw.json":
                     cap_live = load_json("capacity_gw.json", {"manufacturing": [], "ipp": []})
@@ -2654,7 +2778,15 @@ with tabs[7]:
                 append_changelog("APPROVE_UPDATE", tgt or "", p.get("entity_id", ""), f"{p.get('field')}: {p.get('current_value')} -> {p.get('proposed_value')}")
                 st.success("Applied & logged permanently!")
                 st.rerun()
-            if pc3.button("Dismiss", key=f"dis_{p['id']}"):
+            if p.get("item_type") == "PRICE_DISCLOSURE":
+                if pc3.button("➕ Add Benchmark", key=f"bm_{_p_idx}_{p['id']}"):
+                    append_price_benchmark(p)
+                    p["status"] = "APPROVED"
+                    save_json("pending_updates.json", pending_db)
+                    st.session_state["unsynced_changes"] = st.session_state.get("unsynced_changes", 0) + 1
+                    st.toast("Added to Tab 3 Price Benchmarks!")
+                    st.rerun()
+            if pc3.button("Dismiss", key=f"dis_{_p_idx}_{p['id']}"):
                 p["status"] = "DISMISSED"
                 save_json("pending_updates.json", pending_db)
                 st.rerun()
@@ -2743,3 +2875,5 @@ with tabs[7]:
     st.markdown("#### 5. Permanent Audit Trail — What Changed Recently (`changelog.json`)")
     if changelog:
         st.dataframe(pd.DataFrame(changelog).iloc[::-1], use_container_width=True, hide_index=True)
+    render_revert_applied_control()
+    render_saved_data_manager()

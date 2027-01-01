@@ -9,6 +9,7 @@ Upgrades vs v1.3:
 """
 
 from __future__ import annotations
+import uuid
 
 import json
 import re
@@ -198,7 +199,9 @@ def ingest_company_document(
     pages = extract_pdf_pages(pdf_bytes)
     doc_id = f"{company_id}_{period}_{doc_type}_{re.sub(r'[^a-zA-Z0-9]+', '_', title)[:24]}"
     total_chars = sum(len(t.strip()) for _, t in pages)
-    scanned_fallback = total_chars < 300
+    _low_pg = sum(1 for _, _t in pages if len((_t or '').strip()) < 100)
+    _hybrid_scanned = bool(pages) and _low_pg >= max(2, int(len(pages) * 0.25))
+    scanned_fallback = (total_chars < 300) or _hybrid_scanned or (doc_type == 'reg33_result')
 
     chunk_count = 0 if scanned_fallback else index_document(
         doc_id=doc_id,
@@ -213,7 +216,7 @@ def ingest_company_document(
     used_pages = pages
     ar_filtered = False
     if not scanned_fallback and doc_type == "annual_report" and len(pages) > 30:
-        used_pages = _select_relevant_ar_pages(pages, max_pages=18)
+        used_pages = _select_relevant_ar_pages(pages, max_pages=48)
         ar_filtered = True
 
     thesis_db = _load_json(THESIS_FILE, {"companies": {}})
@@ -378,10 +381,19 @@ Return STRICT JSON with this exact schema:
         from memory_store import save_financials_extracted as _save_fin, set_document_hash as _set_hash
         _set_hash(doc_id, _hl.sha256(pdf_bytes).hexdigest())
         fin_obj = parsed.get("financials_extracted")
+        from memory_store import set_document_quality_flag as _set_qf
+        if total_chars < 300:
+            _set_qf(doc_id, "SCANNED")
         if doc_type in ("annual_report", "reg33_result") and isinstance(fin_obj, dict):
             _id_stat, _id_note = _save_fin(doc_id=doc_id, company_id=company_id, period=period, doc_type=doc_type, data=fin_obj)
-    except Exception:
-        pass
+            if fin_obj.get("revenue") is None:
+                _set_qf(doc_id, "EMPTY_FINANCIALS")
+            else:
+                _set_qf(doc_id, "OK")
+        elif total_chars >= 300:
+            _set_qf(doc_id, "OK")
+    except Exception as _fin_exc:
+        print(f"[v1.9 WARN] save_financials_extracted/quality_flag error for {doc_id}: {_fin_exc}")
     promises_saved = save_management_promises(
         doc_id=doc_id,
         company_id=company_id,
@@ -443,7 +455,7 @@ Return STRICT JSON with this exact schema:
     proposals = []
     for p in parsed.get("proposed_db_updates") or []:
         proposals.append({
-            "id": f"prop_{doc_id}_{len(proposals)+1}",
+            "id": f"prop_{doc_id}_{len(proposals)+1}_{uuid.uuid4().hex[:6]}",
             "created_at_ist": _now_ist(),
             "quarter": period,
             "origin_tab": "Tab 5",
@@ -455,7 +467,7 @@ Return STRICT JSON with this exact schema:
     for cap in parsed.get("new_capacity_detected") or []:
         if cap.get("field") and cap.get("new_value") is not None:
             proposals.append({
-                "id": f"cap_{doc_id}_{len(proposals)+1}",
+                "id": f"cap_{doc_id}_{len(proposals)+1}_{uuid.uuid4().hex[:6]}",
                 "created_at_ist": _now_ist(),
                 "quarter": period,
                 "origin_tab": "Tab 5",
@@ -473,7 +485,7 @@ Return STRICT JSON with this exact schema:
     for dp in parsed.get("disclosed_prices") or []:
         if dp.get("item") and dp.get("price"):
             proposals.append({
-                "id": f"prc_{doc_id}_{len(proposals)+1}",
+                "id": f"prc_{doc_id}_{len(proposals)+1}_{uuid.uuid4().hex[:6]}",
                 "created_at_ist": _now_ist(),
                 "quarter": period,
                 "origin_tab": "Tab 5",
@@ -496,7 +508,7 @@ Return STRICT JSON with this exact schema:
             fval = fx.get(fkey)
             if fval is not None and str(fval).strip() != "" and str(fval).lower() != "null":
                 proposals.append({
-                    "id": f"for_{doc_id}_{fkey}",
+                    "id": f"for_{doc_id}_{fkey}_{uuid.uuid4().hex[:6]}",
                     "created_at_ist": _now_ist(),
                     "quarter": period,
                     "origin_tab": "Tab 5",
@@ -514,7 +526,7 @@ Return STRICT JSON with this exact schema:
 
     contradictions = [
         {
-            "id": f"con_{doc_id}_{i+1}",
+            "id": f"con_{doc_id}_{i+1}_{uuid.uuid4().hex[:6]}",
             "created_at_ist": _now_ist(),
             "origin_tab": "Tab 5",
             "item_type": "CONTRADICTION",
@@ -528,7 +540,7 @@ Return STRICT JSON with this exact schema:
     ]
     charts = [
         {
-            "id": f"cht_{doc_id}_{i+1}",
+            "id": f"cht_{doc_id}_{i+1}_{uuid.uuid4().hex[:6]}",
             "created_at_ist": _now_ist(),
             "origin_tab": "Tab 5",
             "item_type": "CHART_IDEA",
@@ -670,7 +682,7 @@ Return STRICT JSON:
 
     proposals = [
         {
-            "id": f"ppr_{doc_id}_{i+1}",
+            "id": f"ppr_{doc_id}_{i+1}_{uuid.uuid4().hex[:6]}",
             "created_at_ist": _now_ist(),
             "origin_tab": "Tab 7",
             "item_type": "CAPACITY_UPDATE",
@@ -682,7 +694,7 @@ Return STRICT JSON:
     ]
     contradictions = [
         {
-            "id": f"con_{doc_id}_{i+1}",
+            "id": f"con_{doc_id}_{i+1}_{uuid.uuid4().hex[:6]}",
             "created_at_ist": _now_ist(),
             "origin_tab": "Tab 7",
             "item_type": "CONTRADICTION",
@@ -696,7 +708,7 @@ Return STRICT JSON:
     ]
     charts = [
         {
-            "id": f"chp_{doc_id}_{i+1}",
+            "id": f"chp_{doc_id}_{i+1}_{uuid.uuid4().hex[:6]}",
             "created_at_ist": _now_ist(),
             "origin_tab": "Tab 7",
             "item_type": "CHART_IDEA",
@@ -724,69 +736,6 @@ Return STRICT JSON:
         "charts_suggested": len(charts),
         "summary": parsed.get("summary", ""),
     }
-
-def answer_concall_question(
-    api_key: str,
-    company_id: str,
-    question: str,
-    model_name: str = "gemini-3.5-flash-lite",
-) -> str:
-    """Grounded Q&A analyst over saved FTS5 full-page transcripts + deep notes + promises."""
-    scope = None if company_id == "ALL" else company_id
-    fts_hits = search_memory(question, company_id=scope, limit=10)
-    topics = query_topic_entries(company_id=scope)[:24]
-    deep_notes = get_filing_deep_notes(company_id=scope)[:8]
-    promises = get_management_promises(company_id=scope)[:20]
-
-    if not fts_hits and not topics and not deep_notes:
-        return (
-            f"No ingested filings found yet for **{company_id}** in `solar_memory.db`. "
-            "Upload or auto-fetch at least one transcript / Reg 33 / Annual Report in Tab 5 first!"
-        )
-
-    chunks_ctx = "\n\n".join(
-        f"[{h['company_id']} | {h['period']} | {h['doc_type']} | Page {h['page_num']}]\n{h['content'][:950]}"
-        for h in fts_hits
-    )
-    deep_ctx = "\n".join(
-        f"- {d['company_id']} {d['quarter']} ({d['doc_type']}) [{d['direction_tag']} | {d['driver_tags']}]: "
-        f"P&L={d['pnl_ebitda_pat_drivers']} | BS/WC={d['bs_wc_cf_notes']} | OneOffs={d['one_offs_accounting']}"
-        for d in deep_notes
-    )
-    prom_ctx = "\n".join(
-        f"- {pr['company_id']} {pr['quarter']} [{pr['status']}] {pr['promise']} (Target: {pr['target_date']}) {pr['citation']}"
-        for pr in promises
-    )
-    topic_ctx = "\n".join(
-        f"- {t['company_id']} {t['quarter']} | {t['category']}: {t['key_numbers']} — {t['summary']} {t['citation']}"
-        for t in topics
-    )
-
-    prompt = f"""You are a senior Indian Solar Buy-Side Equity Research Analyst answering a question STRICTLY from the user's saved filing archive below.
-
-Scope: {company_id}
-Question: {question}
-
-Rules:
-1. Ground every number and claim in the retrieved excerpts below. Cite inline as `[Company | Quarter | Document | Page X]`.
-2. If the archive does not contain the answer, say clearly what is missing instead of guessing.
-3. Be crisp, analytical, and concrete (explain P&L/EBITDA/PAT/BS/WC drivers, management tone shifts, delays, or peer divergence directly).
-
-=== FULL-TEXT ARCHIVE HITS (FTS5) ===
-{chunks_ctx or 'None matched directly.'}
-
-=== DEEP EXTRACTION NOTES ===
-{deep_ctx or 'None yet.'}
-
-=== MANAGEMENT PROMISES & DEADLINES ===
-{prom_ctx or 'None yet.'}
-
-=== 12-CATEGORY TOPIC SNAPSHOTS ===
-{topic_ctx or 'None yet.'}
-"""
-    client = genai.Client(api_key=api_key)
-    resp = client.models.generate_content(model=model_name, contents=prompt)
-    return resp.text or "No response returned."
 
 def build_terminal_context(company_id: str = "ALL") -> str:
     """

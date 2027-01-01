@@ -8,9 +8,12 @@ Stores:
 
 from __future__ import annotations
 
+import json
+import os
 import re
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+IST = timezone(timedelta(hours=5, minutes=30))
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +21,7 @@ from period_utils import period_matches_fy, sort_periods_desc, sort_rows_by_peri
 
 ROOT = Path(__file__).resolve().parent
 DB_PATH = ROOT / "data" / "solar_memory.db"
+DATA_DIR = str(ROOT / "data")
 
 
 def get_conn() -> sqlite3.Connection:
@@ -1040,3 +1044,206 @@ def build_cross_tab_diagnosis(company_id: str, period: str) -> dict[str, Any]:
         "peer_direction_counts": peer_dirs,
         "peer_median_ebitda_pct": peer_med_ebitda,
     }
+
+
+# ==============================================================================
+# v1.9 SCHEMA: QUALITY FLAGS, ANNUAL REPORT 4-PASS DEEP STORE & COVERAGE MATRIX
+# ==============================================================================
+
+def ensure_v19_schema() -> None:
+    """Adds quality_flag column on documents + annual_report_deep table safely."""
+    ensure_v18_schema()
+    with get_conn() as conn:
+        cols = [r[1] for r in conn.execute("PRAGMA table_info(documents)").fetchall()]
+        if "quality_flag" not in cols:
+            conn.execute("ALTER TABLE documents ADD COLUMN quality_flag TEXT DEFAULT 'OK'")
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS annual_report_deep (
+                doc_id TEXT PRIMARY KEY,
+                company_id TEXT NOT NULL,
+                fy TEXT NOT NULL,
+                pass1_json TEXT,
+                pass2_json TEXT,
+                pass3_json TEXT,
+                pass4_json TEXT,
+                questions_json TEXT,
+                status TEXT DEFAULT 'IN_PROGRESS',
+                updated_at TEXT
+            )
+            """
+        )
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_ar_deep_co_fy ON annual_report_deep(company_id, fy)")
+
+
+def set_document_quality_flag(doc_id: str, flag: str) -> None:
+    ensure_v19_schema()
+    with get_conn() as conn:
+        conn.execute("UPDATE documents SET quality_flag = ? WHERE doc_id = ?", (str(flag or "OK"), doc_id))
+
+
+def save_ar_deep_pass(
+    doc_id: str,
+    company_id: str,
+    fy: str,
+    pass_num: int,
+    payload: dict[str, Any] | list[Any],
+    status: str | None = None,
+) -> None:
+    """Saves a single pass (1..4 or 5=questions) atomically for resume-safe AR extraction."""
+    ensure_v19_schema()
+    col_map = {
+        1: "pass1_json",
+        2: "pass2_json",
+        3: "pass3_json",
+        4: "pass4_json",
+        5: "questions_json",
+    }
+    col = col_map.get(pass_num)
+    if not col:
+        return
+    now = datetime.now(IST).strftime("%Y-%m-%d %H:%M IST")
+    js = json.dumps(payload, ensure_ascii=False)
+    with get_conn() as conn:
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO annual_report_deep (doc_id, company_id, fy, status, updated_at)
+            VALUES (?, ?, ?, 'IN_PROGRESS', ?)
+            """,
+            (doc_id, company_id, fy, now),
+        )
+        if status:
+            conn.execute(
+                f"UPDATE annual_report_deep SET {col} = ?, status = ?, updated_at = ? WHERE doc_id = ?",
+                (js, status, now, doc_id),
+            )
+        else:
+            conn.execute(
+                f"UPDATE annual_report_deep SET {col} = ?, updated_at = ? WHERE doc_id = ?",
+                (js, now, doc_id),
+            )
+
+
+def get_ar_deep(company_id: str, fy: str | None = None) -> dict[str, Any] | None:
+    ensure_v19_schema()
+    with get_conn() as conn:
+        if fy:
+            row = conn.execute(
+                "SELECT * FROM annual_report_deep WHERE company_id = ? AND fy = ? ORDER BY updated_at DESC LIMIT 1",
+                (company_id, fy),
+            ).fetchone()
+        else:
+            row = conn.execute(
+                "SELECT * FROM annual_report_deep WHERE company_id = ? ORDER BY updated_at DESC LIMIT 1",
+                (company_id,),
+            ).fetchone()
+    if not row:
+        return None
+    d = dict(row)
+    def _pj(s: Any, default: Any) -> Any:
+        if not s:
+            return default
+        try:
+            return json.loads(s)
+        except Exception:
+            return default
+    return {
+        "doc_id": d["doc_id"],
+        "company_id": d["company_id"],
+        "fy": d["fy"],
+        "status": d.get("status", "IN_PROGRESS"),
+        "updated_at": d.get("updated_at", ""),
+        "pass1_meta_audit": _pj(d.get("pass1_json"), {}),
+        "pass2_financials": _pj(d.get("pass2_json"), {}),
+        "pass3_footnotes": _pj(d.get("pass3_json"), {}),
+        "pass4_ops_brsr": _pj(d.get("pass4_json"), {}),
+        "questions": _pj(d.get("questions_json"), []),
+    }
+
+
+def list_ar_deep(company_id: str | None = None) -> list[dict[str, Any]]:
+    ensure_v19_schema()
+    with get_conn() as conn:
+        if company_id and company_id != "ALL":
+            rows = conn.execute(
+                "SELECT doc_id, company_id, fy, status, updated_at FROM annual_report_deep WHERE company_id = ? ORDER BY fy DESC",
+                (company_id,),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT doc_id, company_id, fy, status, updated_at FROM annual_report_deep ORDER BY company_id, fy DESC"
+            ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def delete_document_and_claims(doc_id: str, title_hint: str = "") -> dict[str, int]:
+    """Deletes a document across SQLite tables AND removes linked claims in research_claims.json."""
+    res = delete_document_records(doc_id)
+    removed_claims = 0
+    claims_path = os.path.join(DATA_DIR, "research_claims.json")
+    if os.path.exists(claims_path):
+        try:
+            with open(claims_path, "r", encoding="utf-8") as f:
+                cdata = json.load(f)
+            if isinstance(cdata, dict) and isinstance(cdata.get("claims"), list):
+                before = len(cdata["claims"])
+                cdata["claims"] = [
+                    c for c in cdata["claims"]
+                    if c.get("doc_id") != doc_id and (not title_hint or title_hint.lower() not in str(c.get("source", "")).lower())
+                ]
+                removed_claims = before - len(cdata["claims"])
+                if removed_claims > 0:
+                    with open(claims_path, "w", encoding="utf-8") as f:
+                        json.dump(cdata, f, indent=2, ensure_ascii=False)
+        except Exception:
+            pass
+    if isinstance(res, dict):
+        res["claims_removed"] = removed_claims
+        return res
+    return {"deleted": int(bool(res)), "claims_removed": removed_claims}
+
+
+def get_coverage_matrix(companies: list[dict[str, Any]], as_of_fy: int = 27, as_of_q: int = 2) -> list[dict[str, Any]]:
+    """
+    Returns 1-row-per-company coverage matrix: Concalls saved, ARs saved, Reg 33 saved,
+    Quality Flags / Needs Retry, and Missing Since Listing.
+    """
+    ensure_v19_schema()
+    with get_conn() as conn:
+        docs = conn.execute(
+            "SELECT doc_id, company_id, period, doc_type, COALESCE(quality_flag, 'OK') as qf FROM documents"
+        ).fetchall()
+        fins = conn.execute(
+            "SELECT doc_id, revenue_cr FROM financials_extracted"
+        ).fetchall()
+    fin_rev = {r[0]: r[1] for r in fins}
+    by_co: dict[str, dict[str, Any]] = {}
+    for doc_id, cid, q, dtype, qf in docs:
+        rec = by_co.setdefault(cid, {"concall": set(), "ar": set(), "reg33": set(), "retry": []})
+        if dtype == "concall_transcript":
+            rec["concall"].add(str(q))
+        elif dtype == "annual_report":
+            rec["ar"].add(str(q))
+        elif dtype == "reg33_result":
+            rec["reg33"].add(str(q))
+            if fin_rev.get(doc_id) is None:
+                rec["retry"].append(f"{q} (Empty Reg33)")
+        if qf and qf != "OK":
+            rec["retry"].append(f"{q} ({qf})")
+
+    rows: list[dict[str, Any]] = []
+    for c in companies:
+        cid = c.get("id") or c.get("symbol", "")
+        rec = by_co.get(cid, {"concall": set(), "ar": set(), "reg33": set(), "retry": []})
+        if not (rec["concall"] or rec["ar"] or rec["reg33"]):
+            continue
+        listed = str(c.get("listing_date") or "")
+        rows.append({
+            "Company": cid,
+            "Listed": listed if listed else "Pre-2024",
+            "Concalls": f"{len(rec['concall'])} saved" + (f" ({', '.join(sorted(rec['concall'])[-3:])})" if rec["concall"] else ""),
+            "Annual Reports": ", ".join(sorted(rec["ar"])) if rec["ar"] else "—",
+            "Reg 33": f"{len(rec['reg33'])} saved" if rec["reg33"] else "—",
+            "Needs Retry": ", ".join(rec["retry"][:3]) if rec["retry"] else "✅ OK",
+        })
+    return rows

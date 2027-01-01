@@ -18,6 +18,7 @@ import requests
 
 NSE_HOME = "https://www.nseindia.com"
 NSE_ANNC_API = "https://www.nseindia.com/api/corporate-announcements"
+NSE_AR_API = "https://www.nseindia.com/api/annual-reports"
 
 HEADERS = {
     "User-Agent": (
@@ -54,7 +55,7 @@ DOC_EXCLUDES = {
     ],
     "annual_report": [
         "brsr", "business responsibility", "sustainability report",
-        "esg report", "agm notice", "notice of annual general", "notice of agm",
+        "esg report",
         "postal ballot", "corrigendum", "scrutinizer", "voting results",
         "link of recording", "audio recording", "video recording",
         "investor presentation", "earnings presentation", "transcript",
@@ -243,6 +244,83 @@ def validate_pdf_document(
     return result
 
 
+def detect_doc_type_and_fy(pdf_bytes: bytes, filename: str = "") -> dict[str, Any]:
+    """Quick cover-page auto-detector to prevent mis-tagging Annual Reports as Reg 33."""
+    import io, re as _re
+    out: dict[str, Any] = {"detected_type": None, "detected_fy": None, "page_count": 0}
+    try:
+        from pypdf import PdfReader
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+        n_pages = len(reader.pages)
+        out["page_count"] = n_pages
+        cover = ""
+        for i in range(min(4, n_pages)):
+            cover += (reader.pages[i].extract_text() or "") + "\n"
+        cl = f"{filename} {cover}".lower()
+        if n_pages >= 50 or ("annual report" in cl and "financial results" not in cl[:600]):
+            out["detected_type"] = "annual_report"
+        elif "transcript" in cl and ("earnings" in cl or "conference call" in cl):
+            out["detected_type"] = "concall_transcript"
+        elif "regulation 33" in cl or "unaudited financial results" in cl or "audited financial results" in cl:
+            out["detected_type"] = "reg33_result"
+        elif "investor presentation" in cl or "earnings presentation" in cl:
+            out["detected_type"] = "investor_presentation"
+        # Detect FY e.g. FY26 / FY 2025-26 / 2025-26
+        m = _re.search(r"fy\s*20(2\d)\b", cl)
+        if m:
+            out["detected_fy"] = f"FY{m.group(1)}"
+        else:
+            m2 = _re.search(r"\b20(2\d)[\-–](2\d)\b", cl)
+            if m2:
+                out["detected_fy"] = f"FY{m2.group(2)}"
+            else:
+                m3 = _re.search(r"\bfy\s*(2\d)\b", cl)
+                if m3:
+                    out["detected_fy"] = f"FY{m3.group(1)}"
+    except Exception:
+        pass
+    return out
+
+
+def _fetch_ar_endpoint(session: requests.Session, clean_sym: str, fy: str | None) -> list[dict[str, Any]]:
+    """Queries NSE dedicated /api/annual-reports with automatic equities -> sme fallback."""
+    out: list[dict[str, Any]] = []
+    target_fy = str(fy or "").upper().replace("FY", "").strip()
+    target_end = f"20{target_fy}" if len(target_fy) == 2 and target_fy.isdigit() else ""
+    for idx_type in ("equities", "sme"):
+        try:
+            r = session.get(NSE_AR_API, params={"index": idx_type, "symbol": clean_sym}, timeout=12)
+            if r.status_code != 200:
+                continue
+            payload = r.json()
+            rows = payload.get("data", []) if isinstance(payload, dict) else (payload if isinstance(payload, list) else [])
+            if not rows:
+                continue
+            for it in rows:
+                file_url = str(it.get("fileName") or "").strip()
+                if not file_url or not file_url.lower().endswith(".pdf"):
+                    continue
+                if file_url.startswith("/"):
+                    file_url = f"https://www.nseindia.com{file_url}"
+                from_yr = str(it.get("fromYr") or "").strip()
+                to_yr = str(it.get("toYr") or "").strip()
+                fy_lbl = f"FY{to_yr[-2:]}" if len(to_yr) >= 2 and to_yr[-2:].isdigit() else ""
+                is_exact = bool(target_end and to_yr == target_end)
+                out.append({
+                    "date": str(it.get("broadcast_dttm") or f"{from_yr}-{to_yr}"),
+                    "date_iso": f"{to_yr}-08-01" if len(to_yr) == 4 and to_yr.isdigit() else "",
+                    "desc": f"Annual Report {from_yr}-{to_yr}" if (from_yr and to_yr) else "Annual Report",
+                    "subject": f"{clean_sym} Annual Report {fy_lbl} ({idx_type.upper()})",
+                    "pdf_url": file_url,
+                    "exact_match": is_exact,
+                })
+            if out:
+                break
+        except Exception:
+            continue
+    return out
+
+
 def fetch_nse_announcements(
     symbol: str,
     doc_type: str = "concall_transcript",
@@ -252,27 +330,48 @@ def fetch_nse_announcements(
 ) -> tuple[list[dict[str, Any]], str | None]:
     """
     Returns (list_of_filings, error_message).
-    Each filing has: date, date_iso, desc, subject, pdf_url, exact_match.
-    Exact quarter/FY matches are sorted to the very top.
+    - Auto-tries index='equities' then index='sme' (fixes ALPEXSOLAR & NSE Emerge SME stocks).
+    - For annual_report, tries NSE dedicated /api/annual-reports first, then /api/corporate-announcements.
+    - Allows combined 'Notice of AGM and Annual Report' filings while rejecting standalone AGM notices/BRSRs.
     """
     clean_sym = symbol.replace(".NS", "").replace(".BO", "").strip().upper()
     if symbol.endswith(".BO") or clean_sym == "INA":
         return [], "Insolation Energy (INA.BO) is BSE-only. NSE auto-fetch isn't available — please upload the PDF manually below."
 
     session = _make_session()
-    try:
-        resp = session.get(
-            NSE_ANNC_API,
-            params={"index": "equities", "symbol": clean_sym},
-            timeout=12,
-        )
-        if resp.status_code != 200:
-            return [], f"NSE returned HTTP {resp.status_code} (common on cloud IPs). Please upload the PDF manually below."
-        items = resp.json()
-        if not isinstance(items, list) or not items:
-            return [], f"No announcements returned by NSE for {clean_sym}. Try uploading the PDF manually."
-    except Exception as exc:
-        return [], f"Could not reach NSE right now ({type(exc).__name__}). Use manual PDF upload below."
+
+    # Dedicated Annual Reports endpoint first
+    if doc_type == "annual_report":
+        ar_rows = _fetch_ar_endpoint(session, clean_sym, fy)
+        if ar_rows:
+            ar_exact = [x for x in ar_rows if x.get("exact_match")]
+            ar_other = [x for x in ar_rows if not x.get("exact_match")]
+            return (ar_exact + ar_other)[:limit], None
+
+    items: list[dict[str, Any]] = []
+    last_status = None
+    for idx_type in ("equities", "sme"):
+        try:
+            resp = session.get(
+                NSE_ANNC_API,
+                params={"index": idx_type, "symbol": clean_sym},
+                timeout=12,
+            )
+            last_status = resp.status_code
+            if resp.status_code != 200:
+                continue
+            cand = resp.json()
+            if isinstance(cand, list) and cand:
+                items = cand
+                break
+        except Exception as exc:
+            if idx_type == "sme" and not items:
+                return [], f"Could not reach NSE right now ({type(exc).__name__}). Use manual PDF upload below."
+
+    if not items:
+        if last_status and last_status != 200:
+            return [], f"NSE returned HTTP {last_status} (common on cloud IPs). Please upload the PDF manually below."
+        return [], f"No announcements returned by NSE (equities/sme) for {clean_sym}. Try uploading the PDF manually."
 
     keywords = DOC_KEYWORDS.get(doc_type, [])
     excludes = DOC_EXCLUDES.get(doc_type, [])
@@ -290,11 +389,23 @@ def fetch_nse_announcements(
 
         if any(ex in blob for ex in excludes):
             continue
+        # For Annual Reports: reject standalone AGM notice, ALLOW combined "Notice of AGM & Annual Report"
+        if doc_type == "annual_report":
+            is_agm = any(t in blob for t in ("agm notice", "notice of agm", "notice of annual general"))
+            if is_agm and "annual report" not in blob and "integrated report" not in blob:
+                continue
         if keywords and not any(k in blob for k in keywords):
             continue
 
         dt_obj = _parse_nse_date(dt_str)
         is_exact = _matches_fy_quarter(dt_obj, quarter, fy, doc_type=doc_type)
+        # Also allow FY text match on AR announcement title
+        if doc_type == "annual_report" and not is_exact and fy:
+            fy_num = str(fy).upper().replace("FY", "").strip()
+            if len(fy_num) == 2 and fy_num.isdigit():
+                prev_num = f"{int(fy_num)-1:02d}"
+                if f"20{prev_num}-{fy_num}" in blob or f"fy{fy_num}" in blob or f"fy {fy_num}" in blob or f"fy 20{fy_num}" in blob:
+                    is_exact = True
         row = {
             "date": dt_str,
             "date_iso": dt_obj.strftime("%Y-%m-%d") if dt_obj else "",
