@@ -52,7 +52,16 @@ from memory_store import (
     query_topic_entries,
     search_memory,
 )
-from nse_fetcher import download_nse_pdf, fetch_nse_announcements
+from nse_fetcher import download_nse_pdf, fetch_nse_announcements, validate_pdf_document
+from github_sync import is_github_sync_configured, sync_data_files_to_github
+from policy_discovery import scan_policy_announcements
+from memory_store import (
+    build_cross_tab_diagnosis, delete_document_records, ensure_v18_schema,
+    find_document_by_hash, get_data_health_matrix, get_financials_extracted,
+    get_scorecard_consolidated,
+)
+from ingest_event import generate_cross_tab_diagnosis_note, run_delta_pass
+ensure_v18_schema()
 from period_utils import is_older_period, parse_period_rank, sort_periods_desc, sort_rows_by_period_desc
 from sun_to_grid_html import SUN_TO_GRID_HTML
 
@@ -519,6 +528,18 @@ LATEST_QTR_UTIL_NOTES = {
 # --- Sidebar ---
 with st.sidebar:
     st.markdown("### ☀️ India Solar Terminal")
+    _unsynced = st.session_state.get("unsynced_changes", 0)
+    if _unsynced > 0:
+        st.markdown(f"<span class='pill pill-amber'>🟡 {_unsynced} Unsynced Change(s)</span>", unsafe_allow_html=True)
+    else:
+        st.markdown("<span class='pill pill-green'>🟢 All Synced (Session)</span>", unsafe_allow_html=True)
+    if st.button("🟢 SYNC CHANGES TO GITHUB", key="sb_gh_sync", use_container_width=True):
+        _sr = sync_data_files_to_github()
+        if _sr["ok"]:
+            st.session_state["unsynced_changes"] = 0
+            st.success(_sr["message"])
+        else:
+            st.warning(_sr["message"])
     st.caption("v1.7 · 32-Stock Universe · Institutional AI Desk")
 
     gemini_model = st.selectbox(
@@ -555,7 +576,7 @@ with st.sidebar:
     )
 
 # --- Header ---
-st.markdown("## India Solar Intelligence Terminal <span class='pill pill-blue'>v1.7 LIVE</span>", unsafe_allow_html=True)
+st.markdown("## India Solar Intelligence Terminal <span class='pill pill-blue'>v1.8 LIVE</span>", unsafe_allow_html=True)
 
 tabs = st.tabs([
     "1. Overview & Value Chain",
@@ -1533,11 +1554,12 @@ with tabs[3]:
                             "Milestone": f"{_ms.get('event','')[:26]} ({_ms.get('date_type','Event')})",
                             "Date": fmt_human_date(_mdt),
                             "Pre -5D %": f"{_pre5:+.1f}%" if _pre5 is not None else "—",
-                            "Day 0 %": f"{_d0:+.1f}%" if _d0 is not None else "—",
+                            "Event Day %": f"{_d0:+.1f}%" if _d0 is not None else "—",
+                            "Anomaly": "⚠ Pre-Move" if (_pre5 is not None and abs(_pre5) >= 5.0 and (_d0 is None or abs(_d0) < 2.5)) else "—",
                             "1W %": f"{_w1:+.1f}%" if _w1 is not None else "—",
                             "1M %": f"{_m1:+.1f}%" if _m1 is not None else "—",
                             "To Latest %": f"{_lat:+.1f}%" if _lat is not None else "—",
-                            "Best / Worst (Day 0)": f"{_best[0]} {_best[1]:+.1f}% / {_worst[0]} {_worst[1]:+.1f}%" if (_best and _worst) else "—",
+                            "Best / Worst (Event Day)": f"{_best[0]} {_best[1]:+.1f}% / {_worst[0]} {_worst[1]:+.1f}%" if (_best and _worst) else "—",
                         })
                     except Exception:
                         continue
@@ -1546,7 +1568,7 @@ with tabs[3]:
             else:
                 st.info("No milestones overlap with current price history.")
 
-    ev_c1, ev_c2 = st.columns([1.3, 1])
+    ev_c1 = st.container()
     computed_ev_summary = ""
     with ev_c1:
         ev_titles = [e["title"] for e in (filtered_pol or policy_events)]
@@ -1627,8 +1649,9 @@ with tabs[3]:
         else:
             st.info("Run **Daily Solar Market Update** GitHub Action once to generate `data/prices_history_stocks.csv`.")
 
-    with ev_c2:
-        st.caption("Cross-Tab Policy AI Analyst (Gemini — Live Terminal Context)")
+    st.markdown("#### Cross-Tab Policy AI Analyst (Full-Width Brief)")
+    with st.container(border=True):
+        st.caption("Grounded in Live Terminal Context — spot prices, capacities, concalls & policy rules")
         _pol_starters = [
             f"Who captures the margin spread under {ev_obj['title'][:28]}?",
             "Which listed tickers have real cell/factory surplus vs. deficit here?",
@@ -1734,12 +1757,18 @@ with tabs[4]:
         "annual_report": "Annual Report",
     }
 
-    tc1, tc2, tc3, tc4 = st.columns([1.6, 0.8, 0.8, 1.3])
+    tc1, tc2, tc3, tc4 = st.columns([1.6, 0.9, 0.8, 1.3])
     sel_co_id = tc1.selectbox("Company", options=[c["id"] for c in companies], format_func=lambda x: f"{x} — {comp_by_id[x]['name']}", key="ing_co")
-    sel_q = tc2.selectbox("Quarter", options=["Q1", "Q2", "Q3", "Q4"], index=1, key="ing_q")
-    sel_fy = tc3.selectbox("FY", options=["FY27", "FY26", "FY25", "FY24", "FY23"], index=1, key="ing_fy")
     sel_doc_type = tc4.selectbox("Document Type", options=allowed_dt, format_func=lambda x: DOC_TYPE_LABELS[x], key=f"ing_dt_{t5_mode}")
-    period_str = f"{sel_q} {sel_fy}"
+    sel_fy = tc3.selectbox("FY", options=["FY27", "FY26", "FY25", "FY24", "FY23"], index=1, key="ing_fy")
+    if sel_doc_type == "annual_report":
+        sel_q = "FY"
+        tc2.caption("Period")
+        tc2.markdown(f"**{sel_fy} (Full Year)**")
+        period_str = sel_fy
+    else:
+        sel_q = tc2.selectbox("Quarter", options=["Q1", "Q2", "Q3", "Q4"], index=1, key="ing_q")
+        period_str = f"{sel_q} {sel_fy}"
     co_mem = thesis_db.get("companies", {}).get(sel_co_id, {})
 
     def _pre_ipo_reason(cid: str, fy_lbl: str, q_lbl: str) -> str | None:
@@ -1758,45 +1787,9 @@ with tabs[4]:
         return None
 
     # --- ASK THE CONCALL ANALYST (MOVED TO TOP FOR FAST WORKFLOW!) ---
-    st.markdown(f"### Ask the Concall Analyst — {sel_co_id} (Grounded AI Bot)")
-    src_caption("**Uses your saved SQLite FTS5 page-by-page transcripts + deep notes + promises.** Filter to one quarter or search ALL. Every answer cites `[Company | Quarter | Doc | Page X]`.")
-    qac1, qac2 = st.columns([1.2, 1])
-    qa_scope = qac1.radio("Search Scope", [sel_co_id, "ALL"], horizontal=True, key="qa_scope_t5")
-    avail_qtrs = get_available_quarters(None if qa_scope == "ALL" else qa_scope)
-    qa_qtr = qac2.selectbox("Quarter Filter", options=["ALL"] + avail_qtrs, index=0, key="qa_qtr_t5")
-    qa_q = st.text_input("Ask any question across P&L, balance sheet, margins, tariffs, capex, or management promises", placeholder="e.g. Why did prices or margin fall in this quarter?", key="qa_input_t5")
-    run_qa = st.button("Ask Analyst Bot", key="qa_btn_t5", type="primary") or st.session_state.pop("qa_autorun_t5", False)
-    if run_qa:
-        api_key = get_api_key()
-        if not api_key:
-            st.error("Add a Gemini API Key in the sidebar or Secrets first.")
-        elif not qa_q.strip():
-            st.warning("Type a question first.")
-        else:
-            with st.spinner(f"Searching saved transcripts ({qa_scope} · {qa_qtr}) and drafting cited answer..."):
-                try:
-                    raw_ans = answer_concall_question_v16(
-                        api_key, qa_scope, qa_q.strip(),
-                        quarter_filter=(None if qa_qtr == "ALL" else qa_qtr),
-                        model_name=gemini_model,
-                    )
-                    ans_md, ans_fups = split_body_and_followups(raw_ans)
-                    st.session_state["qa_last_md_t5"] = ans_md
-                    st.session_state["qa_last_fups_t5"] = ans_fups
-                except Exception as ex:
-                    st.error(f"Could not answer question: {ex}")
-    if st.session_state.get("qa_last_md_t5"):
-        with st.container(border=True):
-            st.markdown(st.session_state["qa_last_md_t5"])
-        for _qi, _qf in enumerate(st.session_state.get("qa_last_fups_t5", [])):
-            if st.button(f"↳ {_qf}", key=f"qa_fup_t5_{_qi}"):
-                st.session_state["qa_input_t5"] = _qf
-                st.session_state["qa_autorun_t5"] = True
-                st.rerun()
-
     # --- COLLAPSED INGEST WORKBENCH (SINGLE PDF + MULTI-COMPANY BATCH) ---
     with st.expander(f"⚡ Ingest {DOC_TYPE_LABELS[sel_doc_type]} (Single PDF, NSE Auto-Fetch, or Multi-Company × Multi-FY Batch)", expanded=False):
-        st.caption(f"v1.7 AI Pipeline: 12-Category Rubric · Smart AR Page Filter · Auto-reconciles FY guidance & promises after Q4 ingests.")
+        st.caption(f"v1.8 AI Pipeline: 12-Category Rubric · Smart AR Page Filter · Auto-reconciles FY guidance & promises after Q4 ingests.")
 
         if st.button("🔎 Search NSE Filing for Selected Quarter", key="nse_fetch_btn"):
             if comp_by_id[sel_co_id]["ticker_yf"].endswith(".BO"):
@@ -1838,13 +1831,16 @@ with tabs[4]:
             elif not batch_cos or not batch_fys:
                 st.warning("Pick at least 1 company and 1 FY.")
             else:
-                tasks = [(cid, fy, q) for cid in batch_cos for fy in sorted(batch_fys) for q in ["Q1", "Q2", "Q3", "Q4"]]
+                if sel_doc_type == "annual_report":
+                    tasks = [(cid, fy, "FY") for cid in batch_cos for fy in sorted(batch_fys)]
+                else:
+                    tasks = [(cid, fy, q) for cid in batch_cos for fy in sorted(batch_fys) for q in ["Q1", "Q2", "Q3", "Q4"]]
                 if len(tasks) > 28:
                     st.warning(f"Large batch ({len(tasks)} quarters selected). Unreleased/pre-IPO quarters will skip automatically.")
                 prog = st.progress(0, text="Starting batch ingest...")
                 logs = []
                 for idx_t, (cid, fy, q) in enumerate(tasks):
-                    p_lbl = f"{q} {fy}"
+                    p_lbl = fy if q == "FY" else f"{q} {fy}"
                     existing_p = get_ingested_periods(cid, doc_type=sel_doc_type)
                     if p_lbl in existing_p and not rerun_existing:
                         logs.append(f"⏭ **{cid} {p_lbl}**: Already ingested — skipped.")
@@ -1866,7 +1862,11 @@ with tabs[4]:
                     if derr or not b:
                         logs.append(f"⚠️ **{cid} {p_lbl}**: Download failed ({derr}).")
                         continue
-                    prog.progress((idx_t + 0.4) / len(tasks), text=f"Analyzing {cid} {p_lbl} with {gemini_model}...")
+                    _vg = validate_pdf_document(b, doc_type=sel_doc_type, title=chosen.get("subject", ""), expected_fy=fy)
+                    if not _vg["ok"]:
+                        logs.append(f"⛔ **{cid} {p_lbl}**: {_vg['error']}")
+                        continue
+                    prog.progress((idx_t + 0.4) / len(tasks), text=f"Analyzing {cid} {p_lbl} ({_vg['page_count']}p) with {gemini_model}...")
                     ok = False
                     for attempt in range(2):
                         try:
@@ -1896,8 +1896,27 @@ with tabs[4]:
                     if ok and idx_t < len(tasks) - 1:
                         time.sleep(4.0)
                 prog.progress(1.0, text="Batch ingest complete!")
-                for ln in logs:
-                    st.markdown(ln)
+                _sum_map: dict[str, dict[str, int]] = {}
+                for _ln in logs:
+                    _tk = _ln.split("**")[1].split()[0] if "**" in _ln else "OTHER"
+                    _s = _sum_map.setdefault(_tk, {"Ingested": 0, "Skipped (No Match)": 0, "Skipped (Pre-IPO)": 0, "Skipped (Dup)": 0, "Blocked/Err": 0})
+                    if _ln.startswith("✅"):
+                        _s["Ingested"] += 1
+                    elif "Pre-IPO" in _ln:
+                        _s["Skipped (Pre-IPO)"] += 1
+                    elif "Already ingested" in _ln:
+                        _s["Skipped (Dup)"] += 1
+                    elif _ln.startswith("⏭"):
+                        _s["Skipped (No Match)"] += 1
+                    elif _ln.startswith("⛔") or _ln.startswith("⚠️"):
+                        _s["Blocked/Err"] += 1
+                _tot_ing = sum(v["Ingested"] for v in _sum_map.values())
+                if _tot_ing > 0:
+                    st.session_state["unsynced_changes"] = st.session_state.get("unsynced_changes", 0) + _tot_ing
+                st.dataframe(pd.DataFrame([{"Company": k, **v} for k, v in sorted(_sum_map.items())]), use_container_width=True, hide_index=True)
+                with st.expander(f"View full quarter-by-quarter log ({len(logs)} lines)", expanded=False):
+                    for _ln in logs:
+                        st.markdown(_ln)
 
         uploaded_pdf = st.file_uploader("Upload PDF manually (max 200MB)", type=["pdf"], key="ing_pdf")
         if st.button("🚀 Ingest & Run Belief Revision", type="primary"):
@@ -1909,7 +1928,13 @@ with tabs[4]:
             elif not pdf_bytes:
                 st.warning("Please upload a PDF or auto-fetch one from NSE first.")
             else:
-                with st.spinner(f"Reading PDF with `{gemini_model}`, tagging 12 rubric categories & checking contradictions..."):
+                _sg = validate_pdf_document(pdf_bytes, doc_type=sel_doc_type, title=pdf_name, expected_fy=sel_fy)
+                if not _sg["ok"]:
+                    st.error(_sg["error"])
+                    st.stop()
+                if _sg["warnings"]:
+                    st.warning(" · ".join(_sg["warnings"]))
+                with st.spinner(f"Reading PDF ({_sg['page_count']}p) with `{gemini_model}`, tagging 12 rubric categories & checking contradictions..."):
                     try:
                         res = ingest_company_document(
                             api_key=api_key, company_id=sel_co_id, company_name=comp_by_id[sel_co_id]["name"],
@@ -1926,6 +1951,7 @@ with tabs[4]:
                             f"Done! {res['pages']} pages{ar_note} · **{res['topics_logged']}** rubric topics saved · "
                             f"Staged **{res['staged_proposals']}** updates & **{res['staged_contradictions']}** contradictions in **Tab 8: Data Inbox**."
                         )
+                        st.session_state["unsynced_changes"] = st.session_state.get("unsynced_changes", 0) + 1
                         st.session_state["last_ingest_summary"] = clean_ai_markdown(res["analysis"].get("executive_summary", ""))
                         st.rerun()
                     except Exception as exc:
@@ -1937,18 +1963,113 @@ with tabs[4]:
             with st.container(border=True):
                 st.markdown(st.session_state["last_ingest_summary"])
 
-    if t5_mode == "Financials (Reg 33 & Annual Report)":
-        st.markdown(f"### Financials & Forensic Extraction Notes — {sel_co_id}")
-        src_caption("Reg 33 quarterly results & Annual Reports feed audited actuals into **Tab 6's Forensic Red-Flag Strip** and reconcile **Guidance vs. Actuals**. *(Full cross-company `₹ Cr` peer comparison table arriving in v1.8!)*")
-        fin_deep = [r for r in sort_rows_by_period_desc(get_filing_deep_notes(company_id=sel_co_id), key="quarter") if r.get("doc_type") in ("reg33_result", "annual_report")]
-        if fin_deep:
-            for idx_d, dr in enumerate(fin_deep):
-                with st.expander(f"{dr.get('quarter','')} · {dr.get('doc_type','')} · {dr.get('direction_tag','FLAT')}", expanded=(idx_d == 0)):
-                    st.markdown(f"**P&L / EBITDA / PAT Drivers:** {dr.get('pnl_ebitda_pat_drivers') or '—'}")
-                    st.markdown(f"**Balance Sheet / WC / Cash Flow:** {dr.get('bs_wc_cf_notes') or '—'}")
-                    st.markdown(f"**One-Offs & Accounting:** {dr.get('one_offs_accounting') or '—'}")
+    _dp_docs = [d for d in list_documents() if d.get("company_id") == sel_co_id and d.get("period") == period_str and d.get("doc_type") == sel_doc_type]
+    if _dp_docs:
+        _dp_col1, _dp_col2 = st.columns([3, 1.3])
+        _dp_col1.caption(f"Already ingested: **{sel_co_id} {period_str} ({DOC_TYPE_LABELS[sel_doc_type]})** — {_dp_docs[0].get('page_count', 0)}p cached in `solar_memory.db`.")
+        if _dp_col2.button("🔍 Scan for Missed Details (Delta)", key="t5_delta_btn", use_container_width=True):
+            api_key = get_api_key()
+            if not api_key:
+                st.error("Add a Gemini API Key in the sidebar or Secrets first.")
+            else:
+                with st.spinner("Scanning cached pages for any missed material facts (returns empty if complete)..."):
+                    _dr = run_delta_pass(api_key, _dp_docs[0]["doc_id"], sel_co_id, period_str, model_name=gemini_model)
+                    if _dr.get("new_topics") or _dr.get("new_promises"):
+                        st.session_state["unsynced_changes"] = st.session_state.get("unsynced_changes", 0) + 1
+                    st.info(_dr["message"])
+
+
+    _ask_label = "Financials Analyst" if t5_mode == "Financials (Reg 33 & Annual Report)" else "Concall Analyst"
+    st.markdown(f"### Ask the {_ask_label} — {sel_co_id} (Grounded AI Bot)")
+    src_caption("**Uses your saved SQLite FTS5 page-by-page transcripts + deep notes + promises.** Filter to one quarter or search ALL. Every answer cites `[Company | Quarter | Doc | Page X]`.")
+    qac1, qac2 = st.columns([1.2, 1])
+    qa_scope = qac1.radio("Search Scope", [sel_co_id, "ALL"], horizontal=True, key="qa_scope_t5")
+    avail_qtrs = get_available_quarters(None if qa_scope == "ALL" else qa_scope)
+    qa_qtr = qac2.selectbox("Quarter Filter", options=["ALL"] + avail_qtrs, index=0, key="qa_qtr_t5")
+    qa_q = st.text_input("Ask any question across P&L, balance sheet, margins, tariffs, capex, or management promises", placeholder="e.g. Why did prices or margin fall in this quarter?", key="qa_input_t5")
+    run_qa = st.button("Ask Analyst Bot", key="qa_btn_t5", type="primary") or st.session_state.pop("qa_autorun_t5", False)
+    if run_qa:
+        api_key = get_api_key()
+        if not api_key:
+            st.error("Add a Gemini API Key in the sidebar or Secrets first.")
+        elif not qa_q.strip():
+            st.warning("Type a question first.")
         else:
-            st.info(f"No Reg 33 / Annual Report filings ingested yet for {sel_co_id}. Expand **⚡ Ingest** above to upload or auto-fetch one.")
+            with st.spinner(f"Searching saved transcripts ({qa_scope} · {qa_qtr}) and drafting cited answer..."):
+                try:
+                    raw_ans = answer_concall_question_v16(
+                        api_key, qa_scope, qa_q.strip(),
+                        quarter_filter=(None if qa_qtr == "ALL" else qa_qtr),
+                        model_name=gemini_model,
+                    )
+                    ans_md, ans_fups = split_body_and_followups(raw_ans)
+                    st.session_state["qa_last_md_t5"] = ans_md
+                    st.session_state["qa_last_fups_t5"] = ans_fups
+                except Exception as ex:
+                    st.error(f"Could not answer question: {ex}")
+    if st.session_state.get("qa_last_md_t5"):
+        with st.container(border=True):
+            st.markdown(st.session_state["qa_last_md_t5"])
+        for _qi, _qf in enumerate(st.session_state.get("qa_last_fups_t5", [])):
+            if st.button(f"↳ {_qf}", key=f"qa_fup_t5_{_qi}"):
+                st.session_state["qa_input_t5"] = _qf
+                st.session_state["qa_autorun_t5"] = True
+                st.rerun()
+
+
+    if t5_mode == "Financials (Reg 33 & Annual Report)":
+        st.markdown(f"### Structured Financials Engine (₹ Cr) — {sel_co_id}")
+        src_caption("Consolidated-first · Auto-normalized from Lakhs/Millions → **₹ Cr** · Automated **±2% Accounting Identity Gate** · BRSR/AGM rejected at fetch.")
+        fin_view = st.radio(
+            "Financials View",
+            ["Single-Company Statements (₹ Cr)", "Cross-Company Peer Comparison", "Forensic Notes & Identity Checks"],
+            horizontal=True,
+            key="fin_view_v18",
+        )
+        if fin_view == "Single-Company Statements (₹ Cr)":
+            f_rows = get_financials_extracted(company_id=sel_co_id)
+            if f_rows:
+                f_df = pd.DataFrame(f_rows)[[
+                    "period", "doc_type", "basis", "revenue_cr", "rm_pct_sales",
+                    "op_ebitda_cr", "ebitda_margin_pct", "other_income_cr",
+                    "da_cr", "finance_cost_cr", "pat_cr", "net_debt_cr",
+                    "cfo_cr", "capex_cr", "fcf_cr", "dso_days", "dio_days",
+                    "cfo_ebitda_pct", "identity_status",
+                ]]
+                st.dataframe(f_df, use_container_width=True, hide_index=True)
+            else:
+                st.info(f"No structured financials extracted yet for {sel_co_id}. Upload a Consolidated Annual Report or Reg 33 PDF above (or run `bulk_seed.py`).")
+        elif fin_view == "Cross-Company Peer Comparison":
+            all_f = get_financials_extracted(company_id="ALL")
+            if all_f:
+                peer_df = pd.DataFrame(all_f)[[
+                    "company_id", "period", "basis", "revenue_cr", "ebitda_margin_pct",
+                    "rm_pct_sales", "pat_cr", "net_debt_ebitda", "cfo_ebitda_pct",
+                    "dso_days", "dio_days", "export_pct", "identity_status",
+                ]]
+                st.dataframe(peer_df, use_container_width=True, hide_index=True)
+            else:
+                st.info("Ingest Annual Reports / Reg 33 filings for 2+ companies to compare audited `₹ Cr` peers side by side.")
+        else:
+            f_rows = get_financials_extracted(company_id=sel_co_id)
+            fin_deep = [r for r in sort_rows_by_period_desc(get_filing_deep_notes(company_id=sel_co_id), key="quarter") if r.get("doc_type") in ("reg33_result", "annual_report")]
+            if f_rows:
+                for fr in f_rows:
+                    badge = "✅ PASS" if fr.get("identity_status") == "PASS" else "⚠️ CHECK"
+                    with st.expander(f"{badge} · {fr.get('period')} · {fr.get('doc_type')} ({fr.get('basis')})", expanded=False):
+                        st.markdown(f"**Identity Check:** {fr.get('identity_note') or '—'}")
+                        st.markdown(f"**Segments:** {fr.get('segment_summary') or '—'}")
+                        st.markdown(f"**MD&A / KPIs:** {fr.get('mda_kpi_summary') or '—'}")
+                        st.markdown(f"**Related-Party Transactions:** {fr.get('rpt_summary') or '—'}")
+                        st.markdown(f"**Auditor Remarks:** {fr.get('auditor_remarks') or '—'}")
+            elif fin_deep:
+                for idx_d, dr in enumerate(fin_deep):
+                    with st.expander(f"{dr.get('quarter','')} · {dr.get('doc_type','')} · {dr.get('direction_tag','FLAT')}", expanded=(idx_d == 0)):
+                        st.markdown(f"**P&L / EBITDA / PAT Drivers:** {dr.get('pnl_ebitda_pat_drivers') or '—'}")
+                        st.markdown(f"**Balance Sheet / WC / Cash Flow:** {dr.get('bs_wc_cf_notes') or '—'}")
+                        st.markdown(f"**One-Offs & Accounting:** {dr.get('one_offs_accounting') or '—'}")
+            else:
+                st.info(f"No Reg 33 / Annual Report filings ingested yet for {sel_co_id}.")
     else:
         st.markdown(f"### Quarter-by-Quarter 12-Category Topic Matrix — {sel_co_id}")
         src_caption("**Normalized Database (`solar_memory.db` + `thesis_memory.json`):** Apples-to-apples tracking across all quarters with `[Page X]` citations")
@@ -2080,7 +2201,8 @@ with tabs[5]:
         # Sector Momentum Heatmap (Companies x Quarters)
         _all_deep_sec = sort_rows_by_period_desc(get_filing_deep_notes(company_id="ALL"), key="quarter")
         if _all_deep_sec:
-            st.markdown("#### Sector Momentum Heatmap (UP / FLAT / DOWN)")
+            st.markdown("#### Sector Momentum Heatmap (Earnings & Concall Direction — NOT Stock Price)")
+            st.caption("🟢 **UP:** Rev & EBITDA grew with stable/higher margins · 🟡 **FLAT:** Mixed/steady quarter · 🔴 **DOWN:** Margin/rev pressure or guidance cut")
             _d_map_num = {"UP": 1, "FLAT": 0, "DOWN": -1}
             _hm_cos = sorted({r["company_id"] for r in _all_deep_sec if r.get("company_id")})
             _hm_qtrs = sort_periods_desc(list({r["quarter"] for r in _all_deep_sec if r.get("quarter")}))[::-1]
@@ -2115,16 +2237,22 @@ with tabs[5]:
             fig_drv.update_layout(height=230, margin=dict(l=30, r=15, t=15, b=50), template="plotly_white", yaxis_title="Companies")
             st.plotly_chart(fig_drv, use_container_width=True)
 
-        # Collapsible Scorecard Cards (zero text cutoff!)
-        if sec_sum.get("rows"):
-            st.markdown(f"#### Earnings Scorecard Cards — {sel_sec_p}")
-            for _r in sec_sum["rows"]:
-                _dt = str(_r.get("direction_tag", "FLAT")).upper()
-                _icon = "🟢" if _dt == "UP" else ("🔴" if _dt == "DOWN" else "🟡")
-                with st.expander(f"{_icon} {_r.get('company_id')} · {_r.get('quarter')} · {_dt} — {str(_r.get('driver_tags',''))[:75]}", expanded=False):
-                    st.markdown(f"**P&L / EBITDA / PAT Drivers:** {_r.get('pnl_ebitda_pat_drivers') or '—'}")
-                    st.markdown(f"**Balance Sheet / WC / Cash Flow:** {_r.get('bs_wc_cf_notes') or '—'}")
-                    st.markdown(f"**One-Offs & Accounting:** {_r.get('one_offs_accounting') or '—'}")
+        # Consolidated 1-row-per-(Company, Quarter) Earnings Scorecard (zero duplicates!)
+        sc_rows = get_scorecard_consolidated(period_filter=(None if sel_sec_p == "ALL" else sel_sec_p))
+        if sc_rows:
+            st.markdown(f"#### Earnings Scorecard Table (1 Row / Company × Quarter) — {sel_sec_p}")
+            sc_df = pd.DataFrame([{
+                "Company": r["company_id"],
+                "Quarter": r["quarter"],
+                "Direction": ("⚠️ " if r["conflict"] else ("🟢 " if r["direction_tag"] == "UP" else ("🔴 " if r["direction_tag"] == "DOWN" else "🟡 "))) + (r["all_directions"] if r["conflict"] else r["direction_tag"]),
+                "Conflict": "⚠ YES" if r["conflict"] else "—",
+                "Sources": r["sources"],
+                "Driver Tags": r["driver_tags"],
+            } for r in sc_rows])
+            st.dataframe(sc_df, use_container_width=True, hide_index=True)
+            with st.expander("Expand Notes for Selected Quarter"):
+                for r in sc_rows[:12]:
+                    st.markdown(f"**{r['company_id']} · {r['quarter']} ({r['sources']}):** {r['pnl_drivers'] or '—'}")
         else:
             st.info("Ingest concalls in Tab 5 to populate the live Sector Earnings Pulse.")
 
@@ -2164,6 +2292,27 @@ with tabs[5]:
         kpi_card(dc2, "Module Live (GW)", fmt_cell(dd_cap.get("module_gw_live", dd_cap.get("operational_mw"))), f"Last verified: {dd_cap.get('last_verified_date', 'N/A')}")
         kpi_card(dc3, "Cell Live (GW)", fmt_cell(dd_cap.get("cell_gw_live", dd_cap.get("solar_mw"))), f"UC/Planned: {fmt_cell(dd_cap.get('cell_gw_uc_planned', dd_cap.get('uc_mw')))}")
         kpi_card(dc4, "BESS", fmt_cell(dd_cap.get("bess_gwh_live", dd_cap.get("deployed_bess_mwh"))), "Mfg GWh / IPP MWh", "amb")
+
+        # v1.8 Cross-Tab Auto-Diagnosis Card (Financials + Concall + Sector Peers)
+        _dd_qtrs = get_available_quarters(company_id=dd_id)
+        if _dd_qtrs:
+            with st.container(border=True):
+                st.markdown("##### 🔗 Cross-Tab Auto-Diagnosis (Financials + Concall + Peers)")
+                _diag_q = st.selectbox("Period", options=_dd_qtrs, key=f"diag_q_{dd_id}")
+                _diag = build_cross_tab_diagnosis(dd_id, _diag_q)
+                _dc1, _dc2, _dc3 = st.columns(3)
+                _dc1.metric("Signal", _diag["signal_label"])
+                _dc2.metric("Company Tag", _diag["company_direction"])
+                _dc3.metric("Peer Median EBITDA %", f"{_diag['peer_median_ebitda_pct']}%" if _diag["peer_median_ebitda_pct"] is not None else "—")
+                if st.button("🧠 Run Cross-Tab Synthesis", key=f"diag_ai_{dd_id}"):
+                    api_key = get_api_key()
+                    if not api_key:
+                        st.error("Add a Gemini API Key in the sidebar or Secrets first.")
+                    else:
+                        with st.spinner(f"Linking Financials + Concall + Peers for {dd_id} ({_diag_q})..."):
+                            st.session_state[f"diag_md_{dd_id}"] = generate_cross_tab_diagnosis_note(api_key, dd_id, _diag_q, model_name=gemini_model)
+                if st.session_state.get(f"diag_md_{dd_id}"):
+                    st.markdown(st.session_state[f"diag_md_{dd_id}"])
 
         if st.button("🧠 Generate Living Investment Memo", key="t6_memo_btn", type="primary"):
             api_key = get_api_key()
@@ -2525,7 +2674,56 @@ with tabs[7]:
     else:
         st.info("When you upload a concall or research report, Gemini proposes new charts & metrics here.")
 
-    st.markdown("#### 4. Save Approved Changes Permanently to GitHub")
+    st.markdown("#### 4. Data Health & Coverage Grid (0% AI)")
+    _dh_rows = get_data_health_matrix(companies)
+    if _dh_rows:
+        st.dataframe(pd.DataFrame(_dh_rows), use_container_width=True, hide_index=True, height=min(360, 42 + 35 * len(_dh_rows)))
+
+    st.markdown("#### 5. Automated PIB / MNRE Policy Discovery Scanner")
+    src_caption("Scans PIB & MNRE announcements, drops hiring/tender noise, and classifies **New Scheme** vs. **Attach Milestone to Existing Scheme** with a 2-tier materiality checkbox.")
+    if st.button("🔎 Scan PIB & MNRE for New Schemes / Extensions", key="t8_pol_scan"):
+        with st.spinner("Scanning PIB & MNRE RSS feeds..."):
+            st.session_state["t8_pol_hits"] = scan_policy_announcements(policy_events)
+    _pol_hits = st.session_state.get("t8_pol_hits", [])
+    if _pol_hits:
+        for _pi, _ph in enumerate(_pol_hits[:10]):
+            with st.container(border=True):
+                _pc1, _pc2, _pc3 = st.columns([3.2, 1.3, 1.1])
+                _pc1.markdown(f"**{_ph['date']}** · [{_ph['classification']}] [{_ph['title']}]({_ph['url']})")
+                _target_opts = ["New Scheme"] + [e["title"] for e in policy_events]
+                _def_idx = _target_opts.index(_ph["matched_scheme"]) if _ph["matched_scheme"] in _target_opts else 0
+                _pc2.selectbox("Attach To", options=_target_opts, index=_def_idx, key=f"pd_tgt_{_pi}", label_visibility="collapsed")
+                _pc3.checkbox("Tier-1 (Event Study)", value=bool(_ph["is_material"]), key=f"pd_mat_{_pi}")
+
+    st.markdown("#### 6. Sync to GitHub & Safe Undo / Remove Test Data")
+    _sy1, _sy2 = st.columns(2)
+    with _sy1:
+        _gh_ready = is_github_sync_configured()
+        st.caption("GitHub Token: **Configured ✅**" if _gh_ready else "GitHub Token: **Not set** (add `GITHUB_TOKEN` in Secrets)")
+        if st.button("🟢 SYNC CHANGES TO GITHUB", key="t8_gh_sync_btn", use_container_width=True):
+            _res_gh = sync_data_files_to_github()
+            if _res_gh["ok"]:
+                st.session_state["unsynced_changes"] = 0
+                st.success(_res_gh["message"])
+            else:
+                st.warning(_res_gh["message"])
+        st.checkbox("Auto-sync after every approve (OFF by default)", value=False, key="t8_autosync_opt")
+    with _sy2:
+        _all_docs_undo = list_documents()
+        if _all_docs_undo:
+            _undo_map = {f"{d['company_id']} · {d['period']} · {d['doc_type']} ({d['title'][:28]})": d["doc_id"] for d in _all_docs_undo}
+            _undo_lbl = st.selectbox("Select Entry to Remove (Test / Mistake)", options=list(_undo_map.keys()), key="t8_undo_sel")
+            _undo_conf = st.checkbox(f"Confirm remove: {_undo_lbl[:45]}", value=False, key="t8_undo_conf")
+            st.markdown("<div style='background:#dc2626;color:#fff;padding:4px 8px;border-radius:6px;font-weight:700;text-align:center;font-size:12px;'>DANGER ZONE — REVERSES SELECTED ENTRY</div>", unsafe_allow_html=True)
+            if st.button("🔴 UNDO / REMOVE SELECTED ENTRY", key="t8_undo_btn", use_container_width=True, disabled=not _undo_conf):
+                _del_counts = delete_document_records(_undo_map[_undo_lbl])
+                st.session_state["unsynced_changes"] = st.session_state.get("unsynced_changes", 0) + 1
+                st.success(f"Removed entry cleanly ({sum(_del_counts.values())} DB rows). Click **🟢 SYNC CHANGES TO GITHUB** to save removal permanently.")
+                st.rerun()
+        else:
+            st.info("No ingested documents in `solar_memory.db` yet to undo.")
+
+    st.markdown("#### 7. Manual Backup Download (.zip)")
     src_caption("**Streamlit Cloud Note:** Containers reset after sleep. After approving updates, click below to download `data/` and upload to GitHub so nothing is lost.")
     ex_zip, ex1, ex2 = st.columns([1.6, 1, 1])
     ex_zip.download_button(

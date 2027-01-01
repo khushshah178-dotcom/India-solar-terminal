@@ -134,7 +134,7 @@ def extract_pdf_pages(pdf_bytes: bytes) -> list[tuple[int, str]]:
     return pages
 
 
-def _select_relevant_ar_pages(pages: list[tuple[int, str]], max_pages: int = 18) -> list[tuple[int, str]]:
+def _select_relevant_ar_pages(pages: list[tuple[int, str]], max_pages: int = 48) -> list[tuple[int, str]]:
     """Pre-filters 200-300 page Annual Reports locally so Notes/CWIP/BOM pages are never truncated."""
     scored: list[tuple[int, int, str]] = []
     for pnum, text in pages:
@@ -289,7 +289,7 @@ Return STRICT JSON with this exact schema:
   "research_claim_checks": [
     {{"claim_id": "...", "new_status": "Confirmed/Contradicted/Open/Outdated", "evidence": "...", "citation": "[Page X]"}}
   ],
-  "direction_tag": "UP / FLAT / DOWN (based on EBITDA & earnings trajectory vs prior quarter/year)",
+  "direction_tag": "UP (Revenue & EBITDA grew with stable/higher margins & constructive outlook) | FLAT (mixed/steady: e.g. volume up while margins dipped, or muted guidance) | DOWN (Revenue/EBITDA decline, sharp margin compression, or guidance cut / major risk hit)",
   "driver_tags": ["choose 2-5 short tags e.g. Volume, Pricing/ASP, Cell Cost, Product Mix, Export/Tariff, One-Off, Subsidy/PLI, Capex Ramp, Working Capital"],
   "pnl_ebitda_pat_drivers": "2-4 crisp sentences on WHY Revenue, EBITDA, EBITDA %, and PAT moved (explicitly noting anything outside the 12 boxes, with [Page X])",
   "bs_wc_cf_notes": "1-3 sentences on Balance Sheet, receivables, inventory, debt, CWIP, and CFO/cash flow shifts with [Page X]",
@@ -302,6 +302,44 @@ Return STRICT JSON with this exact schema:
     "promoter_pledge_pct": null,
     "auditor_kmp_flag": null,
     "citation": "[Page X] (populate ONLY if explicitly disclosed in Annual Report / Reg 33; otherwise leave null)"
+  }},
+  "financials_extracted": {{
+    "basis": "CONSOLIDATED (preferred whenever present) or STANDALONE",
+    "units_original": "EXACT table unit e.g. INR Cr, INR Lakhs, INR Millions",
+    "revenue": null,
+    "rm_cost": null,
+    "gross_profit": null,
+    "other_income": null,
+    "op_ebitda": null,
+    "ebitda_margin_pct": null,
+    "da": null,
+    "finance_cost": null,
+    "pbt": null,
+    "tax": null,
+    "pat": null,
+    "eps": null,
+    "equity": null,
+    "total_debt": null,
+    "cash": null,
+    "net_debt": null,
+    "receivables": null,
+    "inventory": null,
+    "payables": null,
+    "cwip": null,
+    "gross_block": null,
+    "total_assets": null,
+    "total_eq_liab": null,
+    "cfo": null,
+    "capex": null,
+    "fcf": null,
+    "export_pct": null,
+    "order_book": null,
+    "contingent_liab": null,
+    "rpt_summary": "",
+    "auditor_remarks": "",
+    "segment_summary": "",
+    "mda_kpi_summary": "",
+    "citation": "[Page X]"
   }},
   "management_promises": [
     {{"promise": "Specific commitment/deadline made by management (e.g. '6 GW cell line live by Jan 2027')", "target_date": "e.g. Jan 2027 / Q4 FY27", "category": "Capacity / Capex / Revenue / Margin / Export", "status": "OPEN / ON_TRACK / DELAYED / DELIVERED / PIVOTED", "citation": "[Page X]"}}
@@ -319,7 +357,7 @@ Return STRICT JSON with this exact schema:
         note_ar = f"[Note: Smart AR Filter selected {len(used_pages)} highest-signal pages out of {len(pages)} total pages]\n\n" if ar_filtered else ""
         contents = f"{prompt}\n\n{note_ar}DOCUMENT TEXT:\n{doc_text}"
 
-    resp = client.models.generate_content(model=model_name, contents=contents)
+    resp = client.models.generate_content(model=model_name, contents=contents, config=types.GenerateContentConfig(temperature=0.0))
     parsed = _extract_json_block(resp.text or "{}")
 
     topic_entries = parsed.get("topic_entries") or []
@@ -335,6 +373,15 @@ Return STRICT JSON with this exact schema:
         bs_wc_cf_notes=parsed.get("bs_wc_cf_notes", ""),
         one_offs_accounting=parsed.get("one_offs_accounting", ""),
     )
+    try:
+        import hashlib as _hl
+        from memory_store import save_financials_extracted as _save_fin, set_document_hash as _set_hash
+        _set_hash(doc_id, _hl.sha256(pdf_bytes).hexdigest())
+        fin_obj = parsed.get("financials_extracted")
+        if doc_type in ("annual_report", "reg33_result") and isinstance(fin_obj, dict):
+            _id_stat, _id_note = _save_fin(doc_id=doc_id, company_id=company_id, period=period, doc_type=doc_type, data=fin_obj)
+    except Exception:
+        pass
     promises_saved = save_management_promises(
         doc_id=doc_id,
         company_id=company_id,
@@ -1107,3 +1154,122 @@ def reconcile_promises_with_evidence(
             update_promise_status(pid, nst, ev if ev else None)
             updated += 1
     return {"updated": updated}
+
+
+def run_delta_pass(
+    api_key: str,
+    doc_id: str,
+    company_id: str,
+    period: str,
+    model_name: str = "gemini-3.5-flash-lite",
+) -> dict[str, Any]:
+    """
+    Targeted 'Find Missed Details' pass over cached FTS5 pages.
+    Shows Gemini what was ALREADY extracted and explicitly allows returning [] so zero noise is fabricated.
+    """
+    from memory_store import get_doc_full_text_pages, insert_topic_entries, save_management_promises
+    pages = get_doc_full_text_pages(doc_id)
+    if not pages:
+        return {"ok": False, "message": "No cached transcript pages found for this document.", "new_topics": 0, "new_promises": 0}
+
+    existing_topics = [t for t in query_topic_entries(company_id=company_id) if t.get("doc_id") == doc_id]
+    existing_proms = [p for p in get_management_promises(company_id=company_id) if p.get("doc_id") == doc_id]
+    already_txt = "\n".join(
+        [f"- [Topic] {t.get('category')}: {str(t.get('summary',''))[:140]}" for t in existing_topics[:25]]
+        + [f"- [Promise] {str(p.get('promise',''))[:140]}" for p in existing_proms[:15]]
+    ) or "(none yet)"
+
+    doc_text = "\n\n".join(f"--- PAGE {p} ---\n{t[:4000]}" for p, t in pages)[:110000]
+    prompt = f"""You are auditing an already-ingested solar filing for **{company_id} ({period})**.
+ALREADY CAPTURED ITEMS (DO NOT REPEAT OR REPHRASE):
+{already_txt}
+
+TASK:
+Scan the FULL cached document text below ONLY for genuinely **NEW, material** numbers, deadlines, risks, or commitments with exact `[Page X]` citations that are NOT already captured above.
+- Do NOT invent filler or restate existing points.
+- If nothing material was missed, return empty arrays `[]`.
+
+Return ONLY valid JSON:
+{{
+  "new_topics": [
+    {{"category": "one of the 12 rubric categories", "metric_basis": "ACTUAL or GUIDANCE", "period_type": "QUARTERLY or ANNUAL", "summary": "[Delta] ...", "key_numbers": "...", "citation": "[Page X]"}}
+  ],
+  "new_promises": [
+    {{"promise": "[Delta] ...", "target_date": "...", "category": "Capacity/Capex/Margin/Export", "status": "OPEN", "citation": "[Page X]"}}
+  ]
+}}
+
+DOCUMENT TEXT:
+{doc_text}
+"""
+    client = genai.Client(api_key=api_key)
+    resp = client.models.generate_content(
+        model=model_name,
+        contents=prompt,
+        config=types.GenerateContentConfig(temperature=0.0),
+    )
+    parsed = _extract_json_block(resp.text or "{}")
+    new_topics = parsed.get("new_topics") or []
+    new_proms = parsed.get("new_promises") or []
+    added_t = 0
+    added_p = 0
+    if new_topics:
+        combined_t = existing_topics + new_topics
+        insert_topic_entries(doc_id=doc_id, company_id=company_id, quarter=period, entries=combined_t)
+        added_t = len(new_topics)
+    if new_proms:
+        combined_p = existing_proms + new_proms
+        save_management_promises(doc_id=doc_id, company_id=company_id, quarter=period, promises=combined_p)
+        added_p = len(new_proms)
+    return {
+        "ok": True,
+        "new_topics": added_t,
+        "new_promises": added_p,
+        "message": (
+            f"Delta Pass found **{added_t}** new material topic(s) and **{added_p}** new promise(s)."
+            if (added_t or added_p)
+            else "Nothing material missed — Pass 1 already covered this document cleanly!"
+        ),
+    }
+
+
+def generate_cross_tab_diagnosis_note(
+    api_key: str,
+    company_id: str,
+    period: str,
+    model_name: str = "gemini-3.5-flash-lite",
+) -> str:
+    """Synthesizes Financials + Concall Narrative + Peer Median + Live Context into one structured diagnosis."""
+    from memory_store import build_cross_tab_diagnosis
+    diag = build_cross_tab_diagnosis(company_id, period)
+    fin = diag.get("financials") or {}
+    notes = diag.get("deep_notes") or []
+    ctx = build_terminal_context(company_id=company_id)[:6000]
+
+    prompt = f"""You are a senior Indian solar equity research analyst writing a crisp **Cross-Tab Diagnosis** for **{company_id} ({period})**.
+
+PRE-COMPUTED 0%-AI JOIN:
+- Company Momentum Tag: {diag['company_direction']}
+- Peer Backdrop Signal: {diag['signal_label']} ({diag['peer_count']} peers: UP={diag['peer_direction_counts']['UP']}, FLAT={diag['peer_direction_counts']['FLAT']}, DOWN={diag['peer_direction_counts']['DOWN']})
+- Peer Median EBITDA Margin %: {diag['peer_median_ebitda_pct']}
+- Audited Financials ({fin.get('period','N/A')} | {fin.get('basis','N/A')} | Check: {fin.get('identity_status','N/A')}):
+  Rev=₹{fin.get('revenue_cr')} Cr | RM%={fin.get('rm_pct_sales')}% | Op EBITDA=₹{fin.get('op_ebitda_cr')} Cr ({fin.get('ebitda_margin_pct')}%) | PAT=₹{fin.get('pat_cr')} Cr | Net Debt/EBITDA={fin.get('net_debt_ebitda')} | CFO/EBITDA={fin.get('cfo_ebitda_pct')}%
+- Management Narrative Notes:
+{chr(10).join(f"  * [{n.get('doc_type')}] {n.get('pnl_ebitda_pat_drivers','')}" for n in notes[:3]) or "  * None ingested yet."}
+
+LIVE TERMINAL CONTEXT (Prices / Policy / Thesis):
+{ctx}
+
+Write 4 tight bullets (no fluff, plain English, cite [Company | Period | Doc | Page X] where available):
+1. **Bottom Line (Company-Specific vs. Sector-Wide):** Explain clearly whether performance was driven by sector headwinds/tailwinds or execution.
+2. **Numbers Cross-Check:** Verify whether management's concall explanation matches the actual reported financials (e.g., RM%, EBITDA%, cash conversion).
+3. **Policy & Pricing Backdrop:** Tie in active DCR/global spreads or policy events (ALMM / PM-Surya Ghar / VGF).
+4. **What Confirms Next Quarter:** 1-2 measurable KPIs to watch.
+"""
+    client = genai.Client(api_key=api_key)
+    resp = client.models.generate_content(
+        model=model_name,
+        contents=prompt,
+        config=types.GenerateContentConfig(temperature=0.1),
+    )
+    return clean_ai_markdown(resp.text or "")

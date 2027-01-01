@@ -542,3 +542,501 @@ def update_promise_status(promise_id: int, new_status: str, evidence_note: str |
         conn.commit()
     finally:
         conn.close()
+
+
+# ==============================================================================
+# v1.8 UPGRADES: Structured Financials, Identity Checks, Undo/Delete,
+# Duplicate Hash Guard, Consolidated Scorecard, Data Health & Cross-Tab Diagnosis
+# ==============================================================================
+
+def ensure_v18_schema() -> None:
+    """Idempotently creates financials_extracted table & doc_hash column on documents."""
+    conn = get_conn()
+    try:
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(documents)").fetchall()]
+        if "doc_hash" not in cols:
+            conn.execute("ALTER TABLE documents ADD COLUMN doc_hash TEXT DEFAULT ''")
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS financials_extracted (
+                doc_id TEXT PRIMARY KEY,
+                company_id TEXT NOT NULL,
+                period TEXT NOT NULL,
+                period_type TEXT DEFAULT 'ANNUAL',
+                doc_type TEXT NOT NULL,
+                basis TEXT DEFAULT 'CONSOLIDATED',
+                units_original TEXT DEFAULT 'INR Cr',
+                revenue_cr REAL,
+                rm_cost_cr REAL,
+                gross_profit_cr REAL,
+                other_income_cr REAL,
+                op_ebitda_cr REAL,
+                ebitda_margin_pct REAL,
+                da_cr REAL,
+                finance_cost_cr REAL,
+                pbt_cr REAL,
+                tax_cr REAL,
+                pat_cr REAL,
+                eps REAL,
+                equity_cr REAL,
+                total_debt_cr REAL,
+                cash_cr REAL,
+                net_debt_cr REAL,
+                receivables_cr REAL,
+                inventory_cr REAL,
+                payables_cr REAL,
+                cwip_cr REAL,
+                gross_block_cr REAL,
+                total_assets_cr REAL,
+                total_eq_liab_cr REAL,
+                cfo_cr REAL,
+                capex_cr REAL,
+                fcf_cr REAL,
+                export_pct REAL,
+                order_book_cr REAL,
+                contingent_liab_cr REAL,
+                dso_days REAL,
+                dio_days REAL,
+                dpo_days REAL,
+                net_debt_ebitda REAL,
+                cfo_ebitda_pct REAL,
+                rm_pct_sales REAL,
+                rpt_summary TEXT DEFAULT '',
+                auditor_remarks TEXT DEFAULT '',
+                segment_summary TEXT DEFAULT '',
+                mda_kpi_summary TEXT DEFAULT '',
+                identity_status TEXT DEFAULT 'PASS',
+                identity_note TEXT DEFAULT '',
+                citation TEXT DEFAULT '',
+                logged_at TEXT NOT NULL
+            )
+            """
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_fin_co_per ON financials_extracted(company_id, period)"
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def _to_float(v: Any) -> float | None:
+    if v is None or v == "" or str(v).strip().lower() in ("none", "n/a", "na", "null", "—", "-"):
+        return None
+    try:
+        s = re.sub(r"[₹$,%\s,]", "", str(v))
+        if not s:
+            return None
+        return float(s)
+    except Exception:
+        return None
+
+
+def normalize_to_cr(val: Any, units_original: str = "INR Cr") -> float | None:
+    """Converts INR Lakhs / Millions / Billions / Thousands to INR Crores (0% AI)."""
+    num = _to_float(val)
+    if num is None:
+        return None
+    u = (units_original or "INR Cr").lower()
+    if "lakh" in u or "lac" in u:
+        return round(num / 100.0, 2)
+    if "million" in u or " mn" in u or u.endswith("mn"):
+        return round(num / 10.0, 2)
+    if "billion" in u or " bn" in u or u.endswith("bn"):
+        return round(num * 100.0, 2)
+    if "thousand" in u:
+        return round(num / 10000.0, 4)
+    return round(num, 2)
+
+
+def run_accounting_identity_check(row: dict[str, Any], tol_pct: float = 2.0) -> tuple[str, str]:
+    """
+    0%-AI ±2% accounting identity & basis verification gate.
+    Returns (status: 'PASS'|'WARN', note).
+    """
+    issues: list[str] = []
+    basis = str(row.get("basis", "CONSOLIDATED")).upper()
+    if "STANDALONE" in basis:
+        issues.append("Standalone-only basis (verify if Consolidated exists)")
+
+    assets = _to_float(row.get("total_assets_cr"))
+    eq_liab = _to_float(row.get("total_eq_liab_cr"))
+    if assets and eq_liab and max(abs(assets), abs(eq_liab)) > 0:
+        diff_pct = abs(assets - eq_liab) / max(abs(assets), abs(eq_liab)) * 100.0
+        if diff_pct > tol_pct:
+            issues.append(f"BS mismatch: Assets ₹{assets:,.1f} vs Eq+Liab ₹{eq_liab:,.1f} ({diff_pct:.1f}% > ±{tol_pct:.0f}%)")
+
+    cfo = _to_float(row.get("cfo_cr"))
+    capex = _to_float(row.get("capex_cr"))
+    fcf = _to_float(row.get("fcf_cr"))
+    if cfo is not None and capex is not None and fcf is not None:
+        exp_fcf = cfo - abs(capex)
+        denom = max(abs(exp_fcf), abs(fcf), 1.0)
+        diff_pct = abs(exp_fcf - fcf) / denom * 100.0
+        if diff_pct > tol_pct and abs(exp_fcf - fcf) > 5.0:
+            issues.append(f"FCF mismatch: CFO−Capex={exp_fcf:,.1f} vs FCF={fcf:,.1f}")
+
+    rev = _to_float(row.get("revenue_cr"))
+    ebitda = _to_float(row.get("op_ebitda_cr"))
+    other_inc = _to_float(row.get("other_income_cr"))
+    if rev and ebitda and ebitda > rev * 1.05:
+        issues.append(f"EBITDA (₹{ebitda:,.1f}) exceeds Revenue (₹{rev:,.1f}) — check units/signs")
+    if ebitda and other_inc and abs(other_inc) > abs(ebitda) * 0.5:
+        issues.append("Other Income >50% of Operating EBITDA — verify non-operating items")
+
+    if issues:
+        return "WARN", " | ".join(issues)
+    return "PASS", "Accounting identities within ±2%."
+
+
+def save_financials_extracted(
+    doc_id: str,
+    company_id: str,
+    period: str,
+    doc_type: str,
+    data: dict[str, Any],
+) -> tuple[str, str]:
+    """Normalizes units to INR Cr, computes ratios & runs ±2% identity check before saving."""
+    ensure_v18_schema()
+    units = str(data.get("units_original") or "INR Cr").strip()
+    is_annual = doc_type == "annual_report" or ("FY" in str(period).upper() and "Q" not in str(period).upper())
+    period_type = "ANNUAL" if is_annual else "QUARTERLY"
+    days_base = 365.0 if is_annual else 91.25
+
+    def n(k: str) -> float | None:
+        return normalize_to_cr(data.get(k), units)
+
+    rev = n("revenue")
+    rm = n("rm_cost")
+    gp = n("gross_profit")
+    if gp is None and rev is not None and rm is not None:
+        gp = round(rev - rm, 2)
+    other_inc = n("other_income")
+    ebitda = n("op_ebitda")
+    da = n("da")
+    fin_cost = n("finance_cost")
+    pbt = n("pbt")
+    tax = n("tax")
+    pat = n("pat")
+    eps = _to_float(data.get("eps"))
+
+    equity = n("equity")
+    debt = n("total_debt")
+    cash = n("cash")
+    net_debt = n("net_debt")
+    if net_debt is None and debt is not None and cash is not None:
+        net_debt = round(debt - cash, 2)
+    rec = n("receivables")
+    inv = n("inventory")
+    pay = n("payables")
+    cwip = n("cwip")
+    gb = n("gross_block")
+    assets = n("total_assets")
+    eq_liab = n("total_eq_liab")
+
+    cfo = n("cfo")
+    capex = n("capex")
+    fcf = n("fcf")
+    if fcf is None and cfo is not None and capex is not None:
+        fcf = round(cfo - abs(capex), 2)
+
+    export_pct = _to_float(data.get("export_pct"))
+    order_book = n("order_book")
+    cont_liab = n("contingent_liab")
+
+    # Computed ratios (0% AI)
+    ebitda_margin = round(ebitda / rev * 100.0, 2) if rev and ebitda is not None else _to_float(data.get("ebitda_margin_pct"))
+    rm_pct = round(rm / rev * 100.0, 2) if rev and rm is not None else None
+    dso = round(rec / rev * days_base, 1) if rev and rec is not None else None
+    dio = round(inv / rm * days_base, 1) if rm and inv is not None else (round(inv / rev * days_base, 1) if rev and inv is not None else None)
+    dpo = round(pay / rm * days_base, 1) if rm and pay is not None else (round(pay / rev * days_base, 1) if rev and pay is not None else None)
+    nd_ebitda = round(net_debt / ebitda, 2) if ebitda and ebitda > 0 and net_debt is not None else None
+    cfo_ebitda = round(cfo / ebitda * 100.0, 1) if ebitda and ebitda > 0 and cfo is not None else None
+
+    row = {
+        "basis": str(data.get("basis") or "CONSOLIDATED").strip().upper(),
+        "revenue_cr": rev,
+        "op_ebitda_cr": ebitda,
+        "other_income_cr": other_inc,
+        "total_assets_cr": assets,
+        "total_eq_liab_cr": eq_liab,
+        "cfo_cr": cfo,
+        "capex_cr": capex,
+        "fcf_cr": fcf,
+    }
+    id_status, id_note = run_accounting_identity_check(row)
+
+    conn = get_conn()
+    now_iso = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    try:
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO financials_extracted (
+                doc_id, company_id, period, period_type, doc_type, basis, units_original,
+                revenue_cr, rm_cost_cr, gross_profit_cr, other_income_cr, op_ebitda_cr,
+                ebitda_margin_pct, da_cr, finance_cost_cr, pbt_cr, tax_cr, pat_cr, eps,
+                equity_cr, total_debt_cr, cash_cr, net_debt_cr, receivables_cr, inventory_cr,
+                payables_cr, cwip_cr, gross_block_cr, total_assets_cr, total_eq_liab_cr,
+                cfo_cr, capex_cr, fcf_cr, export_pct, order_book_cr, contingent_liab_cr,
+                dso_days, dio_days, dpo_days, net_debt_ebitda, cfo_ebitda_pct, rm_pct_sales,
+                rpt_summary, auditor_remarks, segment_summary, mda_kpi_summary,
+                identity_status, identity_note, citation, logged_at
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            """,
+            (
+                doc_id, company_id, period, period_type, doc_type, row["basis"], units,
+                rev, rm, gp, other_inc, ebitda, ebitda_margin, da, fin_cost, pbt, tax, pat, eps,
+                equity, debt, cash, net_debt, rec, inv, pay, cwip, gb, assets, eq_liab,
+                cfo, capex, fcf, export_pct, order_book, cont_liab,
+                dso, dio, dpo, nd_ebitda, cfo_ebitda, rm_pct,
+                str(data.get("rpt_summary") or "").strip(),
+                str(data.get("auditor_remarks") or "").strip(),
+                str(data.get("segment_summary") or "").strip(),
+                str(data.get("mda_kpi_summary") or "").strip(),
+                id_status, id_note,
+                str(data.get("citation") or "").strip(),
+                now_iso,
+            ),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return id_status, id_note
+
+
+def get_financials_extracted(company_id: str | None = None, period_type: str | None = None) -> list[dict[str, Any]]:
+    ensure_v18_schema()
+    conn = get_conn()
+    try:
+        where: list[str] = []
+        params: list[Any] = []
+        if company_id and company_id != "ALL":
+            where.append("company_id = ?")
+            params.append(company_id)
+        if period_type and period_type != "ALL":
+            where.append("period_type = ?")
+            params.append(period_type.upper())
+        sql = "SELECT * FROM financials_extracted"
+        if where:
+            sql += " WHERE " + " AND ".join(where)
+        rows = [dict(r) for r in conn.execute(sql, params).fetchall()]
+        return sort_rows_by_period_desc(rows, key="period")
+    finally:
+        conn.close()
+
+
+def set_document_hash(doc_id: str, doc_hash: str) -> None:
+    ensure_v18_schema()
+    conn = get_conn()
+    try:
+        conn.execute("UPDATE documents SET doc_hash = ? WHERE doc_id = ?", (doc_hash, doc_id))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def find_document_by_hash(doc_hash: str) -> dict[str, Any] | None:
+    if not doc_hash:
+        return None
+    ensure_v18_schema()
+    conn = get_conn()
+    try:
+        row = conn.execute("SELECT * FROM documents WHERE doc_hash = ? LIMIT 1", (doc_hash,)).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def get_doc_full_text_pages(doc_id: str) -> list[tuple[int, str]]:
+    """Reconstructs cached pages from chunks_fts for Delta Pass (no re-uploading)."""
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            "SELECT page_num, content FROM chunks_fts WHERE doc_id = ? ORDER BY page_num ASC",
+            (doc_id,),
+        ).fetchall()
+        by_page: dict[int, list[str]] = {}
+        for r in rows:
+            p = int(r["page_num"] or 0)
+            by_page.setdefault(p, []).append(str(r["content"] or ""))
+        return [(p, " ".join(parts)) for p, parts in sorted(by_page.items())]
+    finally:
+        conn.close()
+
+
+def delete_document_records(doc_id: str) -> dict[str, int]:
+    """Cleanly removes all records tied to a single doc_id across every table (Undo / Remove Data)."""
+    ensure_v18_schema()
+    conn = get_conn()
+    counts: dict[str, int] = {}
+    try:
+        for tbl in ("chunks_fts", "topic_entries", "filing_deep_notes", "management_promises", "financials_extracted", "documents"):
+            cur = conn.execute(f"DELETE FROM {tbl} WHERE doc_id = ?", (doc_id,))
+            counts[tbl] = cur.rowcount if cur.rowcount is not None else 0
+        conn.commit()
+        return counts
+    finally:
+        conn.close()
+
+
+def get_scorecard_consolidated(period_filter: str | None = None) -> list[dict[str, Any]]:
+    """
+    Returns strictly 1 row per (company_id, quarter) across all ingested documents.
+    Flags conflict=True if two documents in the same quarter disagree (e.g., UP vs DOWN).
+    """
+    raw = get_filing_deep_notes(company_id="ALL")
+    pf = (period_filter or "").strip()
+    if pf and pf.upper() != "ALL":
+        if pf.upper().startswith("FY") and "Q" not in pf.upper():
+            raw = [r for r in raw if period_matches_fy(r.get("quarter"), pf)]
+        else:
+            raw = [r for r in raw if str(r.get("quarter", "")).strip().upper() == pf.upper()]
+
+    grouped: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for r in raw:
+        key = (str(r.get("company_id", "")), str(r.get("quarter", "")))
+        grouped.setdefault(key, []).append(r)
+
+    # Priority: reg33_result / annual_report > concall_transcript > investor_presentation
+    prio = {"reg33_result": 4, "annual_report": 3, "concall_transcript": 2, "investor_presentation": 1}
+    out: list[dict[str, Any]] = []
+    for (cid, qtr), rows in grouped.items():
+        rows_sorted = sorted(rows, key=lambda x: (-prio.get(x.get("doc_type", ""), 0), x.get("logged_at", "")))
+        primary = rows_sorted[0]
+        dirs = {str(x.get("direction_tag", "FLAT")).strip().upper() for x in rows}
+        conflict = len(dirs) > 1
+        sources = sorted({str(x.get("doc_type", "")).replace("_", " ").title() for x in rows if x.get("doc_type")})
+        tags_set: list[str] = []
+        seen_t: set[str] = set()
+        for x in rows_sorted:
+            for t in [y.strip() for y in str(x.get("driver_tags", "")).split(",") if y.strip()]:
+                if t.lower() not in seen_t:
+                    seen_t.add(t.lower())
+                    tags_set.append(t)
+        out.append(
+            {
+                "company_id": cid,
+                "quarter": qtr,
+                "direction_tag": str(primary.get("direction_tag", "FLAT")).upper(),
+                "conflict": conflict,
+                "all_directions": "/".join(sorted(dirs)),
+                "sources": ", ".join(sources),
+                "doc_count": len(rows),
+                "driver_tags": ", ".join(tags_set[:7]),
+                "pnl_drivers": primary.get("pnl_ebitda_pat_drivers", ""),
+                "bs_wc_cf": primary.get("bs_wc_cf_notes", ""),
+                "one_offs": primary.get("one_offs_accounting", ""),
+            }
+        )
+    return sort_rows_by_period_desc(out, key="quarter")
+
+
+def get_data_health_matrix(companies: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Single glanceable Data Health & Coverage grid for Tab 8."""
+    ensure_v18_schema()
+    docs = list_documents()
+    fin_rows = get_financials_extracted(company_id="ALL")
+    sc = get_scorecard_consolidated(period_filter="ALL")
+
+    docs_by_co: dict[str, list[dict[str, Any]]] = {}
+    for d in docs:
+        docs_by_co.setdefault(str(d.get("company_id", "")), []).append(d)
+    fin_by_co: dict[str, list[dict[str, Any]]] = {}
+    for f in fin_rows:
+        fin_by_co.setdefault(str(f.get("company_id", "")), []).append(f)
+    conf_by_co: dict[str, int] = {}
+    for r in sc:
+        if r.get("conflict"):
+            conf_by_co[r["company_id"]] = conf_by_co.get(r["company_id"], 0) + 1
+
+    rows: list[dict[str, Any]] = []
+    for c in companies:
+        cid = c["id"]
+        c_docs = docs_by_co.get(cid, [])
+        c_fin = fin_by_co.get(cid, [])
+        n_cc = sum(1 for d in c_docs if d.get("doc_type") in ("concall_transcript", "investor_presentation"))
+        n_ar = sum(1 for d in c_docs if d.get("doc_type") == "annual_report")
+        n_r33 = sum(1 for d in c_docs if d.get("doc_type") == "reg33_result")
+        n_warn = sum(1 for f in c_fin if f.get("identity_status") != "PASS")
+        n_conf = conf_by_co.get(cid, 0)
+
+        if n_warn > 0 or n_conf > 0:
+            health = "⚠️ Needs Check"
+        elif n_cc > 0 and (n_ar > 0 or n_r33 > 0):
+            health = "✅ Linked"
+        elif n_cc > 0 or n_ar > 0 or n_r33 > 0:
+            health = "🟡 Partial"
+        else:
+            health = "⏭️ Missing"
+
+        rows.append(
+            {
+                "Company": cid,
+                "Layer": c.get("layer", ""),
+                "Health": health,
+                "Concalls/PPT": n_cc,
+                "Annual Reports": n_ar,
+                "Reg 33": n_r33,
+                "Fin Checks Warn": n_warn,
+                "Scorecard Conflicts": n_conf,
+                "Latest Period": sort_periods_desc([d.get("period", "") for d in c_docs if d.get("period")])[0] if c_docs else "—",
+            }
+        )
+    return rows
+
+
+def build_cross_tab_diagnosis(company_id: str, period: str) -> dict[str, Any]:
+    """
+    0%-AI cross-tab join connecting:
+      Layer 1: Audited Numbers (financials_extracted)
+      Layer 2: Management Narrative (filing_deep_notes + topic_entries)
+      Layer 3: Sector Peer Comparison (same period across all peers)
+    """
+    ensure_v18_schema()
+    all_fin = get_financials_extracted(company_id="ALL")
+    co_fin = next((f for f in all_fin if f["company_id"] == company_id and f["period"] == period), None)
+    if not co_fin:
+        co_fin = next((f for f in all_fin if f["company_id"] == company_id), None)
+
+    peer_fins = [f for f in all_fin if f["company_id"] != company_id and f["period"] == period and f.get("ebitda_margin_pct") is not None]
+    peer_med_ebitda = None
+    if peer_fins:
+        vals = sorted(float(f["ebitda_margin_pct"]) for f in peer_fins)
+        mid = len(vals) // 2
+        peer_med_ebitda = vals[mid] if len(vals) % 2 else round((vals[mid - 1] + vals[mid]) / 2.0, 2)
+
+    all_deep = get_filing_deep_notes(company_id="ALL")
+    co_deep = [d for d in all_deep if d["company_id"] == company_id and d["quarter"] == period]
+    peer_deep = [d for d in all_deep if d["company_id"] != company_id and d["quarter"] == period]
+
+    peer_dirs = {"UP": 0, "FLAT": 0, "DOWN": 0}
+    for d in peer_deep:
+        tg = str(d.get("direction_tag", "FLAT")).upper()
+        peer_dirs[tg if tg in peer_dirs else "FLAT"] += 1
+
+    co_dir = str(co_deep[0].get("direction_tag", "FLAT")).upper() if co_deep else "N/A"
+    total_peers = sum(peer_dirs.values())
+    sector_label = "Insufficient peer data"
+    if total_peers >= 2:
+        if co_dir == "DOWN" and peer_dirs["DOWN"] / total_peers >= 0.5:
+            sector_label = "Sector-Wide Headwind"
+        elif co_dir == "DOWN" and peer_dirs["UP"] / total_peers >= 0.5:
+            sector_label = "Company-Specific Pressure"
+        elif co_dir == "UP" and peer_dirs["UP"] / total_peers >= 0.5:
+            sector_label = "Sector-Wide Tailwind"
+        elif co_dir == "UP" and peer_dirs["DOWN"] / total_peers >= 0.5:
+            sector_label = "Outperforming Peers"
+        else:
+            sector_label = "Mixed Sector Backdrop"
+
+    return {
+        "company_id": company_id,
+        "period": period,
+        "company_direction": co_dir,
+        "signal_label": sector_label,
+        "financials": co_fin,
+        "deep_notes": co_deep,
+        "peer_count": total_peers,
+        "peer_direction_counts": peer_dirs,
+        "peer_median_ebitda_pct": peer_med_ebitda,
+    }

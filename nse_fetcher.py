@@ -1,17 +1,16 @@
 """
-NSE Corporate Announcements PDF Fetcher (v1.4)
-- Strict doc-type filtering (excludes audio/recording links for Concall Transcripts)
-- Auto-matches Indian FY Quarter & FY filing windows:
-    * Q1 FYxx -> filed Jul-Sep (xx-1)
-    * Q2 FYxx -> filed Oct-Dec (xx-1)
-    * Q3 FYxx -> filed Jan-Mar (xx)
-    * Q4 FYxx -> filed Apr-Jun (xx)
-    * Full Year FYxx -> filed Apr-Sep (xx)
+NSE Corporate Announcements PDF Fetcher & Document Gatekeeper (v1.8)
+- Strict doc-type filtering (hard-rejects BRSR, Sustainability, AGM Notice, Corrigendum for Annual Reports)
+- FY-only matching for Annual Reports (no Q1-Q4 loop)
+- Indian FY Quarter filing windows for Concalls, Presentations & Reg 33 Results
+- Pre-ingestion PDF validator (validate_pdf_document): blocks wrong PDFs & flags scanned/standalone-only docs
 - Gracefully falls back to manual upload for BSE-only tickers (e.g. INA.BO)
 """
 
 from __future__ import annotations
 
+import io
+import re
 from datetime import datetime
 from typing import Any
 
@@ -32,17 +31,35 @@ HEADERS = {
 }
 
 DOC_KEYWORDS = {
-    "concall_transcript": ["transcript"],
-    "reg33_result": ["financial results", "unaudited", "audited", "outcome of board meeting", "regulation 33", "reg 33"],
+    "concall_transcript": ["transcript", "earnings call transcript", "conference call transcript"],
+    "reg33_result": ["financial results", "unaudited", "audited", "regulation 33", "reg 33", "outcome of board meeting"],
     "investor_presentation": ["presentation", "investor presentation", "earnings presentation", "investor deck"],
-    "annual_report": ["annual report", "integrated report"],
+    "annual_report": ["annual report", "integrated report", "integrated annual report"],
 }
 
 DOC_EXCLUDES = {
-    "concall_transcript": ["link of recording", "audio recording", "video recording", "intimation of schedule", "schedule of analyst"],
-    "reg33_result": ["transcript", "link of recording"],
-    "investor_presentation": ["link of recording", "audio recording"],
-    "annual_report": ["link of recording"],
+    "concall_transcript": [
+        "link of recording", "audio recording", "video recording",
+        "intimation of schedule", "schedule of analyst", "outcome of board meeting",
+        "notice of", "postal ballot", "brsr",
+    ],
+    "reg33_result": [
+        "transcript", "link of recording", "audio recording", "video recording",
+        "investor presentation", "earnings presentation", "brsr",
+        "agm notice", "postal ballot", "corrigendum", "intimation of schedule",
+    ],
+    "investor_presentation": [
+        "link of recording", "audio recording", "video recording",
+        "transcript", "brsr", "agm notice", "postal ballot",
+    ],
+    "annual_report": [
+        "brsr", "business responsibility", "sustainability report",
+        "esg report", "agm notice", "notice of annual general", "notice of agm",
+        "postal ballot", "corrigendum", "scrutinizer", "voting results",
+        "link of recording", "audio recording", "video recording",
+        "investor presentation", "earnings presentation", "transcript",
+        "intimation of schedule", "newspaper publication", "book closure",
+    ],
 }
 
 
@@ -65,17 +82,27 @@ def _parse_nse_date(dt_str: str) -> datetime | None:
     return None
 
 
-def _matches_fy_quarter(dt: datetime | None, quarter: str | None, fy: str | None) -> bool:
-    """Checks if an NSE filing date falls in the expected Indian FY quarter release window."""
-    if not dt or not quarter or not fy:
+def _matches_fy_quarter(
+    dt: datetime | None,
+    quarter: str | None,
+    fy: str | None,
+    doc_type: str = "concall_transcript",
+) -> bool:
+    """Checks if an NSE filing date falls in the expected Indian FY window."""
+    if not dt or not fy:
         return False
     try:
-        fy_end_year = 2000 + int(fy.upper().replace("FY", "").strip())
+        fy_end_year = 2000 + int(str(fy).upper().replace("FY", "").strip())
     except Exception:
         return False
 
-    q = quarter.upper().strip()
     m, y = dt.month, dt.year
+    q = (quarter or "").upper().strip()
+
+    # Annual Reports are released once a year, typically Apr–Sep after FY end (occasionally Oct)
+    if doc_type == "annual_report" or not q or "FULL" in q or q == "FY":
+        return y == fy_end_year and m in (4, 5, 6, 7, 8, 9, 10)
+
     if q == "Q1":
         # Q1 FY27 (Apr-Jun 2026) -> filed Jul-Sep 2026
         return y == fy_end_year - 1 and m in (7, 8, 9)
@@ -88,9 +115,132 @@ def _matches_fy_quarter(dt: datetime | None, quarter: str | None, fy: str | None
     if q == "Q4":
         # Q4 FY26 (Jan-Mar 2026) -> filed Apr-Jun 2026
         return y == fy_end_year and m in (4, 5, 6)
-    if "FULL" in q:
-        return y == fy_end_year and m in (4, 5, 6, 7, 8, 9)
     return False
+
+
+def validate_pdf_document(
+    pdf_bytes: bytes,
+    doc_type: str,
+    title: str = "",
+    expected_fy: str | None = None,
+    min_ar_pages: int = 50,
+) -> dict[str, Any]:
+    """
+    Strict pre-ingestion gatekeeper (0% AI).
+    Blocks wrong PDFs (e.g. BRSR / AGM Notice uploaded or fetched as Annual Report)
+    and surfaces clear warnings (scanned PDF, standalone-only, FY mismatch).
+    """
+    result: dict[str, Any] = {
+        "ok": True,
+        "status": "PASS",
+        "page_count": 0,
+        "text_chars": 0,
+        "is_scanned": False,
+        "has_consolidated": False,
+        "warnings": [],
+        "error": None,
+    }
+    title_l = (title or "").lower()
+
+    # Filename check for BRSR / AGM Notice on annual_report
+    if doc_type == "annual_report":
+        for bad_kw in ("brsr", "business responsibility", "sustainability", "agm_notice", "agm notice", "postal_ballot"):
+            if bad_kw in title_l:
+                result["ok"] = False
+                result["status"] = "BLOCK"
+                result["error"] = f"Rejected: Filename looks like '{bad_kw.upper()}', not a full Annual Report."
+                return result
+
+    try:
+        from pypdf import PdfReader
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+        n_pages = len(reader.pages)
+        result["page_count"] = n_pages
+    except Exception as exc:
+        result["ok"] = False
+        result["status"] = "BLOCK"
+        result["error"] = f"Could not read PDF file ({type(exc).__name__})."
+        return result
+
+    if n_pages == 0:
+        result["ok"] = False
+        result["status"] = "BLOCK"
+        result["error"] = "PDF has 0 pages."
+        return result
+
+    # Sample up to first 12 pages + middle check for fast, accurate gating
+    sample_indices = list(range(min(10, n_pages)))
+    if n_pages > 20:
+        sample_indices.extend([n_pages // 4, n_pages // 2, (3 * n_pages) // 4])
+    sample_text_parts: list[str] = []
+    for idx in sorted(set(sample_indices)):
+        try:
+            sample_text_parts.append(reader.pages[idx].extract_text() or "")
+        except Exception:
+            continue
+    sample_text = "\n".join(sample_text_parts)
+    sample_l = sample_text.lower()
+    result["text_chars"] = len(sample_text.strip())
+
+    # Scanned PDF detection
+    if len(sample_text.strip()) < 200 and n_pages >= 2:
+        result["is_scanned"] = True
+        result["status"] = "WARN"
+        result["warnings"].append("Low selectable text — appears photo-scanned (OCR/Gemini vision fallback required).")
+
+    # Consolidated check
+    if "consolidated" in sample_l:
+        result["has_consolidated"] = True
+
+    if doc_type == "annual_report":
+        # Hard-reject BRSR / AGM Notice by content when page count is small
+        first_pages = sample_l[:5000]
+        is_brsr_only = (
+            ("business responsibility and sustainability" in first_pages or "brsr" in first_pages)
+            and "independent auditor" not in sample_l
+            and "balance sheet" not in sample_l
+            and n_pages < 90
+        )
+        if is_brsr_only:
+            result["ok"] = False
+            result["status"] = "BLOCK"
+            result["error"] = f"Rejected: Detected BRSR / Sustainability Report ({n_pages}p), NOT a full Annual Report."
+            return result
+
+        if n_pages < min_ar_pages:
+            result["ok"] = False
+            result["status"] = "BLOCK"
+            result["error"] = (
+                f"Rejected: Only {n_pages} pages (expected ≥{min_ar_pages}p for a full Annual Report). "
+                "Likely a BRSR, AGM Notice, or excerpt — upload the full Annual Report PDF."
+            )
+            return result
+
+        if not result["has_consolidated"] and n_pages >= min_ar_pages:
+            result["status"] = "WARN"
+            result["warnings"].append("Keyword 'Consolidated' not spotted in sampled cover/index pages — verify Consolidated statements are inside.")
+
+        if expected_fy:
+            m = re.search(r"FY\s*(\d{2})", expected_fy.upper())
+            if m:
+                yr_short = m.group(1)
+                yr_full = f"20{yr_short}"
+                yr_prev = f"20{int(yr_short)-1}"
+                if yr_full not in first_pages and f"{yr_prev}-{yr_short}" not in first_pages and f"fy{yr_short}" not in first_pages and f"fy {yr_short}" not in first_pages:
+                    result["status"] = "WARN"
+                    result["warnings"].append(f"Expected {expected_fy} ({yr_prev}-{yr_short} / {yr_full}) not clearly visible on cover pages — verify the fiscal year.")
+
+    elif doc_type == "reg33_result":
+        if "standalone" in sample_l and "consolidated" not in sample_l:
+            result["status"] = "WARN"
+            result["warnings"].append("Appears Standalone-only (no 'Consolidated' detected in sampled pages).")
+        if "transcript" in sample_l[:1500] and "financial results" not in sample_l[:3000]:
+            result["ok"] = False
+            result["status"] = "BLOCK"
+            result["error"] = "Rejected: File looks like a Concall Transcript, not a Reg 33 Financial Result."
+            return result
+
+    return result
 
 
 def fetch_nse_announcements(
@@ -136,7 +286,7 @@ def fetch_nse_announcements(
         desc = str(it.get("desc") or "")
         subj = str(it.get("attchmntText") or "")
         dt_str = str(it.get("an_dt") or it.get("exchdisstime") or "")
-        blob = f"{desc} {subj}".lower()
+        blob = f"{desc} {subj} {str(att).split('/')[-1]}".lower()
 
         if any(ex in blob for ex in excludes):
             continue
@@ -144,7 +294,7 @@ def fetch_nse_announcements(
             continue
 
         dt_obj = _parse_nse_date(dt_str)
-        is_exact = _matches_fy_quarter(dt_obj, quarter, fy)
+        is_exact = _matches_fy_quarter(dt_obj, quarter, fy, doc_type=doc_type)
         row = {
             "date": dt_str,
             "date_iso": dt_obj.strftime("%Y-%m-%d") if dt_obj else "",
@@ -167,7 +317,7 @@ def fetch_nse_announcements(
 def download_nse_pdf(pdf_url: str) -> tuple[bytes | None, str | None]:
     session = _make_session()
     try:
-        r = session.get(pdf_url, timeout=20)
+        r = session.get(pdf_url, timeout=25)
         if r.status_code != 200 or len(r.content) < 500:
             return None, f"Failed to download PDF (HTTP {r.status_code}). Open the link in your browser and upload manually."
         return r.content, None
