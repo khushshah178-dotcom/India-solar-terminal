@@ -1247,3 +1247,183 @@ def get_coverage_matrix(companies: list[dict[str, Any]], as_of_fy: int = 27, as_
             "Needs Retry": ", ".join(rec["retry"][:3]) if rec["retry"] else "✅ OK",
         })
     return rows
+
+
+# ==============================================================================
+# v1.9.1 SCHEMA & HELPERS (Reg 33 Deep, Concall Deep, IR Pres Deep, Lineage)
+# ==============================================================================
+def ensure_v191_schema() -> None:
+    """Create v1.9.1 deep extraction tables and add lineage columns safely."""
+    conn = get_conn()
+    try:
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(documents)").fetchall()}
+        if "is_latest" not in cols:
+            conn.execute("ALTER TABLE documents ADD COLUMN is_latest INTEGER DEFAULT 1")
+        if "filing_date_time" not in cols:
+            conn.execute("ALTER TABLE documents ADD COLUMN filing_date_time TEXT DEFAULT ''")
+        if "priority_rank" not in cols:
+            conn.execute("ALTER TABLE documents ADD COLUMN priority_rank INTEGER DEFAULT 4")
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS reg33_deep (
+                doc_id TEXT PRIMARY KEY,
+                company_id TEXT,
+                period TEXT,
+                quality_flag TEXT,
+                payload_json TEXT,
+                updated_at TEXT
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS concall_deep (
+                doc_id TEXT PRIMARY KEY,
+                company_id TEXT,
+                period TEXT,
+                deflection_pct REAL,
+                tone_score REAL,
+                payload_json TEXT,
+                updated_at TEXT
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS ir_pres_deep (
+                doc_id TEXT PRIMARY KEY,
+                company_id TEXT,
+                period TEXT,
+                payload_json TEXT,
+                updated_at TEXT
+            )
+        """)
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def list_documents_by_company(company_id: str) -> list[dict[str, Any]]:
+    """Return documents filtered by company_id while keeping list_documents() 0-arg intact."""
+    cid = str(company_id or "").strip().upper()
+    return [d for d in list_documents() if str(d.get("company_id") or "").strip().upper() == cid]
+
+
+def mark_superseded_documents(company_id: str, doc_type: str, period: str, latest_doc_id: str) -> None:
+    """Keep only latest_doc_id marked is_latest=1 for (company_id, doc_type, period)."""
+    ensure_v191_schema()
+    conn = get_conn()
+    try:
+        conn.execute(
+            "UPDATE documents SET is_latest = 0 WHERE company_id = ? AND doc_type = ? AND period = ? AND doc_id != ?",
+            (company_id, doc_type, period, latest_doc_id),
+        )
+        conn.execute("UPDATE documents SET is_latest = 1 WHERE doc_id = ?", (latest_doc_id,))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def save_reg33_deep(doc_id: str, company_id: str, period: str, quality_flag: str, payload: dict[str, Any]) -> None:
+    ensure_v191_schema()
+    conn = get_conn()
+    try:
+        conn.execute(
+            """INSERT OR REPLACE INTO reg33_deep (doc_id, company_id, period, quality_flag, payload_json, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (doc_id, company_id, period, quality_flag, json.dumps(payload, ensure_ascii=False), datetime.now(IST).isoformat()),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def get_reg33_deep(company_id: str) -> list[dict[str, Any]]:
+    ensure_v191_schema()
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            "SELECT doc_id, company_id, period, quality_flag, payload_json, updated_at FROM reg33_deep WHERE company_id = ? ORDER BY updated_at DESC",
+            (company_id,),
+        ).fetchall()
+        out = []
+        for r in rows:
+            try:
+                p = json.loads(r[4] or "{}")
+            except Exception:
+                p = {}
+            out.append({"doc_id": r[0], "company_id": r[1], "period": r[2], "quality_flag": r[3], "payload": p, "updated_at": r[5]})
+        return out
+    finally:
+        conn.close()
+
+
+def save_concall_deep(
+    doc_id: str,
+    company_id: str,
+    period: str,
+    deflection_pct: float,
+    tone_score: float | None,
+    payload: dict[str, Any],
+) -> None:
+    ensure_v191_schema()
+    conn = get_conn()
+    try:
+        conn.execute(
+            """INSERT OR REPLACE INTO concall_deep (doc_id, company_id, period, deflection_pct, tone_score, payload_json, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (doc_id, company_id, period, deflection_pct, tone_score, json.dumps(payload, ensure_ascii=False), datetime.now(IST).isoformat()),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def get_concall_deep(company_id: str) -> list[dict[str, Any]]:
+    ensure_v191_schema()
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            "SELECT doc_id, company_id, period, deflection_pct, tone_score, payload_json, updated_at FROM concall_deep WHERE company_id = ? ORDER BY updated_at DESC",
+            (company_id,),
+        ).fetchall()
+        out = []
+        for r in rows:
+            try:
+                p = json.loads(r[5] or "{}")
+            except Exception:
+                p = {}
+            out.append({"doc_id": r[0], "company_id": r[1], "period": r[2], "deflection_pct": r[3], "tone_score": r[4], "payload": p, "updated_at": r[6]})
+        return out
+    finally:
+        conn.close()
+
+
+def save_ir_pres_deep(doc_id: str, company_id: str, period: str, payload: dict[str, Any]) -> None:
+    ensure_v191_schema()
+    conn = get_conn()
+    try:
+        conn.execute(
+            """INSERT OR REPLACE INTO ir_pres_deep (doc_id, company_id, period, payload_json, updated_at)
+               VALUES (?, ?, ?, ?, ?)""",
+            (doc_id, company_id, period, json.dumps(payload, ensure_ascii=False), datetime.now(IST).isoformat()),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def get_ir_pres_deep(company_id: str) -> list[dict[str, Any]]:
+    ensure_v191_schema()
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            "SELECT doc_id, company_id, period, payload_json, updated_at FROM ir_pres_deep WHERE company_id = ? ORDER BY updated_at DESC",
+            (company_id,),
+        ).fetchall()
+        out = []
+        for r in rows:
+            try:
+                p = json.loads(r[3] or "{}")
+            except Exception:
+                p = {}
+            out.append({"doc_id": r[0], "company_id": r[1], "period": r[2], "payload": p, "updated_at": r[4]})
+        return out
+    finally:
+        conn.close()

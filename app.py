@@ -67,7 +67,18 @@ from ui_v19_panels import (
     render_qoq_financial_charts,
     render_revert_applied_control,
     render_saved_data_manager,
+    render_direct_filing_links_bar,
+    render_concall_3mode_panel,
+    render_reg33_ir_deep_section,
+    render_peer_comps_strip,
+    render_deep_extractor_upload_box,
     transcribe_voice_if_provided,
+)
+from solar_analytics_v192 import (
+    render_ev_gw_and_sensitivity_panel,
+    render_conversion_spread_panel,
+    render_overcapacity_clock_upgrade,
+    render_pre_earnings_tearsheet,
 )
 from memory_store import (
     delete_document_and_claims,
@@ -117,7 +128,6 @@ st.markdown(
     h1 a, h2 a, h3 a, h4 a { display: none !important; }
 
     span[data-baseweb="tag"] {
-        background-color: #e0f2fe !important;
         border: 1px solid #7dd3fc !important;
         color: #0c4a6e !important;
         font-weight: 600 !important;
@@ -132,7 +142,7 @@ st.markdown(
         margin-bottom: 6px;
         box-shadow: 0 1px 2px rgba(15,23,42,0.04);
     }
-    .kpi-label { font-size: 10.5px; color: #475569; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+    .kpi-label { font-size: 11px; color: #475569; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
     .kpi-val { font-size: 22px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; line-height: 1.15; }
     .kpi-sub { font-size: 11px; margin-top: 3px; font-variant-numeric: tabular-nums; color: #475569; }
 
@@ -145,9 +155,9 @@ st.markdown(
         box-shadow: 0 1px 2px rgba(15,23,42,0.03);
         height: 100%;
     }
-    .hz-lbl { font-size: 10px; color: #475569; font-weight: 700; letter-spacing: 0.35px; text-transform: uppercase; }
+    .hz-lbl { font-size: 11px; color: #475569; font-weight: 700; letter-spacing: 0.35px; text-transform: uppercase; }
     .hz-val { font-size: 15.5px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 3px 0; }
-    .hz-sub { font-size: 9.8px; color: #64748b; font-variant-numeric: tabular-nums; line-height: 1.3; }
+    .hz-sub { font-size: 11px; color: #64748b; font-variant-numeric: tabular-nums; line-height: 1.3; }
 
     .pos { color: #15803d; font-weight: 600; }
     .neg { color: #dc2626; font-weight: 600; }
@@ -162,11 +172,11 @@ st.markdown(
         border-bottom: 1px dashed #cbd5e1;
     }
     .src-cap b { color: #0f172a; }
-    .src-cap code { background: #e2e8f0; color: #0f172a; padding: 1px 4px; border-radius: 4px; font-size: 10.5px; }
+    .src-cap code { background: #e2e8f0; color: #0f172a; padding: 1px 4px; border-radius: 4px; font-size: 11px; }
     .src-cap a { color: #0284c7; font-weight: 600; text-decoration: none; }
     .src-cap a:hover { text-decoration: underline; }
 
-    .dark-card {
+    .panel-card {
         background: #ffffff;
         border: 1px solid #cbd5e1;
         border-radius: 10px;
@@ -175,16 +185,16 @@ st.markdown(
         color: #0f172a !important;
         box-shadow: 0 1px 2px rgba(15,23,42,0.04);
     }
-    .dark-card h4, .dark-card strong, .dark-card b { color: #0f172a !important; }
-    .dark-card p, .dark-card div { color: #334155 !important; }
-    .dark-card a { color: #0284c7; font-weight: 600; text-decoration: none; }
-    .dark-card a:hover { text-decoration: underline; }
+    .panel-card h4, .panel-card strong, .panel-card b { color: #0f172a !important; }
+    .panel-card p, .panel-card div { color: #334155 !important; }
+    .panel-card a { color: #0284c7; font-weight: 600; text-decoration: none; }
+    .panel-card a:hover { text-decoration: underline; }
 
     .pill {
         display: inline-block;
         padding: 2px 8px;
         border-radius: 999px;
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 700;
         margin-right: 4px;
         vertical-align: middle;
@@ -194,7 +204,7 @@ st.markdown(
     .pill-amber { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .pill-blue { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
     .pill-slate { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
-    .pill-outlay { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; font-size: 10.5px; }
+    .pill-outlay { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; font-size: 11px; }
 
     [data-testid="stElementToolbar"] { display: none !important; }
 
@@ -210,7 +220,6 @@ st.markdown(
     }
 
     button[data-baseweb="tab"] { font-size: 13px !important; font-weight: 600 !important; padding: 8px 12px !important; color: #334155 !important; }
-    button[data-baseweb="tab"][aria-selected="true"] { color: #0284c7 !important; }
     
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 html, body, [class*="css"] { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important; }
@@ -221,8 +230,8 @@ html, body, [class*="css"] { font-family: 'Inter', -apple-system, BlinkMacSystem
 .pulse-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; animation: pulseDot 1.8s infinite; vertical-align: middle; }
 .pulse-green { background: #10b981; }
 .pulse-amber { background: #f59e0b; }
-.dark-card { background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 12px !important; box-shadow: 0 1px 3px rgba(15,23,42,0.04) !important; transition: transform 0.16s ease, box-shadow 0.16s ease; animation: fadeUpSoft 0.25s ease; }
-.dark-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,23,42,0.07) !important; }
+.panel-card { background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 12px !important; box-shadow: 0 1px 3px rgba(15,23,42,0.04) !important; transition: transform 0.16s ease, box-shadow 0.16s ease; animation: fadeUpSoft 0.25s ease; }
+.panel-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,23,42,0.07) !important; }
 /* Tone down loud bright-blue default multiselect chips into sleek slate pills */
 span[data-baseweb="tag"] { background-color: #e2e8f0 !important; color: #0f172a !important; border-radius: 6px !important; border: 1px solid #cbd5e1 !important; font-weight: 500 !important; }
 span[data-baseweb="tag"] svg { fill: #475569 !important; }
@@ -493,7 +502,7 @@ def render_topic_matrix(company_id: str | None = None, key_prefix: str = "tm") -
                     btag = f" <span class='pill pill-amber'>{basis}</span>" if basis and basis != "ACTUAL" else ""
                     co_tag = f"<span class='pill pill-slate'>{item.get('company_id')}</span> " if (not company_id or company_id == "ALL") else ""
                     st.markdown(
-                        f"<div class='dark-card' style='padding:8px 12px; margin-bottom:6px; font-size:12.5px; line-height:1.45;'>"
+                        f"<div class='panel-card' style='padding:8px 12px; margin-bottom:6px; font-size:12.5px; line-height:1.45;'>"
                         f"<span class='pill pill-blue'>{q}</span> {co_tag}{btag} "
                         f"<b>{kn}</b>{' — ' if kn and sm else ''}{sm} "
                         f"<span style='color:#64748b; font-size:11px;'>{cit}</span></div>",
@@ -535,7 +544,7 @@ def render_topic_matrix(company_id: str | None = None, key_prefix: str = "tm") -
             txt = _fmt_cell_txt(cat_sub)
             if txt != "—":
                 st.markdown(
-                    f"<div class='dark-card' style='padding:8px 12px; margin-bottom:5px; font-size:12.5px; line-height:1.45;'>"
+                    f"<div class='panel-card' style='padding:8px 12px; margin-bottom:5px; font-size:12.5px; line-height:1.45;'>"
                     f"<b>{cat}:</b> {txt}</div>",
                     unsafe_allow_html=True,
                 )
@@ -621,22 +630,22 @@ with st.sidebar:
     )
 
 # --- Header ---
-st.markdown("## India Solar Intelligence Terminal <span class='pill pill-blue'>v1.9 LIVE</span>", unsafe_allow_html=True)
+st.markdown("## India Solar Intelligence Terminal <span class='pill pill-blue'>v1.9.2 LIVE</span>", unsafe_allow_html=True)
 
 tabs = st.tabs([
-    "1. Overview",
-    "2. Desk Brief",
-    "3. Prices",
-    "4. Policy",
-    "5. Concalls",
-    "6. Financials & AR",
-    "7. Sector Pulse",
-    "8. Research & CIO",
-    "9. Data Inbox",
+    "Overview",
+    "Pulse",
+    "Prices",
+    "Policy",
+    "Concalls",
+    "AR & Reg 33",
+    "Sector",
+    "CIO Lab",
+    "Inbox",
 ])
 
 # ==============================================================================
-# TAB 1: OVERVIEW & FULL 22-STOCK VALUE CHAIN
+# TAB 1: OVERVIEW & FULL 32-STOCK VALUE CHAIN
 # ==============================================================================
 with tabs[0]:
     st.markdown("### Interactive Sun-to-Grid Value Chain")
@@ -909,7 +918,7 @@ with tabs[1]:
                 for s in top_strip
             )
             st.markdown(
-                f"<div class='dark-card' style='padding:8px 14px; font-size:12px;'>"
+                f"<div class='panel-card' style='padding:8px 14px; font-size:12px;'>"
                 f"<span class='pill pill-slate'>TOP 1D MOVERS (as of {last_trade_date})</span> &nbsp;{strip_html}</div>",
                 unsafe_allow_html=True,
             )
@@ -1016,7 +1025,7 @@ with tabs[1]:
                 sev = a.get("severity", "MEDIUM")
                 cls = "pill-red" if sev == "HIGH" else "pill-amber"
                 st.markdown(
-                    f"<div class='dark-card' style='padding:9px 12px; margin-bottom:6px;'>"
+                    f"<div class='panel-card' style='padding:9px 12px; margin-bottom:6px;'>"
                     f"<span class='pill {cls}'>{sev}</span> <b>{a.get('entity', '')}</b> — {a.get('message', '')}</div>",
                     unsafe_allow_html=True,
                 )
@@ -1314,6 +1323,8 @@ with tabs[2]:
                 )
 
     with right_p:
+        render_conversion_spread_panel()
+        render_ev_gw_and_sensitivity_panel(companies)
         st.markdown("### Company-Preset FY28E Projected EBITDA Simulator")
         src_caption("**Deterministic Model:** Auto-fills GW capacity & FY26 util % from `capacity_gw.json` · *Ceteris Paribus* scenario")
         sim_cos = [r for r in capacity_db.get("manufacturing", []) if isinstance(r.get("module_gw_live"), (int, float)) and r["module_gw_live"] > 0]
@@ -1331,7 +1342,7 @@ with tabs[2]:
         qtr_info = LATEST_QTR_UTIL_NOTES.get(preset_id)
         if qtr_info:
             st.markdown(
-                f"<div class='dark-card' style='padding:8px 12px; font-size:11.5px; border-left:3px solid #f59e0b;'>"
+                f"<div class='panel-card' style='padding:8px 12px; font-size:11.5px; border-left:3px solid #f59e0b;'>"
                 f"<b>Installed Capacity:</b> {cap_gw:.2f} GW &nbsp;|&nbsp; "
                 f"<b>FY26 Full-Year Util:</b> {def_util:.1f}% &nbsp;|&nbsp; "
                 f"<b>Latest Qtr Util ({qtr_info['qtr']}):</b> ~{qtr_info['util_pct']:.0f}%<br>"
@@ -1391,7 +1402,7 @@ with tabs[2]:
         kpi_card(o1, "Projected Revenue (FY28E)", f"₹{rev_cr:,.0f} Cr", f"Sales Vol: {sales_gw:.2f} GW", "mut")
         kpi_card(o2, "Projected EBITDA (FY28E)", f"₹{ebitda_cr:,.0f} Cr", f"Margin: {ebitda_margin:.1f}% · ₹{ebitda_per_mw:.2f} Cr/MW", "pos" if ebitda_cr > 0 else "neg")
         st.markdown(
-            f"<div class='dark-card' style='font-size:11.5px;'>"
+            f"<div class='panel-card' style='font-size:11.5px;'>"
             f"<b>Cost Stack (₹/W):</b> Blended Cell ₹{blended_cell_inr_w:.2f} + Non-Cell BOM ₹{non_cell_bom_inr_w:.2f} + Opex ₹{opex_inr_w:.2f} = <b>₹{total_cost_inr_w:.2f}/W</b> "
             f"&rarr; EBITDA Spread <b>₹{ebitda_inr_w:+.2f}/W</b><br>"
             f"<i>Note: {scenario_note}</i></div>",
@@ -1440,7 +1451,7 @@ with tabs[3]:
             for idx_n, it in enumerate(rss_items):
                 nc1, nc2 = st.columns([4.1, 1.2])
                 nc1.markdown(
-                    f"<div class='dark-card' style='padding:7px 11px; margin-bottom:5px; font-size:12px;'>"
+                    f"<div class='panel-card' style='padding:7px 11px; margin-bottom:5px; font-size:12px;'>"
                     f"<a href='{it['link']}' target='_blank'>{it['title']}</a><br>"
                     f"<span style='font-size:10.5px; color:#64748b;'>{it['source']} · {it['pub_date']}</span></div>",
                     unsafe_allow_html=True,
@@ -1534,7 +1545,7 @@ with tabs[3]:
                     src_url = e.get("source_url", "")
                     src_html = f"<a href='{src_url}' target='_blank'>{e.get('source', 'Source')} ↗</a>" if src_url else e.get("source", "")
                     st.markdown(
-                        f"<div class='dark-card' style='margin-bottom:4px; min-height:178px;'>"
+                        f"<div class='panel-card' style='margin-bottom:4px; min-height:178px;'>"
                         f"<div style='margin-bottom:5px;'>"
                         f"<span class='pill {pcls}'>{stt}</span>"
                         f"<span class='pill pill-slate'>{fmt_human_date(e.get('date'))} &rarr; {fmt_human_date(e.get('end_date','Ongoing'))}</span>"
@@ -1777,6 +1788,7 @@ with tabs[3]:
 
     # BLOCK 4: India Overcapacity vs. Demand Bridge
     st.markdown("### India Overcapacity vs. Demand Bridge (GW/yr)")
+    render_overcapacity_clock_upgrade()
     src_caption("**Source:** Editable planning template (`data/demand_supply_bridge.json`) — automatically cross-checked when you upload a research report in **Tab 7**!")
     years = bridge_db.get("years", [])
     if years:
@@ -2118,7 +2130,7 @@ with tabs[4]:
                 st.info("Ingest Annual Reports / Reg 33 filings for 2+ companies to compare audited `₹ Cr` peers side by side.")
         else:
             f_rows = get_financials_extracted(company_id=sel_co_id)
-            fin_deep = [r for r in sort_rows_by_period_desc(get_filing_deep_notes(company_id=sel_co_id), key="quarter") if r.get("doc_type") in ("reg33_result", "annual_report")]
+            fin_deep = [r for r in sort_rows_by_period_desc(get_filing_deep_notes(company_id=sel_co_id), key="quarter_w1") if r.get("doc_type") in ("reg33_result", "annual_report")]
             if f_rows:
                 for fr in f_rows:
                     badge = "✅ PASS" if fr.get("identity_status") == "PASS" else "⚠️ CHECK"
@@ -2154,7 +2166,7 @@ with tabs[4]:
 
         st.markdown("### Deep Extraction Notes (P&L / Balance Sheet / One-Offs)")
         src_caption("**Zero-Loss Layer:** Sorted newest → oldest by Indian FY quarter · Expand any quarter to read full drivers & one-offs")
-        deep_rows = sort_rows_by_period_desc(get_filing_deep_notes(company_id=sel_co_id), key="quarter")
+        deep_rows = sort_rows_by_period_desc(get_filing_deep_notes(company_id=sel_co_id), key="quarter_w2")
         if deep_rows:
             for idx_d, dr in enumerate(deep_rows):
                 dtag = str(dr.get("direction_tag", "FLAT") or "FLAT").upper()
@@ -2200,6 +2212,10 @@ with tabs[4]:
         else:
             st.info("Guidance commitments will accumulate here quarter by quarter.")
 
+            _t5_cid = st.session_state.get('t5_selected_co') or (companies[0]['id'] if companies else 'WAAREEENER')
+        render_deep_extractor_upload_box(_t5_cid, get_api_key(), gemini_model, allowed_types=['concall_transcript', 'investor_presentation'], key_prefix='t5_deep')
+        render_pre_earnings_tearsheet(_t5_cid)
+        render_concall_3mode_panel(_t5_cid)
         st.markdown("### Stance Change Log (Append-Only Audit Trail)")
         src_caption("**Source:** `data/thesis_memory.json` · Collapsible cards — zero text cutoff, highlighted only when stance shifts")
         scl = sort_rows_by_period_desc(co_mem.get("stance_change_log", []), key="period")
@@ -2219,7 +2235,7 @@ with tabs[4]:
 
 
 # ==============================================================================
-# TAB 6: SECTOR PULSE & COMPANY DEEP-DIVE
+# TAB 7: SECTOR PULSE & COMPANY DEEP-DIVE
 # ==============================================================================
 with tabs[5]:
     st.markdown("### Financials & Institutional 4-Pass Annual Report Engine")
@@ -2247,13 +2263,16 @@ with tabs[5]:
                 else:
                     with st.spinner(f"Extracting {_f_co_id} {_f_q} {_f_fy} ({_f_dtype})..."):
                         try:
+                            _f_co_name = next((c.get("name", _f_co_id) for c in companies if c.get("id") == _f_co_id), _f_co_id)
+                            _f_period = _f_fy if _f_q == "FY" else f"{_f_q} {_f_fy}"
                             _res = ingest_company_document(
                                 api_key=_ak,
-                                pdf_bytes=_fb,
-                                filename=_f_up.name,
                                 company_id=_f_co_id,
-                                quarter=_f_fy if _f_q == "FY" else f"{_f_q} {_f_fy}",
+                                company_name=_f_co_name,
+                                period=_f_period,
                                 doc_type=_f_dtype,
+                                title=_f_up.name,
+                                pdf_bytes=_fb,
                                 model_name=gemini_model,
                             )
                             st.session_state["unsynced_changes"] = st.session_state.get("unsynced_changes", 0) + 1
@@ -2269,11 +2288,17 @@ with tabs[5]:
     st.markdown("")
     render_ar_deep_tab_section(_f_co_id, get_api_key(), gemini_model)
 
+    _f_sym_v192 = next((c.get('symbol', _f_co_id) for c in companies if c.get('id') == _f_co_id), _f_co_id)
+    render_direct_filing_links_bar(_f_sym_v192)
+    render_deep_extractor_upload_box(_f_co_id, get_api_key(), gemini_model, allowed_types=['reg33_result', 'investor_presentation'], key_prefix='t6_deep')
+    render_reg33_ir_deep_section(_f_co_id)
+
 with tabs[6]:
     t6_mode = st.radio("Mode", ["Sector Earnings Pulse", "Company Deep-Dive"], horizontal=True, key="t6_mode")
 
     if t6_mode == "Sector Earnings Pulse":
         st.markdown("### Sector Earnings Pulse (Institutional Compilation Across Ingested Stocks)")
+        render_peer_comps_strip(companies)
         src_caption("**0% AI Compilation + Live Stock Returns + Optional Gemini Sector Memo:** Updates automatically as you ingest more companies & quarters in Tab 5.")
 
         all_qtrs_sec = get_available_quarters(None)
@@ -2313,7 +2338,7 @@ with tabs[6]:
                 kpi_card(_lr_cols[_ci % len(_lr_cols)], _short_ly[:14], f"{_avg:+.1f}%", f"1M avg ({len(_vals)} cos)", "pos" if _avg >= 0 else "neg")
 
         # Sector Momentum Heatmap (Companies x Quarters)
-        _all_deep_sec = sort_rows_by_period_desc(get_filing_deep_notes(company_id="ALL"), key="quarter")
+        _all_deep_sec = sort_rows_by_period_desc(get_filing_deep_notes(company_id="ALL"), key="quarter_w3")
         if _all_deep_sec:
             st.markdown("#### Sector Momentum Heatmap (Earnings & Concall Direction — NOT Stock Price)")
             st.caption("🟢 **UP:** Rev & EBITDA grew with stable/higher margins · 🟡 **FLAT:** Mixed/steady quarter · 🔴 **DOWN:** Margin/rev pressure or guidance cut")
@@ -2391,7 +2416,7 @@ with tabs[6]:
         dd_cap = next((r for r in capacity_db.get("manufacturing", []) if r["id"] == dd_id), None) or next((r for r in capacity_db.get("ipp", []) if r["id"] == dd_id), {})
         dd_mem = thesis_db.get("companies", {}).get(dd_id, {})
         dd_for = forensics_db.get("companies", {}).get(dd_id, {})
-        dd_proms_all = sort_rows_by_period_desc(get_management_promises(company_id=dd_id), key="quarter")
+        dd_proms_all = sort_rows_by_period_desc(get_management_promises(company_id=dd_id), key="quarter_w4")
         _p_tot = len(dd_proms_all)
         _p_del = sum(1 for x in dd_proms_all if str(x.get("status","")).upper() == "DELIVERED")
         _p_ot = sum(1 for x in dd_proms_all if str(x.get("status","")).upper() == "ON_TRACK")
@@ -2496,7 +2521,7 @@ with tabs[6]:
                         pst = str(pr.get("status", "OPEN")).upper()
                         ppill = "pill-green" if pst == "DELIVERED" else ("pill-red" if pst == "DELAYED" else ("pill-blue" if pst == "ON_TRACK" else "pill-amber"))
                         st.markdown(
-                            f"<div class='dark-card' style='padding:7px 11px; margin-bottom:4px; font-size:12px;'>"
+                            f"<div class='panel-card' style='padding:7px 11px; margin-bottom:4px; font-size:12px;'>"
                             f"<span class='pill pill-slate'>{pr.get('quarter','')}</span> "
                             f"<span class='pill {ppill}'>{pst}</span> "
                             f"{pr.get('promise','')} "
@@ -2508,7 +2533,7 @@ with tabs[6]:
 
 
 # ==============================================================================
-# TAB 7: RESEARCH LAB & MULTI-AGENT CIO
+# TAB 8: RESEARCH LAB & MULTI-AGENT CIO
 # ==============================================================================
 with tabs[7]:
     r_left, r_right = st.columns([1.15, 1])
@@ -2539,7 +2564,7 @@ with tabs[7]:
             hits = search_memory(q_mem.strip(), limit=6)
             for h in hits:
                 st.markdown(
-                    f"<div class='dark-card' style='padding:9px 12px; font-size:12px;'>"
+                    f"<div class='panel-card' style='padding:9px 12px; font-size:12px;'>"
                     f"<b>{h['title']}</b> · <span class='pill pill-blue'>{h['company_id']} | {h['period']} | p.{h['page_num']}</span><br>"
                     f"{h['content'][:280]}...</div>",
                     unsafe_allow_html=True,
@@ -2551,7 +2576,7 @@ with tabs[7]:
                 stt = c.get("status", "Open")
                 pcls = {"Confirmed": "pill-green", "Contradicted": "pill-red", "Outdated": "pill-slate"}.get(stt, "pill-amber")
                 st.markdown(
-                    f"<div class='dark-card' style='padding:10px 12px;'>"
+                    f"<div class='panel-card' style='padding:10px 12px;'>"
                     f"<span class='pill {pcls}'>{stt}</span> <b>{c.get('claim', '')}</b><br>"
                     f"<span style='font-size:11px; color:#475569;'>{c.get('publisher','')} ({c.get('publish_date','')}) · {c.get('citation','')}</span></div>",
                     unsafe_allow_html=True,
@@ -2587,7 +2612,7 @@ with tabs[7]:
                             ("⚖️ CIO VERDICT", "#0284c7", debate.get("cio", "")),
                         ]:
                             st.markdown(
-                                f"<div class='dark-card' style='border-left:4px solid {colr};'>"
+                                f"<div class='panel-card' style='border-left:4px solid {colr};'>"
                                 f"<h4 style='margin:0 0 6px 0;'>{role}</h4>"
                                 f"<div style='font-size:12.5px; line-height:1.5;'>{body}</div></div>",
                                 unsafe_allow_html=True,
@@ -2597,7 +2622,7 @@ with tabs[7]:
 
 
 # ==============================================================================
-# TAB 8: UNIFIED DATA INBOX & GATEKEEPER
+# TAB 9: UNIFIED DATA INBOX & GATEKEEPER
 # ==============================================================================
 with tabs[8]:
     st.markdown("### Data Inbox & Signals (Unified Human-in-the-Loop Gatekeeper)")
@@ -2704,7 +2729,7 @@ with tabs[8]:
             prio = p.get("priority", "MEDIUM")
             prio_cls = "pill-red" if prio == "HIGH" else ("pill-amber" if prio == "MEDIUM" else "pill-slate")
             pc1.markdown(
-                f"<div class='dark-card' style='padding:9px 12px; margin-bottom:4px;'>"
+                f"<div class='panel-card' style='padding:9px 12px; margin-bottom:4px;'>"
                 f"<span class='pill pill-slate'>{p.get('origin_tab','Tab 5')}</span>"
                 f"<span class='pill pill-blue'>{p.get('item_type','CAPACITY_UPDATE')}</span>"
                 f"<span class='pill {prio_cls}'>{prio}</span> "
@@ -2872,7 +2897,7 @@ with tabs[8]:
     ex2.download_button("Export changelog.json", json.dumps(changelog, indent=2).encode("utf-8"), "changelog.json", "application/json", use_container_width=True)
     ex2.caption("**Permanent edit audit trail** (old → new, date & source). Use to review history or push just the log file to GitHub `data/`.")
 
-    st.markdown("#### 5. Permanent Audit Trail — What Changed Recently (`changelog.json`)")
+    st.markdown("#### 8. Permanent Audit Trail — What Changed Recently (`changelog.json`)")
     if changelog:
         st.dataframe(pd.DataFrame(changelog).iloc[::-1], use_container_width=True, hide_index=True)
     render_revert_applied_control()

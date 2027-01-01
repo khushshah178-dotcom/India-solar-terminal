@@ -35,6 +35,9 @@ SYNCABLE_DATA_FILES = [
     "data/input_prices.csv",
     "data/price_benchmarks.json",
     "data/ar_extraction_rules.md",
+    "data/concall_extraction_rules.md",
+    "data/reg33_extraction_rules.md",
+    "data/ir_pres_extraction_rules.md",
 ]
 
 
@@ -109,7 +112,7 @@ def sync_data_files_to_github(
     target_repo = repo or get_github_repo()
     target_files = files or SYNCABLE_DATA_FILES
     ts = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
-    msg_prefix = commit_message or f"Solar Terminal v1.9 data sync ({ts})"
+    msg_prefix = commit_message or f"Solar Terminal v1.9.2 data sync ({ts})"
 
     synced: list[str] = []
     skipped: list[str] = []

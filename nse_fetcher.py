@@ -32,10 +32,22 @@ HEADERS = {
 }
 
 DOC_KEYWORDS = {
-    "concall_transcript": ["transcript", "earnings call transcript", "conference call transcript"],
-    "reg33_result": ["financial results", "unaudited", "audited", "regulation 33", "reg 33", "outcome of board meeting"],
-    "investor_presentation": ["presentation", "investor presentation", "earnings presentation", "investor deck"],
-    "annual_report": ["annual report", "integrated report", "integrated annual report"],
+    "concall_transcript": [
+        "transcript", "earnings call transcript", "conference call transcript",
+        "transcript of earnings", "analyst/investor meet transcript", "post earnings call transcript",
+    ],
+    "reg33_result": [
+        "financial results", "unaudited", "audited", "regulation 33", "reg 33",
+        "outcome of board meeting", "standalone and consolidated financial", "quarterly financial results",
+    ],
+    "investor_presentation": [
+        "presentation", "investor presentation", "earnings presentation",
+        "investor deck", "corporate presentation", "results presentation", "earnings deck",
+    ],
+    "annual_report": [
+        "annual report", "integrated report", "integrated annual report",
+        "notice of agm and annual report", "annual report for fy",
+    ],
 }
 
 DOC_EXCLUDES = {
@@ -434,3 +446,16 @@ def download_nse_pdf(pdf_url: str) -> tuple[bytes | None, str | None]:
         return r.content, None
     except Exception as exc:
         return None, f"Download error ({type(exc).__name__}). Open the link in your browser and upload manually."
+
+
+def get_direct_filing_links(symbol: str, bse_code: str = "") -> dict[str, str]:
+    """Return 1-click direct NSE & BSE corporate filings page links for fallback on 403 / INA.BO."""
+    clean = str(symbol or "").strip().upper().replace(".NS", "").replace(".BO", "")
+    links = {
+        "nse_announcements": f"https://www.nseindia.com/get-quotes/equity?symbol={clean}#corporate_announcements",
+        "nse_financials": f"https://www.nseindia.com/get-quotes/equity?symbol={clean}#financial_results",
+        "nse_annual_reports": f"https://www.nseindia.com/get-quotes/equity?symbol={clean}#annual_reports",
+        "bse_filings": f"https://www.bseindia.com/corporates/ann.html?scrip={bse_code}" if bse_code else "https://www.bseindia.com/corporates/ann.html",
+        "screener": f"https://www.screener.in/company/{clean}/consolidated/",
+    }
+    return links

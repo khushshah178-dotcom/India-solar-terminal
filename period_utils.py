@@ -78,3 +78,44 @@ def period_matches_fy(period_str: str | None, fy_str: str | None) -> bool:
             return False
         return rk_p[0] == rk_f[0]
     return str(period_str).strip().upper() == str(fy_str).strip().upper()
+
+
+# --- v1.9.1 Unified Normalization Helpers ---
+def normalize_quarter_fy(raw: str) -> str:
+    """Standardize e.g. 'Q3 FY26', 'q3fy2026', 'FY 2025-26' -> 'Q3FY26' or 'FY26'."""
+    if not raw:
+        return ""
+    s = str(raw).strip().upper().replace(" ", "")
+    m_q = re.search(r"Q([1-4])(?:FY)?(\d{2,4})", s)
+    if m_q:
+        q = m_q.group(1)
+        yr = m_q.group(2)[-2:]
+        return f"Q{q}FY{yr}"
+    m_fy2 = re.search(r"FY(\d{2,4})-(\d{2,4})", s)
+    if m_fy2:
+        return f"FY{m_fy2.group(2)[-2:]}"
+    m_fy = re.search(r"FY(\d{2,4})", s)
+    if m_fy:
+        return f"FY{m_fy.group(1)[-2:]}"
+    return s
+
+
+def normalize_company_id(raw: str) -> str:
+    """Standardize NSE/BSE company ticker keys to uppercase stripped ID."""
+    return str(raw or "").strip().upper().replace(".NS", "").replace(".BO", "")
+
+
+def normalize_to_crores(value, unit_str: str = "crores"):
+    """Normalize Lakhs / Millions / Crores to ₹ Crores (1 Cr = 100 Lakhs = 10 Millions)."""
+    if value is None:
+        return None
+    try:
+        x = float(str(value).replace(",", "").replace("₹", "").strip())
+    except (ValueError, TypeError):
+        return None
+    u = str(unit_str or "crores").lower()
+    if "lakh" in u or "lac" in u:
+        return round(x / 100.0, 4)
+    if "million" in u or "mn" in u:
+        return round(x / 10.0, 4)
+    return round(x, 4)

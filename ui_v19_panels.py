@@ -332,7 +332,7 @@ def render_ar_deep_tab_section(company_id: str, api_key: str, model_name: str) -
     st.markdown(f"### Institutional 4-Pass Annual Report Deep View — {company_id}")
     st.caption("Powered verbatim by **`data/ar_extraction_rules.md`** · Pure-Python math, 3 Tie-Outs & 6 Trap Checks (`ar_formulas.py`).")
 
-    docs = [d for d in list_documents(company_id=company_id) if d.get("doc_type") == "annual_report"]
+    docs = [d for d in [d for d in list_documents() if str(d.get("company_id") or "").upper() == str(company_id or "").upper()] if d.get("doc_type") == "annual_report"]
     c_sel, c_btn, c_fr = st.columns([2.2, 1.4, 0.9])
     ar_choices = [f"{d.get('period') or d.get('quarter')} ({d.get('doc_id')[:10]})" for d in docs]
     sel_ar_doc = c_sel.selectbox("Saved Annual Report", ar_choices if ar_choices else ["Upload an AR PDF first"], key=f"ar_deep_sel_{company_id}")
@@ -464,7 +464,7 @@ def render_saved_data_manager() -> None:
     """Tab 9: Searchable View & Remove Saved Data Manager (checkboxes + confirm)."""
     st.markdown("#### View & Remove Saved Data (Full Control)")
     st.caption("Nothing is ever deleted automatically. Filter, tick specific item(s), and confirm to remove them cleanly from SQLite + linked research claims.")
-    docs = list_documents(company_id="ALL")
+    docs = [d for d in list_documents() if str(d.get("company_id") or "").upper() == str("ALL" or "").upper()]
     if not docs:
         st.info("No documents saved in `solar_memory.db` yet.")
         return
@@ -535,3 +535,300 @@ def render_revert_applied_control() -> None:
                 st.rerun()
             else:
                 st.warning("Entity not found in capacity_gw.json.")
+
+
+# ==============================================================================
+# v1.9.1 MODULAR PANELS (Concall 3-Mode, Reg 33/IR Deep, Truth Badges, Peer Comps)
+# ==============================================================================
+def render_direct_filing_links_bar(symbol: str, bse_code: str = "") -> None:
+    """Compact 1-click direct NSE / BSE / Screener links for HTTP 403 or BSE-only tickers."""
+    try:
+        from nse_fetcher import get_direct_filing_links
+        links = get_direct_filing_links(symbol, bse_code=bse_code)
+        st.caption(
+            f"Direct Filing Links ({symbol}): "
+            f"[NSE Announcements]({links['nse_announcements']}) · "
+            f"[NSE Financials]({links['nse_financials']}) · "
+            f"[NSE Annual Reports]({links['nse_annual_reports']}) · "
+            f"[BSE Filings]({links['bse_filings']}) · "
+            f"[Screener]({links['screener']})"
+        )
+    except Exception:
+        pass
+
+
+def render_concall_3mode_panel(company_id: str) -> None:
+    """Tab 5: 3-Mode Concall Deep View with Hide Empty [NR]/[NA] toggle ON by default."""
+    from memory_store import get_concall_deep
+    from concall_forensics import (
+        RUBRIC_15_TOPICS,
+        filter_cards_hide_empty,
+        group_cards_by_topic,
+        compute_say_do_and_dropped,
+        compute_tone_delta,
+    )
+
+    records = get_concall_deep(company_id)
+    if not records:
+        st.caption(f"No v1.9.1 3-pass concall deep records for `{company_id}` yet. Upload/extract a transcript in Tab 5 to populate 15-topic forensics, Deflection %, and Say-Do Diff.")
+        return
+
+    c_top1, c_top2 = st.columns([3, 1])
+    with c_top1:
+        mode = st.radio(
+            "Concall Forensics View",
+            ["Single Quarter Tearsheet", "Compare 2 Quarters", "Single Topic Timeline"],
+            horizontal=True,
+            key=f"cc3_mode_{company_id}",
+        )
+    with c_top2:
+        hide_empty = st.toggle("Hide [NR] / [NA]", value=True, key=f"cc3_hide_{company_id}")
+
+    periods = [r["period"] for r in records]
+    by_period = {r["period"]: r for r in records}
+
+    if mode == "Single Quarter Tearsheet":
+        sel_p = st.selectbox("Quarter", periods, key=f"cc3_sq_{company_id}")
+        rec = by_period[sel_p]
+        p = rec.get("payload", {})
+        defl = p.get("deflection", {})
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Deflection Rate", f"{defl.get('rate_pct', 0.0):.1f}%", f"{defl.get('deflect_count', 0)}/{defl.get('total_questions', 0)} Qs")
+        m2.metric("Tone Score (1–10)", f"{p.get('tone_score_1_to_10', 'NR')}")
+        m3.metric("Active Cards", len(filter_cards_hide_empty(p.get("cards", []), hide_empty=hide_empty)))
+        if p.get("channel_inventory_flags"):
+            st.warning("Channel Inventory Flags: " + " | ".join(str(x) for x in p["channel_inventory_flags"]))
+        grouped = group_cards_by_topic(p.get("cards", []), hide_empty=hide_empty)
+        for topic, cards in grouped.items():
+            with st.expander(f"{topic} ({len(cards)})", expanded=False):
+                st.dataframe(pd.DataFrame(cards), use_container_width=True, hide_index=True)
+
+    elif mode == "Compare 2 Quarters":
+        if len(periods) < 2:
+            st.info("Need at least 2 extracted quarters to compare side-by-side.")
+            return
+        cc1, cc2 = st.columns(2)
+        p_new = cc1.selectbox("Newer Quarter", periods, index=0, key=f"cc3_cmp_new_{company_id}")
+        p_old = cc2.selectbox("Prior Quarter", periods, index=min(1, len(periods) - 1), key=f"cc3_cmp_old_{company_id}")
+        r_new, r_old = by_period[p_new]["payload"], by_period[p_old]["payload"]
+        td = compute_tone_delta(r_old.get("tone_score_1_to_10"), r_new.get("tone_score_1_to_10"))
+        sd = compute_say_do_and_dropped(r_old.get("cards", []), r_new.get("cards", []))
+        k1, k2, k3 = st.columns(3)
+        k1.metric("Tone Shift", td["label"])
+        k2.metric("[DROPPED] Topics", len(sd["dropped_topics"]))
+        k3.metric("[REVISED] Cards", len(sd["revised_cards"]))
+        if sd["dropped_topics"]:
+            st.warning("Dropped Recurring Topics: " + ", ".join(sd["dropped_topics"]))
+        if sd["revised_cards"]:
+            st.dataframe(pd.DataFrame(sd["revised_cards"]), use_container_width=True, hide_index=True)
+
+    else:
+        sel_topic = st.selectbox("Select Rubric Topic", RUBRIC_15_TOPICS, key=f"cc3_topic_{company_id}")
+        rows = []
+        for r in records:
+            for c in r.get("payload", {}).get("cards", []):
+                ct = str(c.get("topic") or "")
+                if ct == sel_topic or ct.split(".")[0] == sel_topic.split(".")[0]:
+                    row = {"Quarter": r["period"], **c}
+                    rows.append(row)
+        rows = filter_cards_hide_empty(rows, hide_empty=hide_empty)
+        if rows:
+            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        else:
+            st.info(f"No disclosures for `{sel_topic}` (toggle off `Hide [NR] / [NA]` to view empty tags).")
+
+
+def render_reg33_ir_deep_section(company_id: str) -> None:
+    """Tab 6: Reg 33 6-tie-out quarantine view, IR Pres [DROPPED-SLIDE] alerts, and Truth Hierarchy badges."""
+    from memory_store import get_reg33_deep, get_ir_pres_deep, list_ar_deep, get_concall_deep
+    from truth_hierarchy import resolve_official_metric
+
+    st.markdown("#### Reg 33 Deep Verification & Quarantine Gate")
+    r33_rows = get_reg33_deep(company_id)
+    if not r33_rows:
+        st.caption(f"No v1.9.1 Reg 33 deep records for `{company_id}` yet.")
+    else:
+        for row in r33_rows[:3]:
+            p = row.get("payload", {})
+            calc = p.get("calc", {})
+            qflag = row.get("quality_flag", "OK")
+            hdr = f"{company_id} · {row.get('period')} · Basis: {p.get('basis','?')} · Unit: {p.get('unit_header_detected','?')} → ₹ Cr · Status: {qflag}"
+            with st.expander(hdr, expanded=(qflag == "[NEEDS-REVIEW]")):
+                if qflag == "[NEEDS-REVIEW]":
+                    st.error("⚠️ QUARANTINED [NEEDS-REVIEW] — Low OCR density or vertical math tie-out failed (|Diff| > 0.05). Verify against raw PDF before trusting charts.")
+                m1, m2, m3, m4 = st.columns(4)
+                m1.metric("Core EBITDA (₹ Cr)", f"{calc.get('core_ebitda_cr', 'NR')}")
+                m2.metric("Core EBITDA %", f"{calc.get('core_ebitda_pct', 'NR')}%")
+                m3.metric("DSO (days)", f"{calc.get('dso_days', 'NR')}", calc.get("dso_basis", ""))
+                m4.metric("Net Debt / TTM EBITDA", f"{calc.get('net_debt_to_ttm_ebitda', 'NR')}")
+                if calc.get("tie_outs"):
+                    st.dataframe(pd.DataFrame(calc["tie_outs"]), use_container_width=True, hide_index=True)
+                for trap in calc.get("traps", []):
+                    st.warning(trap)
+
+    st.markdown("#### Investor Presentation Vision & [DROPPED-SLIDE] Alerts")
+    ir_rows = get_ir_pres_deep(company_id)
+    if not ir_rows:
+        st.caption(f"No v1.9.1 Investor Presentation Vision records for `{company_id}` yet.")
+    else:
+        for row in ir_rows[:2]:
+            p = row.get("payload", {})
+            dropped = p.get("dropped_slides", [])
+            with st.expander(f"{company_id} · {row.get('period')} · {len(p.get('extracted_slides', []))} data slides extracted", expanded=bool(dropped)):
+                if dropped:
+                    st.warning("[DROPPED-SLIDE] Removed vs prior quarter: " + ", ".join(dropped))
+                if p.get("cards"):
+                    st.dataframe(pd.DataFrame(p["cards"]), use_container_width=True, hide_index=True)
+
+    # Truth Hierarchy Cross-Source Audit: Audited AR (1) > Reg 33 (2) > IR Pres (3) > Concall (4)
+    ar_rows = list_ar_deep(company_id)
+    cc_rows = get_concall_deep(company_id)
+    if ar_rows or r33_rows or ir_rows or cc_rows:
+        recs_margin: list[dict[str, Any]] = []
+        if ar_rows:
+            ar_fy = ar_rows[0]
+            ar_p = ar_fy.get("payload") or ar_fy.get("ratios") or {}
+            ar_eb = ar_p.get("core_ebitda_margin_pct") or ar_p.get("ebitda_margin_pct")
+            if ar_eb is not None:
+                recs_margin.append({"doc_type": "annual_report", "value": ar_eb, "citation": f"AR {ar_fy.get('fy','')}"})
+        if r33_rows:
+            r_calc = r33_rows[0].get("payload", {}).get("calc", {})
+            if r_calc.get("core_ebitda_pct") is not None:
+                recs_margin.append({"doc_type": "reg33_result", "value": r_calc["core_ebitda_pct"], "citation": f"Reg 33 {r33_rows[0].get('period','')}"})
+        if ir_rows:
+            for c in ir_rows[0].get("payload", {}).get("cards", []):
+                if "ebitda" in str(c.get("metric") or "").lower() and "%" in str(c.get("value") or ""):
+                    recs_margin.append({"doc_type": "investor_presentation", "value": c.get("value"), "citation": c.get("slide_num", "IR"), "driver_note": c.get("summary", "")})
+        if cc_rows:
+            for c in cc_rows[0].get("payload", {}).get("cards", []):
+                if "ebitda" in str(c.get("metric") or "").lower() and "%" in str(c.get("value") or ""):
+                    recs_margin.append({"doc_type": "concall", "value": c.get("value"), "citation": c.get("speaker", "Concall"), "driver_note": c.get("summary", "")})
+        if len(recs_margin) >= 2:
+            st.markdown("#### Truth Hierarchy Audit (AR > Reg 33 > IR Pres > Concall)")
+            res = resolve_official_metric(recs_margin, metric_kind="margin")
+            off = res.get("official")
+            if off:
+                st.caption(f"Official Core EBITDA Margin: **{off.get('value')}** ({off.get('source_label')} · {off.get('citation','')})")
+            for fl in res.get("flags", []):
+                st.warning(fl)
+            if res.get("superseded"):
+                with st.expander("Source Hierarchy Audit Drawer (is_official = false)"):
+                    st.dataframe(pd.DataFrame(res["superseded"]), use_container_width=True, hide_index=True)
+
+        # COD Slippage table from IR Presentation plant_status_updates
+        if len(ir_rows) >= 2:
+            from truth_hierarchy import check_cod_slippage
+            old_plants = {str(p.get("plant_or_location","")).lower(): p for p in ir_rows[1].get("payload", {}).get("plant_status_updates", [])}
+            slips = []
+            for np in ir_rows[0].get("payload", {}).get("plant_status_updates", []):
+                op = old_plants.get(str(np.get("plant_or_location","")).lower())
+                if op and op.get("cod") and np.get("cod"):
+                    chk = check_cod_slippage(op["cod"], "investor_presentation", np["cod"], "investor_presentation")
+                    if chk:
+                        slips.append({"Plant": np.get("plant_or_location"), "Prior COD": op["cod"], "Current COD": np["cod"], "Shift": chk["gap_text"]})
+            if slips:
+                st.markdown("#### Project COD Slippage Monitor")
+                st.dataframe(pd.DataFrame(slips), use_container_width=True, hide_index=True)
+
+
+def render_peer_comps_strip(companies: list[dict[str, Any]]) -> None:
+    """Tab 7: Auto Peer-Comps Strip (activates once 3+ companies have extracted financials)."""
+    from memory_store import get_financials_extracted, get_concall_deep
+
+    rows = []
+    for co in companies:
+        cid = str(co.get("id") or co.get("symbol") or "").upper()
+        if not cid:
+            continue
+        fins = get_financials_extracted(company_id=cid)
+        if not fins:
+            continue
+        latest = fins[0]
+        cc = get_concall_deep(cid)
+        defl = f"{cc[0].get('deflection_pct', 0.0):.1f}%" if cc else "NR"
+        cap_data = _load_json(os.path.join(DATA_DIR, "capacity_gw.json"), {})
+        cap_items = cap_data if isinstance(cap_data, list) else cap_data.get("companies", cap_data.get("rows", []))
+        cap_row = next((x for x in cap_items if isinstance(x, dict) and str(x.get("id") or x.get("symbol") or "").upper() == cid), {}) if isinstance(cap_items, list) else {}
+        rows.append({
+            "Company": cid,
+            "Period": latest.get("period", "NR"),
+            "Revenue (₹ Cr)": latest.get("revenue_cr", "NR"),
+            "Gross Margin %": latest.get("gross_margin_pct", "NR"),
+            "Core EBITDA %": latest.get("ebitda_margin_pct", "NR"),
+            "PAT (₹ Cr)": latest.get("pat_cr", "NR"),
+            "DCR %": latest.get("dcr_pct", "NR"),
+            "ASP / Wp": latest.get("asp_wp", "NR"),
+            "DSO": latest.get("dso_days", "NR"),
+            "DIO": latest.get("dio_days", "NR"),
+            "DPO": latest.get("dpo_days", "NR"),
+            "Net Debt / TTM EBITDA": latest.get("net_debt_ebitda", latest.get("de_ratio", "NR")),
+            "Capex / GW": latest.get("capex_per_gw", "NR"),
+            "Op. GW": cap_row.get("module_gw_operational") or cap_row.get("module_gw") or "NR",
+            "Under-Const. GW": cap_row.get("module_gw_under_construction") or cap_row.get("module_pipeline_gw") or "NR",
+            "Deflection %": defl,
+        })
+
+    if len(rows) >= 3:
+        st.markdown("#### Auto Peer-Comps Strip (Side-by-Side Institutional Benchmarks)")
+        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+    else:
+        st.caption(f"Auto Peer-Comps Strip activates automatically once 3+ companies have extracted financials ({len(rows)}/3 loaded).")
+
+
+def render_deep_extractor_upload_box(
+    company_id: str,
+    api_key: str,
+    model_name: str = "gemini-2.5-flash",
+    allowed_types: list[str] | None = None,
+    key_prefix: str = "deep_up",
+) -> None:
+    """Unified v1.9.2 deep extractor uploader triggering reg33 / concall / ir_pres extractors + optional GitHub auto-sync."""
+    import uuid
+    from reg33_deep_extractor import run_reg33_deep_extraction
+    from concall_deep_extractor import run_concall_deep_extraction
+    from ir_pres_deep_extractor import run_ir_pres_deep_extraction
+    from github_sync import sync_data_files_to_github, is_github_sync_configured
+    from memory_store import get_concall_deep, get_ir_pres_deep
+
+    types_list = allowed_types or ["reg33_result", "concall_transcript", "investor_presentation"]
+    labels = {
+        "reg33_result": "Reg 33 Quarterly PDF (6 Tie-Outs + Quarantine)",
+        "concall_transcript": "Concall Transcript (3-Pass, 15-Topic Forensics)",
+        "investor_presentation": "Investor Presentation (Slide Triage + Vision AI)",
+    }
+    with st.expander("⚡ Run v1.9.2 Deep Extractor (Verbatim Rules Engine)", expanded=False):
+        c1, c2, c3 = st.columns([2, 1, 1])
+        sel_type = c1.selectbox("Document Type", types_list, format_func=lambda x: labels.get(x, x), key=f"{key_prefix}_t_{company_id}")
+        sel_period = c2.text_input("Period (e.g. Q2FY27)", value="Q2FY27", key=f"{key_prefix}_p_{company_id}")
+        auto_sync = c3.checkbox("Auto-sync DB to GitHub", value=True, key=f"{key_prefix}_sync_{company_id}")
+        up = st.file_uploader("Upload PDF", type=["pdf"], key=f"{key_prefix}_f_{company_id}")
+        if up is not None and st.button("🚀 Extract & Save Deep Record", type="primary", key=f"{key_prefix}_btn_{company_id}"):
+            if not api_key:
+                st.error("Add Gemini API Key in sidebar or Streamlit Secrets first.")
+                return
+            pdf_bytes = up.read()
+            doc_id = f"{company_id}_{sel_type}_{sel_period}_{uuid.uuid4().hex[:6]}"
+            with st.spinner(f"Running {sel_type} deep extraction for {company_id} ({sel_period})..."):
+                try:
+                    if sel_type == "reg33_result":
+                        out = run_reg33_deep_extraction(api_key, doc_id, company_id, sel_period, pdf_bytes, model_name=model_name)
+                        st.success(f"Saved Reg 33 deep record · Status: {out.get('calc', {}).get('quality_flag', 'OK')}")
+                    elif sel_type == "concall_transcript":
+                        prev = get_concall_deep(company_id)
+                        prev_cards = prev[0].get("payload", {}).get("cards", []) if prev else []
+                        out = run_concall_deep_extraction(api_key, doc_id, company_id, sel_period, pdf_bytes, model_name=model_name, prev_cards=prev_cards)
+                        st.success(f"Saved Concall deep record · Deflection: {out.get('deflection', {}).get('rate_pct', 0):.1f}%")
+                    else:
+                        prev_ir = get_ir_pres_deep(company_id)
+                        prev_topics = prev_ir[0].get("payload", {}).get("slide_topics", []) if prev_ir else []
+                        out = run_ir_pres_deep_extraction(api_key, doc_id, company_id, sel_period, pdf_bytes, model_name=model_name, prev_slide_topics=prev_topics)
+                        st.success(f"Saved IR Pres Vision record · {len(out.get('extracted_slides', []))} data slides read!")
+                    if auto_sync and is_github_sync_configured():
+                        sres = sync_data_files_to_github(files=["data/solar_memory.db"])
+                        if sres.get("ok"):
+                            st.info("Synced `data/solar_memory.db` to GitHub.")
+                        else:
+                            st.warning(sres.get("message", "GitHub sync skipped."))
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"Deep extraction failed: {exc}")
