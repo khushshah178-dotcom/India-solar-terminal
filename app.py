@@ -76,10 +76,6 @@ from ui_v19_panels import (
 )
 APP_VERSION = "v1.9.5.1"
 
-_M_TO_CR = normalize_inr_millions_text
-
-_DIR_FMT = format_direction_pill
-
 def _v195_policy_status(ev: dict) -> str:
     st_raw = str(ev.get("status") or "ACTIVE")
     end_s = str(ev.get("end_date") or ev.get("next_cutoff") or "").strip()
