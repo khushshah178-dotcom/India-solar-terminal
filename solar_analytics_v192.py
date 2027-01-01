@@ -88,9 +88,9 @@ def compute_live_capacity_totals() -> dict[str, float]:
         if not isinstance(row, dict):
             continue
         totals["module_operational_gw"] += _to_float(row.get("module_gw_live")) or 0.0
-        totals["module_pipeline_gw"] += _to_float(row.get("module_gw_uc")) or 0.0
+        totals["module_pipeline_gw"] += _to_float(row.get("module_gw_uc") or row.get("module_gw_uc_planned")) or 0.0
         totals["cell_operational_gw"] += _to_float(row.get("cell_gw_live")) or 0.0
-        totals["cell_pipeline_gw"] += _to_float(row.get("cell_gw_uc")) or 0.0
+        totals["cell_pipeline_gw"] += _to_float(row.get("cell_gw_uc") or row.get("cell_gw_uc_planned")) or 0.0
     return {k: round(v, 2) for k, v in totals.items()}
 
 
@@ -119,19 +119,41 @@ def render_ev_gw_and_sensitivity_panel(companies: list[dict[str, Any]]) -> None:
         pid = sel_preset.split(" — ")[0].strip()
         row = next((r for r in mfg_rows if r.get("id") == pid), {})
         def_op = float(_to_float(row.get("module_gw_live")) or 12.0)
-        def_fy2 = max(def_op, def_op + float(_to_float(row.get("module_gw_uc")) or 0.0))
+        _mod_uc = _to_float(row.get("module_gw_uc") or row.get("module_gw_uc_planned")) or 0.0
+        def_fy2 = max(def_op, def_op + float(_mod_uc))
+        _cell_live = float(_to_float(row.get("cell_gw_live")) or 0.0)
+        _cell_uc = float(_to_float(row.get("cell_gw_uc") or row.get("cell_gw_uc_planned")) or 0.0)
+        _captive_pct = _to_float(row.get("default_captive_cell_pct"))
+    else:
+        _cell_live, _cell_uc, _captive_pct = 0.0, 0.0, None
+
+    # Pull live MCap from prices_daily.json as initial EV proxy when preset chosen
+    def_ev = 60000.0
+    if sel_preset != "Custom":
+        _pd_json = _load_json("prices_daily.json", {})
+        _stk = next((s for s in _pd_json.get("stocks", []) if s.get("id") == pid), {})
+        _mc = _to_float(_stk.get("mcap_cr") or _stk.get("market_cap_cr"))
+        if _mc and _mc > 0:
+            def_ev = float(_mc)
 
     c1, c2, c3, c4 = st.columns(4)
-    ev_cr = c1.number_input("Company EV (₹ Cr)", min_value=0.0, value=60000.0, step=1000.0, key="v192_ev_cr")
-    op_gw = c2.number_input("Operational GW", min_value=0.1, value=def_op, step=0.5, key=f"v194_op_{sel_preset}")
-    fy2_gw = c3.number_input("FY+2E Total GW", min_value=0.1, value=def_fy2, step=0.5, key=f"v194_fy2_{sel_preset}")
+    ev_cr = c1.number_input("Company EV (₹ Cr)", min_value=0.0, value=def_ev, step=1000.0, key=f"v195_ev_{sel_preset}")
+    op_gw = c2.number_input("Operational Mod GW", min_value=0.1, value=def_op, step=0.5, key=f"v194_op_{sel_preset}")
+    fy2_gw = c3.number_input("FY+2E Total Mod GW", min_value=0.1, value=def_fy2, step=0.5, key=f"v194_fy2_{sel_preset}")
     util = c4.slider("Utilization %", 40, 100, 80, key="v192_util")
+
+    if sel_preset != "Custom":
+        _cap_note = f"Cell Live: **{_cell_live:.1f} GW** · Cell Planned/UC: **{_cell_uc:.1f} GW**"
+        if _captive_pct is not None:
+            _cap_note += f" · Captive Cell: **{_captive_pct:.0f}%**"
+        st.caption(f"Integrated context ({pid}) — {_cap_note}. Pure module-GW EV/GW overstates integrated cell+module peers.")
 
     m1, m2, m3 = st.columns(3)
     m1.metric("EV / Operational GW", f"₹{ev_cr / op_gw:,.0f} Cr/GW")
     m2.metric("EV / FY+2E Total GW", f"₹{ev_cr / fy2_gw:,.0f} Cr/GW")
-    implied_ebitda_wp = round((ev_cr / 10.0) / (fy2_gw * 1000.0 * (util / 100.0)), 2) if fy2_gw > 0 else 0.0
-    m3.metric("Implied EV/Wp (FY+2E Effective)", f"₹{implied_ebitda_wp:.2f}/Wp")
+    # Exact unit conversion: ₹1 Cr = 10^7 ₹; 1 GW = 10^9 W -> (ev_cr * 10^7) / (fy2_gw * 10^9 * util/100) = ev_cr / (fy2_gw * util)
+    implied_ev_wp = round(ev_cr / (fy2_gw * util), 2) if (fy2_gw > 0 and util > 0) else 0.0
+    m3.metric("Implied EV/Wp (FY+2E Effective)", f"₹{implied_ev_wp:.2f}/Wp")
 
     st.caption("Implied **EBITDA / Wp (₹)** Matrix — ASP (₹/Wp) × EBITDA Margin (%). Pure-play manufacturers only (exclude IPPs/EPCs/diversified giants).")
     st.dataframe(build_asp_margin_matrix(), use_container_width=True)
@@ -145,11 +167,27 @@ def render_conversion_spread_panel() -> None:
         st.caption("Add rows to `data/input_prices.csv` to plot Module − Cell spreads.")
         return
     st.caption("Note: `Cell − Wafer` activates once a wafer price column is added to `input_prices.csv`.")
+    if "Month" in df.columns:
+        df = df.sort_values("Month", ascending=False).reset_index(drop=True)
     st.dataframe(df, use_container_width=True, hide_index=True)
 
+    df_plot = df.sort_values("Month", ascending=True) if "Month" in df.columns else df
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=df["Month"], y=df["Global Mod−Cell ($/W)"], mode="lines+markers", name="Global Mod−Cell ($/W)"))
-    fig.update_layout(height=250, margin=dict(l=20, r=20, t=25, b=20), template="plotly_white", yaxis_title="$/W")
+    if "Global Mod−Cell ($/W)" in df_plot.columns:
+        fig.add_trace(go.Scatter(x=df_plot["Month"], y=df_plot["Global Mod−Cell ($/W)"], mode="lines+markers", name="Global Mod−Cell ($/W)", line=dict(color="#0f172a", width=2)))
+    if "India DCR Mod−Cell (₹/W)" in df_plot.columns:
+        fig.add_trace(go.Scatter(x=df_plot["Month"], y=df_plot["India DCR Mod−Cell (₹/W)"], mode="lines+markers", name="India DCR Mod−Cell (₹/W)", yaxis="y2", line=dict(color="#0284c7", width=2, dash="dot")))
+    fig.update_layout(
+        title="Spot Module − Cell Conversion Spread (Global vs. India DCR)",
+        height=275,
+        margin=dict(l=25, r=35, t=40, b=25),
+        template="plotly_white",
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        yaxis=dict(title="Global ($/W)"),
+        yaxis2=dict(title="India DCR (₹/W)", overlaying="y", side="right", showgrid=False),
+    )
+    if "Month" in df_plot.columns and len(df_plot) > 0:
+        fig.update_xaxes(type="category")
     st.plotly_chart(fig, use_container_width=True)
 
 
@@ -345,3 +383,101 @@ def render_company_tearsheet_download(company_id: str, company_name: str) -> Non
         mime="text/html",
         key=f"v194_dl_ts_{company_id}",
     )
+
+
+# --- v1.9.5 SHARED HYGIENE HELPERS ---
+import re as _re
+
+def normalize_period_label(raw: str | None) -> str:
+    """Normalize 'Q2FY27' / 'q2 fy 27' -> 'Q2 FY27' and 'FY2026' -> 'FY26'."""
+    s = str(raw or "").strip()
+    if not s:
+        return s
+    m = _re.match(r"^(Q[1-4]|H[12]|FY)\s*[-]?\s*(?:FY\s*)?(\d{2,4})$", s, _re.I)
+    if m:
+        p, yr = m.group(1).upper(), m.group(2)[-2:]
+        return f"{p} FY{yr}" if p != "FY" else f"FY{yr}"
+    m2 = _re.match(r"^(Q[1-4]|H[12])\s*FY\s*(\d{2,4})$", s, _re.I)
+    if m2:
+        return f"{m2.group(1).upper()} FY{m2.group(2)[-2:]}"
+    return s
+
+
+def normalize_inr_millions_text(text: str | None) -> str:
+    """Convert inline '₹26,318.52 million' / 'INR 15,096.89 mn' mentions to '₹2,631.9 Cr'."""
+    s = str(text or "")
+    if not s:
+        return s
+    s = _re.sub(r"\bINR\s*", "₹", s)
+    def _conv(m):
+        num_str = m.group(1).replace(",", "")
+        try:
+            val_cr = float(num_str) / 10.0
+            return f"₹{val_cr:,.1f} Cr"
+        except Exception:
+            return m.group(0)
+    s = _re.sub(r"₹\s*([0-9][0-9,]*(?:\.\d+)?)\s*(?:million|millions|mn)\b", _conv, s, flags=_re.I)
+    return s
+
+
+_BOILERPLATE_PATTERNS = [
+    r"regulation\s*47\s*of\s*sebi",
+    r"newspaper\s*(?:advertisement|publication|clipping)",
+    r"regulation\s*31a",
+    r"reclassification\s*of\s*promoter",
+    r"holds?\s*under\s*10%\s*voting\s*rights",
+    r"associated\s*since\s*(?:nov|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|dec)",
+    r"audit\s*committee\s*(?:has\s*)?reviewed",
+    r"intimation\s*of\s*board\s*meeting",
+]
+
+def is_non_earnings_boilerplate(text: str | None) -> bool:
+    """Return True if text matches LODR compliance ads, reclassification, or KMP bios."""
+    s = str(text or "").lower()
+    if not s:
+        return False
+    return any(_re.search(pat, s) for pat in _BOILERPLATE_PATTERNS)
+
+
+def canonical_topic_label(cat: str | None) -> str:
+    """Strip leading numbering/whitespace so '8. Capex & Funding' == 'Capex & Funding'."""
+    s = str(cat or "").strip()
+    s = _re.sub(r"^\d+\.\s*", "", s)
+    return _re.sub(r"\s+", " ", s).strip()
+
+
+def format_direction_pill(raw: str | None) -> str:
+    """Compress verbose direction strings into crisp institutional pills."""
+    s = str(raw or "").strip().upper()
+    if not s or s in ("—", "-", "NONE", "NR", "NA"):
+        return "—"
+    if s.startswith("FLAT/UP") or s.startswith("FLAT / UP"):
+        return "🟡↗ FLAT/UP"
+    if s.startswith("UP"):
+        return "🟢 UP"
+    if s.startswith("DOWN"):
+        return "🔴 DOWN"
+    if s.startswith("FLAT"):
+        return "🟡 FLAT"
+    return s[:18]
+
+
+def get_data_completeness_badges(company_id: str) -> dict[str, bool]:
+    """Return AR / Reg 33 / IR Pres / Concall presence flags for a company."""
+    res = {"AR": False, "Reg 33": False, "IR Pres": False, "Concall": False}
+    try:
+        from memory_store import list_documents
+        docs = [d for d in list_documents() if str(d.get("company_id") or "").upper() == str(company_id).upper()] if company_id else []
+        for d in docs:
+            dt = str(d.get("doc_type") or "").lower()
+            if "annual" in dt or dt == "ar":
+                res["AR"] = True
+            elif "reg33" in dt or "result" in dt:
+                res["Reg 33"] = True
+            elif "presentation" in dt or "ir_pres" in dt:
+                res["IR Pres"] = True
+            elif "concall" in dt or "transcript" in dt:
+                res["Concall"] = True
+    except Exception:
+        pass
+    return res

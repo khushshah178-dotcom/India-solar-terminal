@@ -205,6 +205,7 @@ def main() -> None:
     for c in companies:
         t = c["ticker_yf"]
         close = get_col(t, "Close")
+        close = apply_known_split_adjustments(c["id"], close)
         vol = get_col(t, "Volume")
         if close.empty:
             stocks_out.append({**c, "status": "NO_DATA", "history_days": 0})

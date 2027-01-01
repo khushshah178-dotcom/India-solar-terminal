@@ -248,6 +248,16 @@ def render_qoq_financial_charts(fins: list[dict[str, Any]], company_id: str) -> 
 
     raw_df = pd.DataFrame(fins).copy()
     num_cols = [c for c in ["revenue_cr", "op_ebitda_cr", "pat_cr", "ebitda_margin_pct", "rm_pct_sales", "other_income_cr", "da_cr", "finance_cost_cr"] if c in raw_df.columns]
+    if "doc_type" in df.columns:
+        df["doc_type"] = df["doc_type"].astype(str).replace({"reg33_result": "Reg 33", "concall_transcript": "Concall", "annual_report": "Annual Report", "investor_presentation": "IR Pres"})
+    if "identity_status" in df.columns:
+        def _clean_status(row):
+            st_val = str(row.get("identity_status") or "").upper()
+            core_ok = all(pd.notna(row.get(k)) for k in ("revenue_cr", "op_ebitda_cr", "pat_cr") if k in row.index)
+            if not core_ok and pd.notna(row.get("revenue_cr")):
+                return "PARTIAL"
+            return st_val or "—"
+        df["identity_status"] = df.apply(_clean_status, axis=1)
     for c in num_cols:
         raw_df[c] = pd.to_numeric(raw_df[c], errors="coerce")
 
@@ -257,7 +267,7 @@ def render_qoq_financial_charts(fins: list[dict[str, Any]], company_id: str) -> 
     df = raw_df[has_data].copy()
 
     if df.empty:
-        st.warning(f"All {len(empty_df)} saved period(s) for **{company_id}** are empty/unextracted (`EMPTY / RETRY`). Re-run via **Run v1.9.2 Deep Extractor** below.")
+        st.warning(f"All {len(empty_df)} saved period(s) for **{company_id}** are empty/unextracted (`EMPTY / RETRY`). Re-run via **Run Deep Extractor** below.")
         return
 
     # Deduplicate (period, basis): prefer CONSOLIDATED & latest highest-revenue populated record
@@ -309,11 +319,11 @@ def render_qoq_financial_charts(fins: list[dict[str, Any]], company_id: str) -> 
         r_c, r_p = to_float(latest.get("revenue_cr")), to_float(prev.get("revenue_cr"))
         p_c, p_p = to_float(latest.get("pat_cr")), to_float(prev.get("pat_cr"))
         m_c, m_p = to_float(latest.get("ebitda_margin_pct")), to_float(prev.get("ebitda_margin_pct"))
-        if r_c is not None and r_p and abs(r_p) > 1e-6 and p_c is not None and p_p and abs(p_p) > 1e-6:
+        if all(pd.notna(x) for x in (r_c, r_p, p_c, p_p)) and abs(r_p) > 1e-6 and abs(p_p) > 1e-6:
             rg = (r_c / r_p - 1) * 100
             pg = (p_c / p_p - 1) * 100
             insights.append(f"Revenue moved <b>{rg:+.1f}%</b> vs prior period ({prev['period']}), while PAT moved <b>{pg:+.1f}%</b>.")
-        if m_c is not None and m_p is not None:
+        if pd.notna(m_c) and pd.notna(m_p):
             insights.append(f"EBITDA margin shifted <b>{(m_c - m_p)*100:+.0f} bps</b> ({m_p:.1f}% → {m_c:.1f}%).")
     oi_c, pbt_c = to_float(latest.get("other_income_cr")), to_float(latest.get("pbt_cr"))
     if oi_c is not None and pbt_c and pbt_c > 0 and (oi_c / pbt_c) >= 0.20:
@@ -340,7 +350,7 @@ def render_qoq_financial_charts(fins: list[dict[str, Any]], company_id: str) -> 
         if "op_ebitda_cr" in df.columns:
             fig2.add_bar(x=df["period"], y=df["op_ebitda_cr"], name="Core EBITDA (₹ Cr)", marker_color="#0284c7", opacity=0.45)
         style_plotly_fig(fig2, height=300, y_title="₹ Cr / %")
-        fig2.update_layout(title="Core EBITDA & RM % Cost Ratio")
+        fig2.update_layout(title="Core EBITDA & RM % Cost Ratio", yaxis=dict(title="EBITDA (₹ Cr)"), yaxis2=dict(title="RM %", overlaying="y", side="right", showgrid=False))
         st.plotly_chart(fig2, use_container_width=True)
 
     # Warning banner for empty all-None periods (moved out of main table!)
@@ -607,7 +617,7 @@ def render_concall_3mode_panel(company_id: str) -> None:
 
     records = get_concall_deep(company_id)
     if not records:
-        st.caption(f"No v1.9.4 15-topic concall deep records for `{company_id}` yet. Upload/extract a transcript in Tab 5 to populate 15-topic forensics, Deflection %, and Say-Do Diff.")
+        st.caption(f"No 15-topic concall deep records for `{company_id}` yet. Upload/extract a transcript in Tab 5 to populate 15-topic forensics, Deflection %, and Say-Do Diff.")
         return
 
     c_top1, c_top2 = st.columns([3, 1])
@@ -683,7 +693,7 @@ def render_reg33_ir_deep_section(company_id: str) -> None:
     st.markdown("#### Reg 33 Deep Verification & Quarantine Gate")
     r33_rows = get_reg33_deep(company_id)
     if not r33_rows:
-        st.caption(f"No v1.9.4 Reg 33 deep records for `{company_id}` yet.")
+        st.caption(f"No Reg 33 deep records for `{company_id}` yet.")
     else:
         for row in r33_rows[:3]:
             p = row.get("payload", {})
@@ -706,7 +716,7 @@ def render_reg33_ir_deep_section(company_id: str) -> None:
     st.markdown("#### Investor Presentation Vision & [DROPPED-SLIDE] Alerts")
     ir_rows = get_ir_pres_deep(company_id)
     if not ir_rows:
-        st.caption(f"No v1.9.4 Investor Presentation Vision records for `{company_id}` yet.")
+        st.caption(f"No Investor Presentation Vision records for `{company_id}` yet.")
     else:
         for row in ir_rows[:2]:
             p = row.get("payload", {})
@@ -782,26 +792,36 @@ def render_peer_comps_strip(companies: list[dict[str, Any]]) -> None:
             continue
         latest = fins[0]
         cc = get_concall_deep(cid)
-        defl = f"{cc[0].get('deflection_pct', 0.0):.1f}%" if cc else "NR"
+        defl = f"{cc[0].get('deflection_pct', 0.0):.1f}%" if cc else "—"
         cap_data = _load_json(os.path.join(DATA_DIR, "capacity_gw.json"), {})
-        cap_items = cap_data if isinstance(cap_data, list) else cap_data.get("companies", cap_data.get("rows", []))
+        cap_items = cap_data.get("manufacturing", []) if isinstance(cap_data, dict) else (cap_data if isinstance(cap_data, list) else [])
         cap_row = next((x for x in cap_items if isinstance(x, dict) and str(x.get("id") or x.get("symbol") or "").upper() == cid), {}) if isinstance(cap_items, list) else {}
+        _rev = latest.get("revenue_cr")
+        _rev_fmt = f"₹{float(_rev):,.1f}" if (_rev is not None and pd.notna(_rev)) else "—"
+        _pat = latest.get("pat_cr")
+        _pat_fmt = f"₹{float(_pat):,.1f}" if (_pat is not None and pd.notna(_pat)) else "—"
+        _nd_ebitda = latest.get("net_debt_ebitda") if len(fins) >= 4 else None
+        _nd_fmt = f"{float(_nd_ebitda):.2f}x" if (_nd_ebitda is not None and pd.notna(_nd_ebitda)) else "—"
+        _dso = latest.get("dso_days")
+        _dso_fmt = f"{float(_dso):.1f} ⚠" if (_dso is not None and pd.notna(_dso) and float(_dso) > 90) else (f"{float(_dso):.1f}" if (_dso is not None and pd.notna(_dso)) else "—")
+        _op_gw = cap_row.get("module_gw_live")
+        _cell_uc = cap_row.get("cell_gw_uc_planned")
         rows.append({
             "Company": cid,
-            "Period": latest.get("period", "—"),
-            "Revenue (₹ Cr)": latest.get("revenue_cr", "—"),
-            "Gross Margin %": latest.get("gross_margin_pct", "—"),
-            "Core EBITDA %": latest.get("ebitda_margin_pct", "—"),
-            "PAT (₹ Cr)": latest.get("pat_cr", "—"),
-            "DCR %": latest.get("dcr_pct", "—"),
-            "ASP / Wp": latest.get("asp_wp", "—"),
-            "DSO": latest.get("dso_days", "—"),
-            "DIO": latest.get("dio_days", "—"),
-            "DPO": latest.get("dpo_days", "—"),
-            "Net Debt / TTM EBITDA": latest.get("net_debt_ebitda", latest.get("de_ratio", "—")),
-            "Capex / GW": latest.get("capex_per_gw", "—"),
-            "Op. GW": cap_row.get("module_gw_operational") or cap_row.get("module_gw") or "NR",
-            "Under-Const. GW": cap_row.get("module_gw_under_construction") or cap_row.get("module_pipeline_gw") or "NR",
+            "Period": latest.get("period") or "—",
+            "Revenue (₹ Cr)": _rev_fmt,
+            "Gross Margin %": latest.get("gross_margin_pct") if latest.get("gross_margin_pct") is not None else "—",
+            "Core EBITDA %": latest.get("ebitda_margin_pct") if latest.get("ebitda_margin_pct") is not None else "—",
+            "PAT (₹ Cr)": _pat_fmt,
+            "DCR %": latest.get("dcr_pct") if latest.get("dcr_pct") is not None else "—",
+            "US Exp %": cap_row.get("us_export_pct") if cap_row.get("us_export_pct") is not None else "—",
+            "ALMM L-II (GW)": cap_row.get("almm_list2_gw") if cap_row.get("almm_list2_gw") is not None else "—",
+            "DSO": _dso_fmt,
+            "DIO": latest.get("dio_days") if latest.get("dio_days") is not None else "—",
+            "DPO": latest.get("dpo_days") if latest.get("dpo_days") is not None else "—",
+            "Net Debt / TTM EBITDA": _nd_fmt,
+            "Op. Mod GW": _op_gw if _op_gw is not None else "—",
+            "Cell UC GW": _cell_uc if _cell_uc is not None else "—",
             "Deflection %": defl,
         })
 
@@ -833,7 +853,7 @@ def render_deep_extractor_upload_box(
         "concall_transcript": "Concall Transcript (3-Pass, 15-Topic Forensics)",
         "investor_presentation": "Investor Presentation (Slide Triage + Vision AI)",
     }
-    with st.expander("⚡ Run v1.9.2 Deep Extractor (Verbatim Rules Engine)", expanded=False):
+    with st.expander("⚡ Run Deep Extractor (Verbatim Rules Engine)", expanded=False):
         c1, c2, c3 = st.columns([2, 1, 1])
         sel_type = c1.selectbox("Document Type", types_list, format_func=lambda x: labels.get(x, x), key=f"{key_prefix}_t_{company_id}")
         sel_period = c2.text_input("Period (e.g. Q2FY27)", value="Q2FY27", key=f"{key_prefix}_p_{company_id}")

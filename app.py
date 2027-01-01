@@ -74,7 +74,13 @@ from ui_v19_panels import (
     render_deep_extractor_upload_box,
     transcribe_voice_if_provided,
 )
+APP_VERSION = "v1.9.5"
 from solar_analytics_v192 import (
+    get_data_completeness_badges,
+    normalize_period_label,
+    normalize_inr_millions_text,
+    is_non_earnings_boilerplate,
+    format_direction_pill,
     render_ev_gw_and_sensitivity_panel,
     render_conversion_spread_panel,
     render_overcapacity_clock_upgrade,
@@ -306,7 +312,10 @@ st.markdown(
     .sec-title { font-size: 16px; font-weight: 700; color: #0f172a; line-height: 1.25; }
     .sec-sub { font-size: 11.5px; color: #64748b; margin-top: 2px; }
     .empty-card { background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 10px; padding: 14px 16px; font-size: 12.5px; color: #475569; margin: 8px 0; }
-    </style>
+    /* v1.95-slate-tags */
+span[data-baseweb="tag"] { background-color: #e2e8f0 !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; }
+span[data-baseweb="tag"] svg { fill: #475569 !important; }
+</style>
     """,
     unsafe_allow_html=True,
 )
@@ -650,6 +659,11 @@ with st.sidebar:
         st.markdown(f"<span class='pill pill-amber'><span class='pulse-dot pulse-amber'></span>{_unsynced} Unsynced</span>", unsafe_allow_html=True)
     else:
         st.markdown("<span class='pill pill-green'><span class='pulse-dot pulse-green'></span>All Synced</span>", unsafe_allow_html=True)
+    _pu_cnt = len(load_json("pending_updates.json", {}).get("proposed_updates", []))
+    _api_ok = bool(get_api_key())
+    st.caption(f"API Key: {'🟢 Set' if _api_ok else '🔴 Missing'} · Inbox Queue: **{_pu_cnt}** · {APP_VERSION}")
+    if _pu_cnt > 0 or st.session_state.get("v195_dirty_sync"):
+        st.warning("Unsynced changes — click Sync before redeploying.")
     if st.button("🟢 SYNC CHANGES TO GITHUB", key="sb_gh_sync", use_container_width=True):
         _sr = sync_data_files_to_github()
         if _sr["ok"]:
@@ -662,7 +676,7 @@ with st.sidebar:
     gemini_model = st.selectbox(
         "Gemini Model",
         options=["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro"],
-        index=0,
+        index=1,
         help="Use gemini-3.5-flash-lite for fast high-quota PDF ingestion; 2.5-pro for deep cross-company & IC debates.",
     )
     st.text_input(
@@ -703,7 +717,7 @@ st.markdown(
             <div class="term-title">
                 <span class="live-dot"></span>
                 India Solar Intelligence Terminal
-                <span class="pill pill-live">v1.9.4 LIVE</span>
+                <span class="pill pill-live">{APP_VERSION} LIVE</span>
             </div>
             <div class="term-subtitle">32-Stock Coverage · NSE / BSE · ₹ Cr · Audited AR &gt; Reg 33 &gt; IR Pres &gt; Concall</div>
         </div>
@@ -1872,7 +1886,7 @@ with tabs[3]:
     # BLOCK 4: India Overcapacity vs. Demand Bridge
     st.markdown("### India Overcapacity vs. Demand Bridge (GW/yr)")
     render_overcapacity_clock_upgrade()
-    src_caption("**Source:** Editable planning template (`data/demand_supply_bridge.json`) — automatically cross-checked when you upload a research report in **Tab 7**!")
+    src_caption("**Source:** Editable planning template (`data/demand_supply_bridge.json`) — automatically cross-checked when you upload a research report in **Tab 8 (CIO Lab)**!")
     years = bridge_db.get("years", [])
     if years:
         bdf = pd.DataFrame(years)
@@ -1950,7 +1964,7 @@ with tabs[4]:
     # --- ASK THE CONCALL ANALYST (MOVED TO TOP FOR FAST WORKFLOW!) ---
     # --- COLLAPSED INGEST WORKBENCH (SINGLE PDF + MULTI-COMPANY BATCH) ---
     with st.expander(f"⚡ Ingest {DOC_TYPE_LABELS[sel_doc_type]} (Single PDF, NSE Auto-Fetch, or Multi-Company × Multi-FY Batch)", expanded=False):
-        st.caption(f"v1.8 AI Pipeline: 12-Category Rubric · Smart AR Page Filter · Auto-reconciles FY guidance & promises after Q4 ingests.")
+        st.caption(f"Deep AI Pipeline · Smart AR Page Filter · Auto-reconciles FY guidance & promises after Q4 ingests.")
 
         if st.button("🔎 Search NSE Filing for Selected Quarter", key="nse_fetch_btn"):
             if comp_by_id[sel_co_id]["ticker_yf"].endswith(".BO"):
@@ -2295,7 +2309,8 @@ with tabs[4]:
         else:
             st.info("Guidance commitments will accumulate here quarter by quarter.")
 
-        _t5_cid = st.session_state.get('t5_selected_co') or (companies[0]['id'] if companies else 'WAAREEENER')
+        _t5_cid = sel_co_id if 'sel_co_id' in locals() and sel_co_id else (st.session_state.get('t5_selected_co') or (companies[0]['id'] if companies else 'WAAREEENER'))
+        st.session_state['t5_selected_co'] = _t5_cid
         render_deep_extractor_upload_box(_t5_cid, get_api_key(), gemini_model, allowed_types=['concall_transcript', 'investor_presentation'], key_prefix='t5_deep')
         render_pre_earnings_tearsheet(_t5_cid)
         render_concall_3mode_panel(_t5_cid)
@@ -2552,8 +2567,40 @@ with tabs[6]:
                 st.markdown(st.session_state[f"t6_memo_md_{dd_id}"])
             st.download_button("⬇ Download Memo (.md)", st.session_state[f"t6_memo_md_{dd_id}"].encode("utf-8"), file_name=f"{dd_id}_living_memo.md", mime="text/markdown")
 
-            _dd_co_name = next((c.get('name', dd_id) for c in companies if c.get('id') == dd_id), dd_id)
+        _dd_co_name = next((c.get('name', dd_id) for c in companies if c.get('id') == dd_id), dd_id)
         render_company_tearsheet_download(dd_id, _dd_co_name)
+        # v1.9.5: Data Completeness Pill + Lightweight #3 Variant Perception & Kill-Switch + #5 Verified Lock
+        _comp_b = get_data_completeness_badges(dd_id)
+        _comp_str = " · ".join(f"{k} {'✓' if v else '✗'}" for k, v in _comp_b.items())
+        st.caption(f"**Data Completeness:** {_comp_str}")
+        with st.expander("Variant Perception, Kill-Switch & Analyst Verification Lock", expanded=False):
+            _tm_all = load_json("thesis_memory.json", {})
+            _tm_co = _tm_all.get(dd_id, {}) if isinstance(_tm_all, dict) else {}
+            _vp = _tm_co.get("variant_perception", {}) if isinstance(_tm_co, dict) else {}
+            vc1, vc2 = st.columns(2)
+            _vp_cons = vc1.text_input("Consensus Assumption", value=str(_vp.get("consensus", "")), key=f"vp_cons_{dd_id}")
+            _vp_ours = vc2.text_input("Our Terminal View", value=str(_vp.get("our_view", "")), key=f"vp_ours_{dd_id}")
+            vc3, vc4 = st.columns(2)
+            _vp_cat = vc3.text_input("Next Catalyst Date", value=str(_vp.get("next_catalyst", "")), key=f"vp_cat_{dd_id}")
+            _vp_kill = vc4.text_input("Thesis Kill-Switch", value=str(_vp.get("kill_switch", "")), key=f"vp_kill_{dd_id}")
+            _vp_ver = st.checkbox("Human-Verified Lock (mark current thesis/numbers as Verified ✓)", value=bool(_vp.get("verified", False)), key=f"vp_ver_{dd_id}")
+            _vp_cite = st.text_input("Verification Citation [Doc · Page · Date]", value=str(_vp.get("citation", "")), key=f"vp_cite_{dd_id}")
+            if st.button("Save Variant & Verification Lock", key=f"vp_save_{dd_id}"):
+                if not isinstance(_tm_all, dict):
+                    _tm_all = {}
+                _tm_all.setdefault(dd_id, {})
+                if isinstance(_tm_all[dd_id], dict):
+                    _tm_all[dd_id]["variant_perception"] = {
+                        "consensus": _vp_cons.strip(),
+                        "our_view": _vp_ours.strip(),
+                        "next_catalyst": _vp_cat.strip(),
+                        "kill_switch": _vp_kill.strip(),
+                        "verified": bool(_vp_ver),
+                        "citation": _vp_cite.strip(),
+                    }
+                    save_json("thesis_memory.json", _tm_all)
+                    st.session_state["v195_dirty_sync"] = True
+                    st.success("Saved Variant Perception & Verification Lock. Click Sync in sidebar to persist.")
         st.markdown("#### Forensic Red-Flag Strip")
         src_caption("**Thresholds:** CFO/EBITDA >0.70x · WC Days rising >+25d flagged · CWIP/Gross Block >40% · RPT >10% · Pledge >10% · Auto-staged from Annual Reports / Reg 33 to Tab 9 (Inbox)")
         defs = forensics_db.get("metrics_definition", {})
@@ -2966,7 +3013,17 @@ with tabs[8]:
         else:
             st.info("No ingested documents in `solar_memory.db` yet to undo.")
 
-    st.markdown("#### 7. Manual Backup Download (.zip)")
+    st.markdown("#### 7. Manual Backup Download (.zip & DB)")
+    _db_path_bk = os.path.join(DATA_DIR, "solar_memory.db")
+    if os.path.exists(_db_path_bk):
+        with open(_db_path_bk, "rb") as _dbf:
+            st.download_button(
+                "⬇ Download solar_memory.db Backup",
+                _dbf.read(),
+                file_name="solar_memory_backup.db",
+                mime="application/octet-stream",
+                key="t9_db_bk_btn",
+            )
     src_caption("**Streamlit Cloud Note:** Containers reset after sleep. After approving updates, click below to download `data/` and upload to GitHub so nothing is lost.")
     ex_zip, ex1, ex2 = st.columns([1.6, 1, 1])
     ex_zip.download_button(

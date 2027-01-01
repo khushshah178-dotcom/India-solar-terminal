@@ -19,6 +19,10 @@ SUN_TO_GRID_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <style>
+/* v195-focus-css */
+.node-card, .svg-node { transition: opacity 180ms ease-out, transform 180ms ease-out; }
+.detail-drawer, #detail-panel, .info-panel { transition: opacity 200ms ease-out, transform 200ms ease-out; }
+
   * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
   body { margin: 0; padding: 4px; background: transparent; color: #0f172a; }
   .wrap {
@@ -56,7 +60,7 @@ SUN_TO_GRID_HTML = """<!DOCTYPE html>
 
   .detail-box {
     margin-top: 10px; background: #f8fafc; border: 1px solid #cbd5e1;
-    border-left: 4px solid #0284c7; border-radius: 9px; padding: 12px 14px;
+    border-left: 4px solid #0f172a; border-radius: 9px; padding: 12px 14px;
     display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px;
   }
   .d-title { font-size: 13.5px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
@@ -84,12 +88,12 @@ SUN_TO_GRID_HTML = """<!DOCTYPE html>
     background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px;
     padding: 4px 8px; font-size: 10px; font-weight: 700; color: #0f172a; cursor: pointer;
   }
-  .step-chip.active { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+  .step-chip.active { background: #e0f2fe; border-color: #0f172a; color: #0369a1; }
   .arr { color: #64748b; font-size: 11px; }
 
   .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 10.5px; }
   .cmp-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; line-height: 1.4; }
-  .cmp-card b { color: #0284c7; }
+  .cmp-card b { color: #0f172a; }
 </style>
 </head>
 <body>
@@ -119,8 +123,8 @@ SUN_TO_GRID_HTML = """<!DOCTYPE html>
     </g>
 
     <!-- Flow connectors -->
-    <line id="lineDC" x1="274" y1="86" x2="328" y2="86" stroke="#0284c7" stroke-width="2.6" class="flow-line" />
-    <text x="301" y="77" text-anchor="middle" font-size="9" font-weight="700" fill="#0284c7">DC</text>
+    <line id="lineDC" x1="274" y1="86" x2="328" y2="86" stroke="#0f172a" stroke-width="2.6" class="flow-line" />
+    <text x="301" y="77" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">DC</text>
 
     <line id="lineAC1" x1="458" y1="86" x2="512" y2="86" stroke="#16a34a" stroke-width="2.6" class="flow-line" />
     <text x="485" y="77" text-anchor="middle" font-size="9" font-weight="700" fill="#16a34a">AC</text>
@@ -134,7 +138,7 @@ SUN_TO_GRID_HTML = """<!DOCTYPE html>
 
     <!-- Nodes -->
     <g class="node" onclick="selectNode('panel')">
-      <rect x="148" y="48" width="126" height="76" rx="9" fill="#0284c7" stroke="#0369a1" stroke-width="1.8" />
+      <rect x="148" y="48" width="126" height="76" rx="9" fill="#0f172a" stroke="#0369a1" stroke-width="1.8" />
       <text x="211" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Solar Panel</text>
       <text x="211" y="96" text-anchor="middle" font-size="9.5" fill="#e0f2fe">Cells → Module</text>
       <text x="211" y="110" text-anchor="middle" font-size="8.5" fill="#bae6fd">Click for ₹/W Cost</text>
@@ -142,9 +146,9 @@ SUN_TO_GRID_HTML = """<!DOCTYPE html>
     </g>
 
     <g class="node" onclick="selectNode('inverter')">
-      <rect x="332" y="48" width="126" height="76" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.8" />
+      <rect x="332" y="48" width="126" height="76" rx="9" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
       <text x="395" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Inverter</text>
-      <text x="395" y="96" text-anchor="middle" font-size="9.5" fill="#0284c7" font-weight="600">DC → AC</text>
+      <text x="395" y="96" text-anchor="middle" font-size="9.5" fill="#0f172a" font-weight="600">DC → AC</text>
       <text x="395" y="110" text-anchor="middle" font-size="8.5" fill="#64748b">Click for Waveform</text>
       <text x="395" y="142" text-anchor="middle" class="badge">BOS / Electronics</text>
     </g>
@@ -185,7 +189,7 @@ SUN_TO_GRID_HTML = """<!DOCTYPE html>
     </g>
 
     <g class="node" onclick="selectNode('ipp')">
-      <rect x="520" y="168" width="250" height="50" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="5 3" />
+      <rect x="520" y="168" width="250" height="50" rx="8" fill="#e0f2fe" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="5 3" />
       <text x="645" y="189" text-anchor="middle" font-size="11" font-weight="700" fill="#0c4a6e">IPP / Developers (Plant Owners)</text>
       <text x="645" y="205" text-anchor="middle" font-size="9.2" fill="#075985">Own Plant 25 yrs · Sell Power via PPA</text>
     </g>
@@ -202,7 +206,7 @@ const PANEL_STAGES = [
   { id: 'poly', label: '2. Polysilicon', txt: 'Purified to 99.9999% solar grade. Spot crashed $22.7/kg → $5.39/kg (Dec 2026) on China oversupply.' },
   { id: 'ingot', label: '3. Ingot', txt: 'Melted polysilicon pulled into giant cylindrical mono-crystalline bricks.' },
   { id: 'wafer', label: '4. Wafer', txt: 'Diamond-wire sliced paper-thin (~130 μm). Next India ALMM List-III moat (target Jun 2028).' },
-  { id: 'cell', label: '5. Solar Cell', txt: 'Doped with P/N layers + silver busbars to capture photons. ALMM List-II moat (active Jun 2026).' },
+  { id: 'cell', label: '5. Solar Cell', txt: 'Doped with P/N layers + silver busbars to capture photons. ALMM List-II moat (in force since Dec 2026).' },
   { id: 'module', label: '6. Module', txt: '60–144 cells laminated in glass, EVA film, backsheet & Al frame. Heavy India overcapacity (~100+ GW).' },
 ];
 
@@ -211,21 +215,21 @@ const NODES = {
     title: 'Solar Panel (Module) — Cost Stack & Factory Chain',
     desc: 'Converts free sunlight photons directly into DC electricity. A typical Indian DCR module sells around ₹19–22/W vs. ~₹8–10/W globally because of BCD (40%) + ALMM protection.',
     money: 'Sells panels (₹/W) to EPC builders, rooftops & exporters.',
-    margin: '10–20% EBITDA (higher for integrated cell makers & US exports).',
+    margin: 'Module-only ~8–12% | Integrated ~18–25% (Illustrative · Dec 2026) EBITDA (higher for integrated cell makers & US exports).',
     risk: 'Standalone module overcapacity; real moat is captive Cells & Wafers.',
-    tickers: ['WAAREEENER', 'PREMIERENE', 'EMMVEE', 'VIKRAMSOLR', 'SAATVIKGL', 'WEBELSOLAR', 'ALPEXSOLAR', 'INA', 'SOLEX · SWELECTES', 'BORORENEW'],
+    tickers: ['WAAREEENER', 'PREMIERENE', 'EMMVEE', 'VIKRAMSOLR', 'SAATVIKGL', 'WEBELSOLAR', 'ALPEXSOLAR', 'INA', 'SOLEX · SWELECTES', 'BORORENEW (Glass)'],
     extra: `
       <div class="mini-vis">
         <div class="mini-lbl">Illustrative India DCR Module Cost Stack (₹/W)</div>
         <div class="cost-bar">
-          <div class="cost-seg" style="width:38%; background:#0284c7;">Cell ~₹7.5</div>
+          <div class="cost-seg" style="width:38%; background:#0f172a;">Cell ~₹7.5</div>
           <div class="cost-seg" style="width:20%; background:#0ea5e9;">Glass/EVA</div>
           <div class="cost-seg" style="width:12%; background:#64748b;">Frame</div>
           <div class="cost-seg" style="width:14%; background:#475569;">Opex</div>
           <div class="cost-seg" style="width:16%; background:#16a34a;">EBITDA</div>
         </div>
         <div class="cost-leg">
-          <span><i class="dot" style="background:#0284c7"></i>Captive/Bought Cell (35–42%)</span>
+          <span><i class="dot" style="background:#0f172a"></i>Captive/Bought Cell (35–42%)</span>
           <span><i class="dot" style="background:#0ea5e9"></i>Glass+EVA+JB (~₹3.8/W)</span>
           <span><i class="dot" style="background:#64748b"></i>Al Frame (~₹2.2/W)</span>
           <span><i class="dot" style="background:#475569"></i>Conversion/Opex (~₹2.8–3.0/W)</span>
@@ -247,9 +251,9 @@ const NODES = {
       <div class="mini-vis">
         <div class="mini-lbl">What an Inverter Actually Does (DC → AC)</div>
         <svg viewBox="0 0 360 66" style="width:100%; height:66px; background:#f8fafc; border-radius:6px;">
-          <line x1="12" y1="33" x2="108" y2="33" stroke="#0284c7" stroke-width="3" />
-          <text x="60" y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0284c7">Flat DC Input</text>
-          <rect x="128" y="14" width="100" height="38" rx="6" fill="#0284c7" />
+          <line x1="12" y1="33" x2="108" y2="33" stroke="#0f172a" stroke-width="3" />
+          <text x="60" y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">Flat DC Input</text>
+          <rect x="128" y="14" width="100" height="38" rx="6" fill="#0f172a" />
           <text x="178" y="31" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">IGBT + MPPT</text>
           <text x="178" y="43" text-anchor="middle" font-size="8" fill="#e0f2fe">50 Hz Switching</text>
           <path d="M 248 33 Q 262 8 276 33 T 304 33 T 332 33 T 350 33" fill="none" stroke="#16a34a" stroke-width="2.6" />
@@ -260,16 +264,16 @@ const NODES = {
   },
   transformer: {
     title: 'Power Transformer (Steps Up Voltage for Travel)',
-    desc: 'Moving electricity over 50–500 km at low voltage wastes huge energy as heat. A transformer uses coiled copper windings around a magnetic iron core to boost voltage from 11/33 kV up to 220/400 kV — like pumping water faster through a narrower pipe.',
+    desc: 'Moving electricity over 50–500 km at low voltage wastes huge energy as heat. A transformer uses coiled copper windings around a magnetic iron core to boost voltage from 11/33 kV up to 220/400 kV — raising voltage reduces current, slashing I²R transmission losses.',
     money: 'Made-to-order heavy equipment priced by MVA rating.',
-    margin: '14–22% EBITDA during grid capex supercycles.',
+    margin: '14–22% (PVC-linked copper/CRGO; 12–24m EHV lead time; TARIL EHV vs CGPOWER dist./switchgear) EBITDA during grid capex supercycles.',
     risk: 'Copper & CRGO steel price spikes; long 12–18 month order cycles.',
     tickers: ['TARIL', 'CGPOWER'],
     extra: `
       <div class="mini-vis">
         <div class="mini-lbl">Inverter vs. Transformer — Exact Difference</div>
         <div class="cmp-grid">
-          <div class="cmp-card"><b>Inverter</b><br>Changes <b>Current Type</b><br>(DC &rarr; AC)<br>Uses silicon chips (IGBTs)<br>Needed at every panel/site</div>
+          <div class="cmp-card"><b>Inverter</b><br>Changes <b>Current Type</b><br>(DC &rarr; AC)<br>IGBTs / SiC power semiconductors<br>Needed at every panel/site</div>
           <div class="cmp-card"><b>Transformer</b><br>Changes <b>Voltage Level</b><br>(AC &rarr; Higher/Lower AC)<br>Uses copper coils + iron core<br>Needed for grid travel</div>
         </div>
         <div style="font-size:10px; color:#475569; margin-top:5px;"><b>Rule of thumb:</b> Inverter makes AC usable; Transformer ships AC across India without losing power as heat.</div>
