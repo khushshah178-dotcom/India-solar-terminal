@@ -59,6 +59,7 @@ from memory_store import (
     build_cross_tab_diagnosis, delete_document_records, ensure_v18_schema,
     find_document_by_hash, get_data_health_matrix, get_financials_extracted,
     get_scorecard_consolidated,
+    list_documents,
 )
 from ingest_event import generate_cross_tab_diagnosis_note, run_delta_pass
 ensure_v18_schema()
