@@ -73,9 +73,9 @@ def compute_module_cell_spreads() -> pd.DataFrame:
 
 
 def compute_live_capacity_totals() -> dict[str, float]:
-    """Sum Operational + Under-Construction + Announced Module & Cell GW from capacity_gw.json."""
+    """Sum Operational + Under-Construction Module & Cell GW from capacity_gw.json (manufacturing schema)."""
     cap = _load_json("capacity_gw.json", {})
-    items = cap if isinstance(cap, list) else cap.get("companies", cap.get("rows", []))
+    items = cap.get("manufacturing", []) if isinstance(cap, dict) else (cap if isinstance(cap, list) else [])
     totals = {
         "module_operational_gw": 0.0,
         "module_pipeline_gw": 0.0,
@@ -87,10 +87,10 @@ def compute_live_capacity_totals() -> dict[str, float]:
     for row in items:
         if not isinstance(row, dict):
             continue
-        totals["module_operational_gw"] += _to_float(row.get("module_gw_operational") or row.get("module_gw")) or 0.0
-        totals["module_pipeline_gw"] += _to_float(row.get("module_gw_under_construction") or row.get("module_pipeline_gw")) or 0.0
-        totals["cell_operational_gw"] += _to_float(row.get("cell_gw_operational") or row.get("cell_gw")) or 0.0
-        totals["cell_pipeline_gw"] += _to_float(row.get("cell_gw_under_construction") or row.get("cell_pipeline_gw")) or 0.0
+        totals["module_operational_gw"] += _to_float(row.get("module_gw_live")) or 0.0
+        totals["module_pipeline_gw"] += _to_float(row.get("module_gw_uc")) or 0.0
+        totals["cell_operational_gw"] += _to_float(row.get("cell_gw_live")) or 0.0
+        totals["cell_pipeline_gw"] += _to_float(row.get("cell_gw_uc")) or 0.0
     return {k: round(v, 2) for k, v in totals.items()}
 
 
@@ -103,17 +103,28 @@ def build_asp_margin_matrix(
     margins_pct = margins_pct or [12.0, 15.0, 18.0, 20.0, 22.0, 25.0]
     data = {}
     for m in margins_pct:
-        data[f"{m:.0f}% Margin"] = [round(a * (m / 100.0), 2) for a in asps]
+        data[f"{m:.0f}% Margin"] = [f"₹{a * (m / 100.0):.2f}" for a in asps]
     return pd.DataFrame(data, index=[f"₹{a:.0f}/Wp" for a in asps])
 
 
 def render_ev_gw_and_sensitivity_panel(companies: list[dict[str, Any]]) -> None:
-    """Tab 3 / Tab 7: EV/GW snapshot + ASP × EBITDA Margin implied EBITDA/Wp sensitivity grid."""
+    """Tab 3 (Full-Width): EV/GW snapshot with live company preset + 2-dec ASP × EBITDA Margin grid."""
     st.markdown("#### Solar Valuation: EV / GW & ASP × Margin Sensitivity Grid")
+    cap = _load_json("capacity_gw.json", {})
+    mfg_rows = [r for r in (cap.get("manufacturing", []) if isinstance(cap, dict) else []) if (_to_float(r.get("module_gw_live")) or 0) > 0]
+    preset_names = ["Custom"] + [f"{r.get('id','')} — {r.get('company_name','')}" for r in mfg_rows]
+    sel_preset = st.selectbox("Auto-Fill GW From Covered Manufacturer", preset_names, key="v194_ev_preset")
+    def_op, def_fy2 = 12.0, 25.0
+    if sel_preset != "Custom":
+        pid = sel_preset.split(" — ")[0].strip()
+        row = next((r for r in mfg_rows if r.get("id") == pid), {})
+        def_op = float(_to_float(row.get("module_gw_live")) or 12.0)
+        def_fy2 = max(def_op, def_op + float(_to_float(row.get("module_gw_uc")) or 0.0))
+
     c1, c2, c3, c4 = st.columns(4)
     ev_cr = c1.number_input("Company EV (₹ Cr)", min_value=0.0, value=60000.0, step=1000.0, key="v192_ev_cr")
-    op_gw = c2.number_input("Operational GW", min_value=0.1, value=12.0, step=0.5, key="v192_op_gw")
-    fy2_gw = c3.number_input("FY+2E Total GW", min_value=0.1, value=25.0, step=0.5, key="v192_fy2_gw")
+    op_gw = c2.number_input("Operational GW", min_value=0.1, value=def_op, step=0.5, key=f"v194_op_{sel_preset}")
+    fy2_gw = c3.number_input("FY+2E Total GW", min_value=0.1, value=def_fy2, step=0.5, key=f"v194_fy2_{sel_preset}")
     util = c4.slider("Utilization %", 40, 100, 80, key="v192_util")
 
     m1, m2, m3 = st.columns(3)
@@ -212,3 +223,125 @@ def render_pre_earnings_tearsheet(company_id: str) -> None:
             st.markdown("**Recent Policy Events to Ask About on the Call:**")
             for rp in recent_pol:
                 st.write(f"- **{rp.get('date')}** — {rp.get('title') or rp.get('event','')}")
+
+
+# ==============================================================================
+# v1.9.4 SHARED HELPERS: Plotly Theme, Promise Range Checker, HTML Tearsheet
+# ==============================================================================
+def style_plotly_fig(fig: go.Figure, height: int = 280, y_title: str = "") -> go.Figure:
+    """Apply consistent Institutional Light Plotly styling across charts."""
+    fig.update_layout(
+        height=height,
+        template="plotly_white",
+        font=dict(family="Inter, -apple-system, sans-serif", size=12, color="#334155"),
+        hovermode="x unified",
+        margin=dict(l=20, r=20, t=28, b=24),
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
+        yaxis=dict(title=y_title, gridcolor="#e2e8f0", zerolinecolor="#cbd5e1"),
+        xaxis=dict(showgrid=False, linecolor="#cbd5e1"),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+    )
+    return fig
+
+
+def reconcile_promise_status_deterministic(target_text: str, actual_val: float | int | str | None, fallback_status: str = "PENDING") -> str:
+    """
+    Pure-Python promise range checker:
+      - Actual inside guided range [low, high] -> DELIVERED
+      - Actual above upper bound (> high) -> BEAT
+      - Never falsely tag DELIVERED/BEAT promises as DELAYED!
+    """
+    import re
+    if actual_val is None or str(actual_val).strip() == "":
+        return fallback_status
+    try:
+        act = float(str(actual_val).replace(",", "").replace("₹", "").replace("%", "").strip())
+    except (ValueError, TypeError):
+        return fallback_status
+
+    nums = [float(x.replace(",", "")) for x in re.findall(r"\d+(?:,\d+)*(?:\.\d+)?", str(target_text or ""))]
+    if len(nums) >= 2:
+        low, high = min(nums[0], nums[1]), max(nums[0], nums[1])
+        if act > high:
+            return "BEAT"
+        if act >= low:
+            return "DELIVERED"
+        if act < low:
+            return "MISSED"
+    elif len(nums) == 1:
+        tgt = nums[0]
+        if act >= tgt * 1.02:
+            return "BEAT"
+        if act >= tgt * 0.98:
+            return "DELIVERED"
+    return fallback_status
+
+
+def build_company_tearsheet_html(
+    company_id: str,
+    company_name: str,
+    latest_fin: dict[str, Any] | None = None,
+    promises: list[dict[str, Any]] | None = None,
+    concall_cards: list[dict[str, Any]] | None = None,
+) -> str:
+    """Generate a clean, printable 1-page HTML Company Tearsheet for IC meetings."""
+    lf = latest_fin or {}
+    proms = (promises or [])[:8]
+    cards = (concall_cards or [])[:6]
+    prom_rows = "".join(
+        f"<tr><td>{p.get('quarter','')}</td><td>{p.get('category','')}</td><td>{p.get('target_value','')}</td><td>{p.get('actual_value','—')}</td><td><b>{p.get('status','')}</b></td></tr>"
+        for p in proms
+    ) or "<tr><td colspan='5'>No promises logged yet.</td></tr>"
+    card_items = "".join(
+        f"<li><b>{c.get('topic','')}</b> ({c.get('tag','')}) — {c.get('summary','')}</li>"
+        for c in cards
+    ) or "<li>No v1.9.4 concall deep cards logged yet.</li>"
+
+    return f"""<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>{company_id} — Tearsheet</title>
+<style>
+  body {{ font-family: Inter, -apple-system, sans-serif; color: #0f172a; max-width: 900px; margin: 24px auto; padding: 0 20px; line-height: 1.45; }}
+  .hdr {{ border-left: 4px solid #0f172a; padding: 8px 14px; background: #f8fafc; margin-bottom: 18px; }}
+  h1 {{ margin: 0; font-size: 22px; }} .sub {{ color: #64748b; font-size: 12px; margin-top: 3px; }}
+  .grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }}
+  .kpi {{ border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; background: #fff; }}
+  .k-lbl {{ font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 700; }}
+  .k-val {{ font-size: 18px; font-weight: 700; margin-top: 2px; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 16px; }}
+  th, td {{ border: 1px solid #e2e8f0; padding: 6px 8px; text-align: left; }}
+  th {{ background: #f1f5f9; font-weight: 700; }}
+  h2 {{ font-size: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-top: 18px; }}
+</style></head><body>
+<div class="hdr"><h1>{company_id} — {company_name}</h1><div class="sub">India Solar Intelligence Terminal · 1-Page IC Tearsheet · Source Hierarchy: AR &gt; Reg 33 &gt; IR Pres &gt; Concall</div></div>
+<div class="grid">
+  <div class="kpi"><div class="k-lbl">Latest Period</div><div class="k-val">{lf.get('period','—')}</div></div>
+  <div class="kpi"><div class="k-lbl">Revenue (₹ Cr)</div><div class="k-val">{lf.get('revenue_cr','—')}</div></div>
+  <div class="kpi"><div class="k-lbl">Core EBITDA %</div><div class="k-val">{lf.get('ebitda_margin_pct','—')}</div></div>
+  <div class="kpi"><div class="k-lbl">PAT (₹ Cr)</div><div class="k-val">{lf.get('pat_cr','—')}</div></div>
+</div>
+<h2>Management Promises &amp; Execution Ledger</h2>
+<table><thead><tr><th>Quarter</th><th>Category</th><th>Target</th><th>Actual</th><th>Status</th></tr></thead><tbody>{prom_rows}</tbody></table>
+<h2>Latest Concall Takeaways (15-Topic Rubric)</h2>
+<ul>{card_items}</ul>
+</body></html>"""
+
+
+def render_company_tearsheet_download(company_id: str, company_name: str) -> None:
+    """1-click downloadable printable HTML tearsheet button for Tab 7 Company Deep-Dive."""
+    from memory_store import get_financials_extracted, get_management_promises, get_concall_deep
+
+    fins = get_financials_extracted(company_id=company_id)
+    valid_fins = [r for r in fins if r.get("revenue_cr") is not None]
+    latest = valid_fins[0] if valid_fins else (fins[0] if fins else {})
+    proms = get_management_promises(company_id)
+    cc = get_concall_deep(company_id)
+    cards = cc[0].get("payload", {}).get("cards", []) if cc else []
+    html = build_company_tearsheet_html(company_id, company_name, latest, proms, cards)
+    st.download_button(
+        label=f"📄 Download {company_id} 1-Page IC Tearsheet (HTML)",
+        data=html.encode("utf-8"),
+        file_name=f"{company_id}_IC_Tearsheet.html",
+        mime="text/html",
+        key=f"v194_dl_ts_{company_id}",
+    )

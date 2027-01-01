@@ -79,6 +79,7 @@ from solar_analytics_v192 import (
     render_conversion_spread_panel,
     render_overcapacity_clock_upgrade,
     render_pre_earnings_tearsheet,
+    render_company_tearsheet_download,
 )
 from memory_store import (
     delete_document_and_claims,
@@ -300,6 +301,11 @@ st.markdown(
     .pill-amber { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .pill-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
     .pill-outlay { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; font-size: 11px; }
+    .pill-fresh { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 11px; font-weight: 600; margin-left: 6px; }
+    .sec-hdr { border-left: 3px solid #0f172a; padding: 3px 0 3px 11px; margin: 18px 0 10px 0; }
+    .sec-title { font-size: 16px; font-weight: 700; color: #0f172a; line-height: 1.25; }
+    .sec-sub { font-size: 11.5px; color: #64748b; margin-top: 2px; }
+    .empty-card { background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 10px; padding: 14px 16px; font-size: 12.5px; color: #475569; margin: 8px 0; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -686,20 +692,23 @@ with st.sidebar:
         f"DB Philosophy: **Append-Only** (never deletes past facts; saves to SQLite + JSON logs)."
     )
 
-# --- Header (v1.9.3 Brand Bar) ---
+# --- Header (v1.9.4 Brand Bar + Data Freshness Pill) ---
+_hdr_docs = list_documents()
+_hdr_doc_cnt = len(_hdr_docs)
+_hdr_co_cnt = len({str(d.get('company_id','')).upper() for d in _hdr_docs if d.get('company_id')})
 st.markdown(
-    """
+    f"""
     <div class="term-header">
         <div class="term-header-left">
             <div class="term-title">
                 <span class="live-dot"></span>
                 India Solar Intelligence Terminal
-                <span class="pill pill-live">v1.9.3 LIVE</span>
+                <span class="pill pill-live">v1.9.4 LIVE</span>
             </div>
             <div class="term-subtitle">32-Stock Coverage · NSE / BSE · ₹ Cr · Audited AR &gt; Reg 33 &gt; IR Pres &gt; Concall</div>
         </div>
         <div class="term-header-right">
-            <span class="term-meta">Institutional Equity Desk</span>
+            <span class="term-meta">Prices: {last_trade_date} · {_hdr_doc_cnt} Docs ({_hdr_co_cnt}/32 Cos)</span>
         </div>
     </div>
     """,
@@ -722,7 +731,6 @@ tabs = st.tabs([
 # TAB 1: OVERVIEW & FULL 32-STOCK VALUE CHAIN
 # ==============================================================================
 with tabs[0]:
-    st.markdown("### Interactive Sun-to-Grid Value Chain")
     src_caption("**Click any node** for animated mini-diagrams, cost stacks, *Inverter vs. Transformer* comparison & listed Indian tickers · Try the **Day / Night** button!")
     components.html(SUN_TO_GRID_HTML, height=580, scrolling=False)
 
@@ -963,7 +971,7 @@ with tabs[1]:
         "Solar Sub-Index View",
         options=["all_22", "mfg_10", "epc_ipp_9"],
         format_func=lambda k: {
-            "all_22": "All Value Chain (22)",
+            "all_22": f"All Value Chain ({len(companies)})",
             "mfg_10": "Pure-Play Manufacturing (10)",
             "epc_ipp_9": "EPC + IPP (9)",
         }[k],
@@ -1397,8 +1405,6 @@ with tabs[2]:
                 )
 
     with right_p:
-        render_conversion_spread_panel()
-        render_ev_gw_and_sensitivity_panel(companies)
         st.markdown("### Company-Preset FY28E Projected EBITDA Simulator")
         src_caption("**Deterministic Model:** Auto-fills GW capacity & FY26 util % from `capacity_gw.json` · *Ceteris Paribus* scenario")
         sim_cos = [r for r in capacity_db.get("manufacturing", []) if isinstance(r.get("module_gw_live"), (int, float)) and r["module_gw_live"] > 0]
@@ -1483,6 +1489,9 @@ with tabs[2]:
             unsafe_allow_html=True,
         )
 
+
+    render_conversion_spread_panel()
+    render_ev_gw_and_sensitivity_panel(companies)
 
 # ==============================================================================
 # TAB 4: POLICY & SCHEMES INTELLIGENCE DESK
@@ -2543,8 +2552,10 @@ with tabs[6]:
                 st.markdown(st.session_state[f"t6_memo_md_{dd_id}"])
             st.download_button("⬇ Download Memo (.md)", st.session_state[f"t6_memo_md_{dd_id}"].encode("utf-8"), file_name=f"{dd_id}_living_memo.md", mime="text/markdown")
 
+            _dd_co_name = next((c.get('name', dd_id) for c in companies if c.get('id') == dd_id), dd_id)
+        render_company_tearsheet_download(dd_id, _dd_co_name)
         st.markdown("#### Forensic Red-Flag Strip")
-        src_caption("**Thresholds:** CFO/EBITDA >0.70x · WC Days rising >+25d flagged · CWIP/Gross Block >40% · RPT >10% · Pledge >10% · Auto-staged from Annual Reports / Reg 33 to Tab 8")
+        src_caption("**Thresholds:** CFO/EBITDA >0.70x · WC Days rising >+25d flagged · CWIP/Gross Block >40% · RPT >10% · Pledge >10% · Auto-staged from Annual Reports / Reg 33 to Tab 9 (Inbox)")
         defs = forensics_db.get("metrics_definition", {})
         f_cols = st.columns(6)
         f_keys = ["cfo_to_ebitda", "wc_days", "cwip_to_gross_block_pct", "rpt_pct_revenue", "promoter_pledge_pct", "auditor_kmp_flag"]
@@ -2613,7 +2624,7 @@ with tabs[7]:
     r_left, r_right = st.columns([1.15, 1])
     with r_left:
         st.markdown("### Permanent Solar Research Paper Memory")
-        src_caption("**Source:** User-Uploaded PDFs &bull; Auto-checks forecasts against **Tab 4 Overcapacity vs. Demand Bridge** &bull; Flags exact contradictions in **Tab 8**")
+        src_caption("**Source:** User-Uploaded PDFs &bull; Auto-checks forecasts against **Tab 4 Overcapacity vs. Demand Bridge** &bull; Flags exact contradictions in **Tab 9 (Inbox)**")
         with st.expander("➕ Ingest New Solar Research Paper"):
             p_title = st.text_input("Paper Title", key="rp_title", placeholder="e.g. India Solar Overcapacity Outlook FY27-FY30")
             pc1, pc2 = st.columns(2)
@@ -2869,7 +2880,7 @@ with tabs[8]:
                         "risks_watch": "Verify against official MNRE / PIB circular.",
                         "source": p.get("proposed_value", "Google News RSS"),
                         "source_url": p.get("citation", ""),
-                        "timeline": [{"date": datetime.now(IST).strftime("%Y-%m-%d"), "event": "Flagged", "note": "Approved from Tab 8 Inbox."}],
+                        "timeline": [{"date": datetime.now(IST).strftime("%Y-%m-%d"), "event": "Flagged", "note": "Approved from Tab 9 (Inbox)."}],
                     })
                     save_json("policy_events.json", pol_live)
                 p["status"] = "APPROVED"

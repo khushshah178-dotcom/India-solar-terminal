@@ -39,6 +39,36 @@ MFG_LAYERS = {"Integrated Cell & Module", "Module & Ancillary"}
 EPC_IPP_LAYERS = {"Solar EPC & O&M", "Renewable IPP"}
 
 
+
+# Verified corporate-action split adjustments missing in yfinance history
+# Format: company_id -> list of (ex_date_str YYYY-MM-DD, split_ratio_divisor)
+KNOWN_SPLITS: dict[str, list[tuple[str, float]]] = {
+    "ORIANA": [("2026-09-18", 5.0)],  # Oriana Power 1:5 split (FV ₹10 -> ₹2), ex-date 18 Sep 2026
+}
+
+
+def apply_known_split_adjustments(company_id: str, series: pd.Series) -> pd.Series:
+    """Divide pre-split closes by split ratio if yfinance left historical prices unadjusted."""
+    if series is None or series.empty or company_id not in KNOWN_SPLITS:
+        return series
+    s = series.copy()
+    for ex_date, ratio in KNOWN_SPLITS[company_id]:
+        try:
+            ex_ts = pd.Timestamp(ex_date)
+            if s.index.tz is not None:
+                ex_ts = ex_ts.tz_localize(s.index.tz)
+            pre = s.index < ex_ts
+            post = s.index >= ex_ts
+            if pre.any() and post.any():
+                # Only adjust if yfinance actually shows an unadjusted cliff (> 2.5x jump across ex-date)
+                last_pre = float(s.loc[pre].dropna().iloc[-1])
+                first_post = float(s.loc[post].dropna().iloc[0])
+                if first_post > 0 and (last_pre / first_post) > (ratio * 0.5):
+                    s.loc[pre] = s.loc[pre] / ratio
+        except Exception:
+            pass
+    return s
+
 def pct_return(series: pd.Series, lookback: int) -> float | None:
     s = series.dropna()
     if len(s) <= lookback:

@@ -238,94 +238,131 @@ def render_coverage_snapshot(companies: list[dict[str, Any]], key_prefix: str = 
 
 
 def render_qoq_financial_charts(fins: list[dict[str, Any]], company_id: str) -> None:
-    """Renders 4 KPI Cards + Python Auto-Insights + 2 Side-by-Side Plotly Charts + Clean Table."""
+    """v1.9.4: Chronological QoQ charts, dedup (period, basis), zero-nan KPIs, EMPTY/RETRY banner & FY-leak guard."""
+    from period_utils import parse_period_rank
+    from solar_analytics_v192 import style_plotly_fig
+
     if not fins:
-        st.info(f"No structured Reg 33 / Annual Report financials saved yet for **{company_id}**.")
+        render_empty_state(f"No structured Reg 33 / Annual Report financials saved yet for <b>{company_id}</b>. Upload a filing above to populate charts.")
         return
-    df = pd.DataFrame(fins).copy()
-    # Sort chronologically oldest -> newest for charts
-    df["_sort"] = df["period"].astype(str)
-    df = df.sort_values("_sort").reset_index(drop=True)
+
+    raw_df = pd.DataFrame(fins).copy()
+    num_cols = [c for c in ["revenue_cr", "op_ebitda_cr", "pat_cr", "ebitda_margin_pct", "rm_pct_sales", "other_income_cr", "da_cr", "finance_cost_cr"] if c in raw_df.columns]
+    for c in num_cols:
+        raw_df[c] = pd.to_numeric(raw_df[c], errors="coerce")
+
+    # Separate real populated rows vs empty all-null rows (NEVER mark empty rows PASS!)
+    has_data = raw_df[["revenue_cr", "op_ebitda_cr", "pat_cr"]].notna().any(axis=1) if all(x in raw_df.columns for x in ["revenue_cr", "op_ebitda_cr", "pat_cr"]) else raw_df[num_cols].notna().any(axis=1)
+    empty_df = raw_df[~has_data].copy()
+    df = raw_df[has_data].copy()
+
+    if df.empty:
+        st.warning(f"All {len(empty_df)} saved period(s) for **{company_id}** are empty/unextracted (`EMPTY / RETRY`). Re-run via **Run v1.9.2 Deep Extractor** below.")
+        return
+
+    # Deduplicate (period, basis): prefer CONSOLIDATED & latest highest-revenue populated record
+    df["_is_consol"] = df.get("basis", pd.Series("", index=df.index)).astype(str).str.upper().str.contains("CONSOL").astype(int)
+    df["_rank"] = df["period"].astype(str).apply(parse_period_rank)
+    df = df.sort_values(["_rank", "_is_consol"], ascending=[True, True])
+    if "basis" in df.columns:
+        df = df.drop_duplicates(subset=["period", "basis"], keep="last")
+    else:
+        df = df.drop_duplicates(subset=["period"], keep="last")
+    df = df.sort_values("_rank").reset_index(drop=True)
+
+    # Quarter vs FY Sanity Guard (catches FY totals accidentally saved inside Q1-Q4 slot!)
+    fy_rows = df[df["period"].astype(str).str.upper().str.startswith("FY")]
+    max_fy_rev = float(fy_rows["revenue_cr"].max()) if (not fy_rows.empty and fy_rows["revenue_cr"].notna().any()) else None
+    if max_fy_rev and max_fy_rev > 0:
+        for _, r_chk in df.iterrows():
+            p_s = str(r_chk.get("period", "")).upper()
+            rv = to_float(r_chk.get("revenue_cr"))
+            if p_s.startswith("Q") and rv is not None and rv > max_fy_rev * 0.65:
+                st.error(f"⚠️ **Possible Full-Year / H1 Column Mislabeled as Quarter:** `{r_chk.get('period')}` Revenue `₹{rv:,.1f} Cr` exceeds 65% of FY revenue (`₹{max_fy_rev:,.1f} Cr`). Verify or remove in **Inbox → Section 6**.")
+
     latest = df.iloc[-1]
     prev = df.iloc[-2] if len(df) >= 2 else None
 
     def _fmt(v: Any, suffix: str = "") -> str:
         f = to_float(v)
-        return f"{f:,.2f}{suffix}" if f is not None else "—"
+        if f is None or pd.isna(f):
+            return "—"
+        return f"{f:,.1f}{suffix}"
 
     def _delta(curr_v: Any, prev_v: Any, is_bps: bool = False) -> str | None:
         c, p = to_float(curr_v), to_float(prev_v)
-        if c is None or p is None or (not is_bps and p == 0):
+        if c is None or p is None or pd.isna(c) or pd.isna(p) or (not is_bps and abs(p) < 1e-6):
             return None
         if is_bps:
             return f"{(c - p) * 100:+.0f} bps"
         return f"{((c - p) / abs(p)) * 100:+.1f}%"
 
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Revenue (₹ Cr)", _fmt(latest.get("revenue_cr")), _delta(latest.get("revenue_cr"), prev.get("revenue_cr") if prev is not None else None))
-    k2.metric("Op. EBITDA (₹ Cr)", _fmt(latest.get("op_ebitda_cr")), _delta(latest.get("ebitda_margin_pct"), prev.get("ebitda_margin_pct") if prev is not None else None, is_bps=True))
+    k1.metric(f"Revenue ({latest.get('period','')})", _fmt(latest.get("revenue_cr")), _delta(latest.get("revenue_cr"), prev.get("revenue_cr") if prev is not None else None))
+    k2.metric("Core EBITDA (₹ Cr)", _fmt(latest.get("op_ebitda_cr")), _delta(latest.get("ebitda_margin_pct"), prev.get("ebitda_margin_pct") if prev is not None else None, is_bps=True))
     k3.metric("PAT (₹ Cr)", _fmt(latest.get("pat_cr")), _delta(latest.get("pat_cr"), prev.get("pat_cr") if prev is not None else None))
-    k4.metric("EBITDA Margin %", _fmt(latest.get("ebitda_margin_pct"), "%"), latest.get("identity_status") or "—")
+    k4.metric("EBITDA %", _fmt(latest.get("ebitda_margin_pct"), "%"), latest.get("identity_status") or "—")
 
-    # Python auto-insight bullets
+    # Python auto-insight bullets (clean HTML <b> tags — NO raw ** asterisks!)
     insights = []
     if prev is not None:
         r_c, r_p = to_float(latest.get("revenue_cr")), to_float(prev.get("revenue_cr"))
         p_c, p_p = to_float(latest.get("pat_cr")), to_float(prev.get("pat_cr"))
         m_c, m_p = to_float(latest.get("ebitda_margin_pct")), to_float(prev.get("ebitda_margin_pct"))
-        if r_c is not None and r_p and p_c is not None and p_p:
+        if r_c is not None and r_p and abs(r_p) > 1e-6 and p_c is not None and p_p and abs(p_p) > 1e-6:
             rg = (r_c / r_p - 1) * 100
             pg = (p_c / p_p - 1) * 100
-            insights.append(f"Revenue moved **{rg:+.1f}%** vs prior period ({prev['period']}), while PAT moved **{pg:+.1f}%**.")
+            insights.append(f"Revenue moved <b>{rg:+.1f}%</b> vs prior period ({prev['period']}), while PAT moved <b>{pg:+.1f}%</b>.")
         if m_c is not None and m_p is not None:
-            insights.append(f"EBITDA margin shifted **{(m_c - m_p)*100:+.0f} bps** ({m_p:.1f}% → {m_c:.1f}%).")
+            insights.append(f"EBITDA margin shifted <b>{(m_c - m_p)*100:+.0f} bps</b> ({m_p:.1f}% → {m_c:.1f}%).")
     oi_c, pbt_c = to_float(latest.get("other_income_cr")), to_float(latest.get("pbt_cr"))
     if oi_c is not None and pbt_c and pbt_c > 0 and (oi_c / pbt_c) >= 0.20:
-        insights.append(f"⚠ **Other Income is {(oi_c/pbt_c)*100:.0f}% of PBT** — inspect for tariff refunds or one-offs.")
+        insights.append(f"⚠ <b>Other Income is {(oi_c/pbt_c)*100:.0f}% of PBT</b> — inspect for tariff refunds or one-offs.")
     if insights:
-        st.markdown("<div class='dark-card' style='padding:10px 14px; margin:6px 0 10px 0;'>" + " &nbsp;·&nbsp; ".join(insights) + "</div>", unsafe_allow_html=True)
+        st.markdown("<div class='panel-card' style='padding:10px 14px; margin:6px 0 12px 0; font-size:12.5px;'>" + " &nbsp;·&nbsp; ".join(insights) + "</div>", unsafe_allow_html=True)
 
-    # 2 side-by-side Plotly charts
+    # 2 side-by-side Plotly charts (chronological X-axis + Institutional Light theme)
     c_l, c_r = st.columns(2)
     with c_l:
         fig = go.Figure()
         fig.add_bar(x=df["period"], y=df["revenue_cr"], name="Revenue (₹ Cr)", marker_color="#0f172a")
         if "pat_cr" in df.columns:
-            fig.add_bar(x=df["period"], y=df["pat_cr"], name="PAT (₹ Cr)", marker_color="#10b981")
+            fig.add_bar(x=df["period"], y=df["pat_cr"], name="PAT (₹ Cr)", marker_color="#15803d")
         if "ebitda_margin_pct" in df.columns:
-            fig.add_scatter(x=df["period"], y=df["ebitda_margin_pct"], name="EBITDA Margin %", yaxis="y2", mode="lines+markers", line=dict(color="#f59e0b", width=2.5))
-        fig.update_layout(
-            title="Revenue, PAT & EBITDA Margin %", barmode="group", height=300, margin=dict(l=10, r=10, t=36, b=10),
-            paper_bgcolor="#ffffff", plot_bgcolor="#f8fafc",
-            yaxis2=dict(overlaying="y", side="right", showgrid=False, title="Margin %"),
-            legend=dict(orientation="h", y=-0.22),
-        )
+            fig.add_scatter(x=df["period"], y=df["ebitda_margin_pct"], name="EBITDA %", yaxis="y2", mode="lines+markers", line=dict(color="#b45309", width=2.5))
+        style_plotly_fig(fig, height=300, y_title="₹ Cr")
+        fig.update_layout(title="Revenue, PAT & EBITDA %", barmode="group", yaxis2=dict(overlaying="y", side="right", showgrid=False, title="Margin %"))
         st.plotly_chart(fig, use_container_width=True)
     with c_r:
         fig2 = go.Figure()
         if "rm_pct_sales" in df.columns:
-            fig2.add_scatter(x=df["period"], y=df["rm_pct_sales"], name="RM % of Sales", mode="lines+markers", line=dict(color="#ef4444", width=2.5))
+            fig2.add_scatter(x=df["period"], y=df["rm_pct_sales"], name="RM % of Sales", mode="lines+markers", line=dict(color="#dc2626", width=2.5))
         if "op_ebitda_cr" in df.columns:
-            fig2.add_bar(x=df["period"], y=df["op_ebitda_cr"], name="Op. EBITDA (₹ Cr)", marker_color="#3b82f6", opacity=0.45)
-        fig2.update_layout(
-            title="Operating EBITDA & RM % Cost Ratio", height=300, margin=dict(l=10, r=10, t=36, b=10),
-            paper_bgcolor="#ffffff", plot_bgcolor="#f8fafc",
-            legend=dict(orientation="h", y=-0.22),
-        )
+            fig2.add_bar(x=df["period"], y=df["op_ebitda_cr"], name="Core EBITDA (₹ Cr)", marker_color="#0284c7", opacity=0.45)
+        style_plotly_fig(fig2, height=300, y_title="₹ Cr / %")
+        fig2.update_layout(title="Core EBITDA & RM % Cost Ratio")
         st.plotly_chart(fig2, use_container_width=True)
 
-    # Clean human-readable table (zero raw snake_case headers, '—' instead of None)
+    # Warning banner for empty all-None periods (moved out of main table!)
+    if not empty_df.empty:
+        miss_p = sorted(empty_df["period"].astype(str).unique().tolist())
+        st.warning(f"**{len(miss_p)} Period(s) Need Re-Extraction (`EMPTY / RETRY`):** " + ", ".join(miss_p))
+
+    # Human-readable table headers + uniform comma / 1-dec / '—'
     col_map = {
         "period": "Period", "doc_type": "Type", "basis": "Basis",
         "revenue_cr": "Revenue (₹ Cr)", "rm_pct_sales": "RM %",
-        "op_ebitda_cr": "Op. EBITDA", "ebitda_margin_pct": "Margin %",
+        "op_ebitda_cr": "Core EBITDA (₹ Cr)", "ebitda_margin_pct": "EBITDA %",
         "other_income_cr": "Other Inc.", "da_cr": "D&A", "finance_cost_cr": "Fin. Cost",
         "pat_cr": "PAT (₹ Cr)", "identity_status": "Check",
     }
     show_cols = [c for c in col_map.keys() if c in df.columns]
-    clean_df = df[show_cols].rename(columns=col_map).fillna("—")
-    st.dataframe(clean_df.iloc[::-1], use_container_width=True, hide_index=True)
-
+    disp = df[show_cols].copy()
+    for c in num_cols:
+        if c in disp.columns:
+            disp[c] = disp[c].apply(lambda v: f"{float(v):,.1f}" if (v is not None and pd.notna(v)) else "—")
+    disp = disp.rename(columns=col_map).fillna("—")
+    st.dataframe(disp.iloc[::-1], use_container_width=True, hide_index=True)
 
 def render_ar_deep_tab_section(company_id: str, api_key: str, model_name: str) -> None:
     """Tab 6: 4-Pass Verbatim Annual Report Deep Engine (5 Sub-Views + Excel/CSV Export)."""
@@ -464,7 +501,7 @@ def render_saved_data_manager() -> None:
     """Tab 9: Searchable View & Remove Saved Data Manager (checkboxes + confirm)."""
     st.markdown("#### View & Remove Saved Data (Full Control)")
     st.caption("Nothing is ever deleted automatically. Filter, tick specific item(s), and confirm to remove them cleanly from SQLite + linked research claims.")
-    docs = [d for d in list_documents() if str(d.get("company_id") or "").upper() == str("ALL" or "").upper()]
+    docs = list_documents()
     if not docs:
         st.info("No documents saved in `solar_memory.db` yet.")
         return
@@ -570,7 +607,7 @@ def render_concall_3mode_panel(company_id: str) -> None:
 
     records = get_concall_deep(company_id)
     if not records:
-        st.caption(f"No v1.9.1 3-pass concall deep records for `{company_id}` yet. Upload/extract a transcript in Tab 5 to populate 15-topic forensics, Deflection %, and Say-Do Diff.")
+        st.caption(f"No v1.9.4 15-topic concall deep records for `{company_id}` yet. Upload/extract a transcript in Tab 5 to populate 15-topic forensics, Deflection %, and Say-Do Diff.")
         return
 
     c_top1, c_top2 = st.columns([3, 1])
@@ -646,7 +683,7 @@ def render_reg33_ir_deep_section(company_id: str) -> None:
     st.markdown("#### Reg 33 Deep Verification & Quarantine Gate")
     r33_rows = get_reg33_deep(company_id)
     if not r33_rows:
-        st.caption(f"No v1.9.1 Reg 33 deep records for `{company_id}` yet.")
+        st.caption(f"No v1.9.4 Reg 33 deep records for `{company_id}` yet.")
     else:
         for row in r33_rows[:3]:
             p = row.get("payload", {})
@@ -669,7 +706,7 @@ def render_reg33_ir_deep_section(company_id: str) -> None:
     st.markdown("#### Investor Presentation Vision & [DROPPED-SLIDE] Alerts")
     ir_rows = get_ir_pres_deep(company_id)
     if not ir_rows:
-        st.caption(f"No v1.9.1 Investor Presentation Vision records for `{company_id}` yet.")
+        st.caption(f"No v1.9.4 Investor Presentation Vision records for `{company_id}` yet.")
     else:
         for row in ir_rows[:2]:
             p = row.get("payload", {})
@@ -751,18 +788,18 @@ def render_peer_comps_strip(companies: list[dict[str, Any]]) -> None:
         cap_row = next((x for x in cap_items if isinstance(x, dict) and str(x.get("id") or x.get("symbol") or "").upper() == cid), {}) if isinstance(cap_items, list) else {}
         rows.append({
             "Company": cid,
-            "Period": latest.get("period", "NR"),
-            "Revenue (₹ Cr)": latest.get("revenue_cr", "NR"),
-            "Gross Margin %": latest.get("gross_margin_pct", "NR"),
-            "Core EBITDA %": latest.get("ebitda_margin_pct", "NR"),
-            "PAT (₹ Cr)": latest.get("pat_cr", "NR"),
-            "DCR %": latest.get("dcr_pct", "NR"),
-            "ASP / Wp": latest.get("asp_wp", "NR"),
-            "DSO": latest.get("dso_days", "NR"),
-            "DIO": latest.get("dio_days", "NR"),
-            "DPO": latest.get("dpo_days", "NR"),
-            "Net Debt / TTM EBITDA": latest.get("net_debt_ebitda", latest.get("de_ratio", "NR")),
-            "Capex / GW": latest.get("capex_per_gw", "NR"),
+            "Period": latest.get("period", "—"),
+            "Revenue (₹ Cr)": latest.get("revenue_cr", "—"),
+            "Gross Margin %": latest.get("gross_margin_pct", "—"),
+            "Core EBITDA %": latest.get("ebitda_margin_pct", "—"),
+            "PAT (₹ Cr)": latest.get("pat_cr", "—"),
+            "DCR %": latest.get("dcr_pct", "—"),
+            "ASP / Wp": latest.get("asp_wp", "—"),
+            "DSO": latest.get("dso_days", "—"),
+            "DIO": latest.get("dio_days", "—"),
+            "DPO": latest.get("dpo_days", "—"),
+            "Net Debt / TTM EBITDA": latest.get("net_debt_ebitda", latest.get("de_ratio", "—")),
+            "Capex / GW": latest.get("capex_per_gw", "—"),
             "Op. GW": cap_row.get("module_gw_operational") or cap_row.get("module_gw") or "NR",
             "Under-Const. GW": cap_row.get("module_gw_under_construction") or cap_row.get("module_pipeline_gw") or "NR",
             "Deflection %": defl,
@@ -832,3 +869,14 @@ def render_deep_extractor_upload_box(
                     st.rerun()
                 except Exception as exc:
                     st.error(f"Deep extraction failed: {exc}")
+
+
+def render_section_header(title: str, subtitle: str = "") -> None:
+    """Unified 3px navy left-bar section header matching the v1.9.4 Brand Header Card."""
+    sub_html = f'<div class="sec-sub">{subtitle}</div>' if subtitle else ""
+    st.markdown(f'<div class="sec-hdr"><div class="sec-title">{title}</div>{sub_html}</div>', unsafe_allow_html=True)
+
+
+def render_empty_state(message: str) -> None:
+    """Calm institutional empty-state card replacing flat blue st.info boxes."""
+    st.markdown(f'<div class="empty-card">{message}</div>', unsafe_allow_html=True)
