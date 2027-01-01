@@ -6894,6 +6894,87 @@
           "new_stance": "Constructive",
           "reason": "Maintained ongoing reporting compliance and regulatory transparency for Q2 FY27 via newspaper publication of financial results.",
           "catalyst_or_risk": "Execution on ongoing expansion and maintaining market share."
+        },
+        {
+          "date": "2027-01-02 01:22 IST",
+          "period": "Q2 FY27",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Delivered record H1 FY27 performance with 45% revenue growth and 47% EBITDA growth, maintaining 35% margins and an 89% cell utilization rate.",
+          "catalyst_or_risk": "Execution and timely commissioning of the 6 GW integrated cell-module facility by Dec 2026 / Mar 2027."
+        },
+        {
+          "date": "2027-01-02 01:23 IST",
+          "period": "Q1 FY27",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Delivered robust 51% YoY revenue growth and 56% EBITDA growth with high 35% EBITDA margins, supported by 83% cell capacity utilization and expanding DCR mix under ALMM-II.",
+          "catalyst_or_risk": "Execution on 6 GW Devanahalli expansion by FY27 and successful navigation of raw material supply chains."
+        },
+        {
+          "date": "2027-01-02 01:23 IST",
+          "period": "FY26",
+          "doc_type": "annual_report",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Delivered stellar FY26 financial performance with 116% revenue growth, 140% EBITDA growth, and 34.3% margins, while successfully completing the IPO, deleveraging the balance sheet to a net cash position (-0.06x), and expanding module capacity to 10.3 GW.",
+          "catalyst_or_risk": "Execution on the 6 GW Devanahalli integrated facility by FY27 and successful navigation of upstream raw material supply chains."
+        },
+        {
+          "date": "2027-01-02 01:23 IST",
+          "period": "Q4 FY26",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Delivered stellar FY26 performance with 116% revenue growth, 140% EBITDA growth, and 34.3% margins, while successfully completing the IPO, deleveraging the balance sheet to a net cash position (-0.06x), and expanding module capacity to 10.3 GW.",
+          "catalyst_or_risk": "Execution on the 6 GW Devanahalli integrated facility by FY28 and successful navigation of upstream raw material supply chains."
+        },
+        {
+          "date": "2027-01-02 01:23 IST",
+          "period": "Q2 FY26",
+          "doc_type": "reg33_result",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Maintained robust operational and financial reporting compliance with strong revenue growth and profitable performance.",
+          "catalyst_or_risk": "Execution of ongoing capital expenditure and timely capacity commissioning."
+        },
+        {
+          "date": "2027-01-02 01:24 IST",
+          "period": "Q2 FY26",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Delivered stellar Q2 FY26 revenue of ₹1,131 Cr (up 181% YoY) and EBITDA of ₹399 Cr at a 35% margin, successfully utilizing IPO proceeds to repay ₹1,621 Cr of debt and de-risk the balance sheet while advancing the 6 GW expansion.",
+          "catalyst_or_risk": "Execution and timely commissioning of the 6 GW integrated cell-module facility by early 2027 and maintenance of stable EBITDA margins amidst shifting technology standards."
+        },
+        {
+          "date": "2027-01-02 01:24 IST",
+          "period": "Q2 FY26",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Delivered robust Q2 FY26 performance with 181% YoY revenue growth and 35% EBITDA margins, supported by 7.8 GW module capacity and a 5.07 GW order book.",
+          "catalyst_or_risk": "Execution on Sulibele 2.5 GW module expansion and Devanahalli 6 GW integrated cell-module facility."
+        },
+        {
+          "date": "2027-01-02 01:24 IST",
+          "period": "Q2 FY26",
+          "doc_type": "reg33_result",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Maintained robust operational and financial reporting compliance with strong revenue growth and profitable performance.",
+          "catalyst_or_risk": "Execution of ongoing capital expenditure and timely capacity commissioning."
+        },
+        {
+          "date": "2027-01-02 01:25 IST",
+          "period": "Q2 FY26",
+          "doc_type": "reg33_result",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Maintained robust operational and financial reporting compliance with strong revenue growth and profitable performance.",
+          "catalyst_or_risk": "Execution of ongoing capital expenditure and timely capacity commissioning."
         }
       ],
       "guidance_ledger": [
@@ -6946,6 +7027,106 @@
           "actual_value": null,
           "status": "OPEN",
           "citation": "[Page 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:22 IST",
+          "period": "Q2 FY27",
+          "metric": "6 GW Integrated Expansion Commissioning",
+          "period_target": "Dec 2026 (Modules) / Mar 2027 (Cells)",
+          "guided_value": "On schedule",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "period": "Q1 FY27",
+          "metric": "6 GW Integrated Expansion Commissioning",
+          "period_target": "Dec 2026 (Modules) / Mar 2027 (Cells)",
+          "guided_value": "On schedule commissioning",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "period": "FY26",
+          "metric": "6 GW Devanahalli Module Line Commissioning",
+          "period_target": "Dec 2026",
+          "guided_value": "Commissioning by end of CY 2026",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "period": "FY26",
+          "metric": "6 GW Devanahalli Cell Line Commissioning",
+          "period_target": "Mar 2027",
+          "guided_value": "Commissioning by end of FY 2026-27",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "period": "FY26",
+          "metric": "Ingot & Wafer Phased Capacity Expansion",
+          "period_target": "FY 2028-29 onwards",
+          "guided_value": "9 GW capacity development",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "period": "Q4 FY26",
+          "metric": "FY28 Target Annual Installed Module Capacity",
+          "period_target": "FY28",
+          "guided_value": "16.3 GW",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 6, 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "period": "Q4 FY26",
+          "metric": "FY28 Target Annual Installed Cell Capacity",
+          "period_target": "FY28",
+          "guided_value": "8.9 GW (6 GW addition)",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 6, 9, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "period": "Q2 FY26",
+          "metric": "FY27 EBITDA Upper Band",
+          "period_target": "FY27",
+          "guided_value": "₹2,400 crore",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 8, 12 of prior Q2 FY27 transcript reference]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "period": "Q2 FY26",
+          "metric": "6 GW Integrated Expansion Commissioning",
+          "period_target": "March/April 2027",
+          "guided_value": "Full ramp-up by end of March 2027",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 4, 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "period": "Q2 FY26",
+          "metric": "Sulibele 2.5 GW Module Capacity Line Operational",
+          "period_target": "FY26",
+          "guided_value": "Operational in FY26",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 8, 13]"
         }
       ],
       "topic_tracker": [
@@ -7355,6 +7536,589 @@
           "summary": "The company published extracts of its standalone and consolidated unaudited financial results for the quarter and half year ended September 30, 2026, in compliance with Regulation 47 of SEBI LODR Regulations.",
           "key_numbers": "H1 FY27 Financial Results Publication",
           "citation": "[Page 1]"
+        },
+        {
+          "logged_at": "2027-01-02 01:22 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "EMMVEE_Q2 FY27_investor_presentation_EMMVEE_Q2_FY27_investor_",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Order book stood at 10.4 GW at the end of Q2 FY27, bolstered by a fresh order inflow of 1.5 GW during the quarter. Customer split remains heavily weighted toward IPPs (53%), followed by C&I (24%) and others (22%).",
+          "key_numbers": "10.4 GW total order book; 1.5 GW Q2 inflow; IPPs 53%, C&I 24%",
+          "citation": "[Page 6, 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:22 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "EMMVEE_Q2 FY27_investor_presentation_EMMVEE_Q2_FY27_investor_",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "HEADLINE",
+          "period_type": "QUARTERLY",
+          "summary": "EBITDA reached ₹5,569 mn for Q2 FY27 representing a 39.4% YoY growth, maintaining a stable and industry-leading EBITDA margin of 35.3% (35% rounded).",
+          "key_numbers": "₹5,569 mn EBITDA; 35.3% EBITDA margin",
+          "citation": "[Page 6, 12]"
+        },
+        {
+          "logged_at": "2027-01-02 01:22 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "EMMVEE_Q2 FY27_investor_presentation_EMMVEE_Q2_FY27_investor_",
+          "category": "6. Seasonality (H1/H2)",
+          "metric_basis": "ACTUAL",
+          "period_type": "H1",
+          "summary": "H1 FY27 revenue reached ₹31,319 mn (+45.1% YoY) and EBITDA hit ₹11,050 mn (+47.4% YoY) with consistent 35% margins, demonstrating sustained momentum from H1 FY26.",
+          "key_numbers": "₹31,319 mn H1 FY27 revenue; ₹11,050 mn H1 FY27 EBITDA",
+          "citation": "[Page 7, 12]"
+        },
+        {
+          "logged_at": "2027-01-02 01:22 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "EMMVEE_Q2 FY27_investor_presentation_EMMVEE_Q2_FY27_investor_",
+          "category": "8. Capex & Funding",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "The 6 GW integrated TOPCon cell and module expansion project cost is estimated at ~₹5,500 crore (hard costs ~₹4,600 crore), funded with ~₹3,300 crore debt. Additionally, a planned 9 GW ingot/wafer backward integration across FY29-FY30 is estimated at ₹5,000-5,500 crore, to be funded largely through internal accruals.",
+          "key_numbers": "₹5,500 crore 6 GW capex (₹3,300 crore debt); ₹5,000-5,500 crore ingot/wafer capex",
+          "citation": "[Page 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:22 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "EMMVEE_Q2 FY27_investor_presentation_EMMVEE_Q2_FY27_investor_",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Current installed capacity stands at 10.3 GW for solar modules and 2.94 GW for solar cells. The ongoing 6 GW integrated expansion will take total capacities to 16.3 GW modules and 8.9 GW cells by early FY28.",
+          "key_numbers": "10.3 GW modules live; 2.94 GW cells live; 16.3 GW module / 8.9 GW cell target",
+          "citation": "[Page 6, 8, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:22 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "EMMVEE_Q2 FY27_investor_presentation_EMMVEE_Q2_FY27_investor_",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Module line for the 6 GW integrated expansion is expected to be commissioned by December 2026, with the cell line following by March 2027.",
+          "key_numbers": "Dec 2026 module commissioning; Mar 2027 cell commissioning",
+          "citation": "[Page 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "EMMVEE_Q1 FY27_investor_presentation_EMMVEE_Q1_FY27_investor_",
+          "category": "Revenue Mix Shift",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Revenue from operations reached ₹15,555 mn in Q1 FY27, up 51% YoY, driven by higher module and cell production volumes and increased internal cell consumption.",
+          "key_numbers": "₹15,555 mn; +51% YoY",
+          "citation": "[Page 6, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "EMMVEE_Q1 FY27_investor_presentation_EMMVEE_Q1_FY27_investor_",
+          "category": "Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "EBITDA expanded 56% YoY to ₹5,481 mn with EBITDA margin expanding to 35%, driven by operating leverage, expense optimization, and increased internal cell consumption.",
+          "key_numbers": "₹5,481 mn; 35% margin",
+          "citation": "[Page 6, 7, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "EMMVEE_Q1 FY27_investor_presentation_EMMVEE_Q1_FY27_investor_",
+          "category": "Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Order book stood at 9.9 GW of modules as of Q1 FY27, bolstered by fresh order inflows of 1,484 MW during the quarter.",
+          "key_numbers": "9.9 GW order book; 1,484 MW inflow",
+          "citation": "[Page 6, 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "EMMVEE_Q1 FY27_investor_presentation_EMMVEE_Q1_FY27_investor_",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Installed capacities remained steady at 10.3 GW for solar modules and 2.94 GW for solar cells, with cell capacity utilization scaling to a record 83% (454 MW production).",
+          "key_numbers": "10.3 GW modules; 2.94 GW cells; 83% cell utilization",
+          "citation": "[Page 7, 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "EMMVEE_Q1 FY27_investor_presentation_EMMVEE_Q1_FY27_investor_",
+          "category": "FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "The 6 GW integrated TOPCon cell and module expansion is progressing on schedule, with the module line expected by Dec 2026 and cell line by Mar 2027.",
+          "key_numbers": "6 GW expansion; Dec 2026 / Mar 2027 commissioning",
+          "citation": "[Page 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "EMMVEE_Q1 FY27_investor_presentation_EMMVEE_Q1_FY27_investor_",
+          "category": "Capex & Funding",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "The 6 GW integrated expansion entails a project cost of ~₹5,500 crore (hard costs ~₹4,600 crore), with ~₹3,300 crore of debt tied up at a sub-8% cost. Also planned is a 9 GW ingot/wafer backward integration facility across FY29-FY30.",
+          "key_numbers": "₹5,500 crore project cost; ₹3,300 crore debt tied up",
+          "citation": "[Page 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "EMMVEE_Q1 FY27_investor_presentation_EMMVEE_Q1_FY27_investor_",
+          "category": "Subsidies & Credits",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "ALMM-II implementation from June 2026 mandates domestic solar cells, expanding the addressable DCR market and supporting margins for ALMM-compliant domestic manufacturers.",
+          "key_numbers": "ALMM-II effective June 2026",
+          "citation": "[Page 8, 16]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "FY26",
+          "doc_id": "EMMVEE_FY26_annual_report_EMMVEE_FY26_annual_repor",
+          "category": "Moat, Edge & Retail",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Emmvee operates an integrated manufacturing platform clustered in Bengaluru with 100% TOPCon module technology, supported by a research partnership with Fraunhofer ISE and Kiwa PVEL reliability credentials.",
+          "key_numbers": "100% TOPCon technology across module capacity; warranty claim rates < 0.016% of revenue; 88% renewable energy usage across operations.",
+          "citation": "[Page 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "FY26",
+          "doc_id": "EMMVEE_FY26_annual_report_EMMVEE_FY26_annual_repor",
+          "category": "Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Order book expanded to 9.4 GW as of March 31, 2026, up from 4.9 GW, supported by 7.74 GW of order inflows during FY26 and a multi-year 4.5 GW TOPCon cell supply agreement extending to 2030.",
+          "key_numbers": "9.4 GW Order Book; 7.74 GW order inflows; 4.5 GW multi-year cell supply contract; Customer breakdown: 40% IPPs, 35% C&I, 25% Others.",
+          "citation": "[Page 9, 15, 28]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "FY26",
+          "doc_id": "EMMVEE_FY26_annual_report_EMMVEE_FY26_annual_repor",
+          "category": "Disclosed Spot Prices",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Domestic solar tariffs remain competitive at approximately INR 2.6-2.8 per unit, driving strong adoption across utility and C&I segments.",
+          "key_numbers": "INR 2.6 - 2.8 per unit solar tariffs",
+          "citation": "[Page 26]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "FY26",
+          "doc_id": "EMMVEE_FY26_annual_report_EMMVEE_FY26_annual_repor",
+          "category": "Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Consolidated EBITDA reached ₹1,73,437 Lakhs (up 140.2% YoY) with an EBITDA margin of 34.34%, driven by operating leverage, higher asset utilization, and increased captive cell consumption.",
+          "key_numbers": "₹1,73,437 Lakhs EBITDA; 34.34% EBITDA margin (vs 30.91% in FY25)",
+          "citation": "[Page 29]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "FY26",
+          "doc_id": "EMMVEE_FY26_annual_report_EMMVEE_FY26_annual_repor",
+          "category": "Subsidies & Credits",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Growth is strongly supported by national policy tailwinds including ALMM, Domestic Content Requirements (DCR), PM Surya Ghar, PM-KUSUM, and the PLI scheme.",
+          "key_numbers": "PM Surya Ghar & PM-KUSUM driving domestic module/cell demand",
+          "citation": "[Page 8, 27]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "FY26",
+          "doc_id": "EMMVEE_FY26_annual_report_EMMVEE_FY26_annual_repor",
+          "category": "Seasonality (H1/H2)",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Production and dispatches scaled progressively through H2 FY26 following the commercialization of new manufacturing lines at Sulibele and ramp-up of cell operations.",
+          "key_numbers": "Module production of 2,999 MW; Cell production of 1,520 MW",
+          "citation": "[Page 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "FY26",
+          "doc_id": "EMMVEE_FY26_annual_report_EMMVEE_FY26_annual_repor",
+          "category": "Revenue Mix Shift",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Consolidated revenue from operations doubled by 116.2% YoY to ₹5,04,988 Lakhs, with solar modules serving as the primary revenue driver and solar cells predominantly utilized captively.",
+          "key_numbers": "₹5,04,988 Lakhs consolidated revenue; ~75% revenue/OB from IPP and C&I customers",
+          "citation": "[Page 5, 29]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "FY26",
+          "doc_id": "EMMVEE_FY26_annual_report_EMMVEE_FY26_annual_repor",
+          "category": "Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Raised ₹2,90,000 Lakhs via IPO (fresh issue ₹2,14,386 Lakhs), utilizing ₹1,62,129 Lakhs to prepay debt. Committed ₹4,50,000–4,80,000 Lakhs for the 6 GW Devanahalli integrated facility, backed by an IREDA loan sanction of ₹3,30,600 Lakhs.",
+          "key_numbers": "₹2,90,000 Lakhs IPO size; ₹1,62,129 Lakhs debt prepaid; ₹3,30,600 Lakhs IREDA term loan sanctioned for Devanahalli",
+          "citation": "[Page 8, 10, 30]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "FY26",
+          "doc_id": "EMMVEE_FY26_annual_report_EMMVEE_FY26_annual_repor",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "As of March 31, 2026, installed module capacity stands at 10.3 GW (Unit I retired May 2025; Sulibele units added) and cell capacity stands at 2.94 GW. Target capacity for FY28 is 16.3 GW modules and 8.94 GW cells, alongside a planned 9 GW ingot/wafer manufacturing entry.",
+          "key_numbers": "10.3 GW Module capacity; 2.94 GW Cell capacity; Target: 16.3 GW modules & 8.94 GW cells by FY28; 9 GW Ingot-Wafer planned",
+          "citation": "[Page 6, 10, 16]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "FY26",
+          "doc_id": "EMMVEE_FY26_annual_report_EMMVEE_FY26_annual_repor",
+          "category": "New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Incremental power demand is increasingly driven by emerging vectors including electric vehicles (30% penetration by 2030), green hydrogen (5 MMT annual target by 2030), and data centres (4,200 MW by 2030).",
+          "key_numbers": "Data centre capacity projected at 4,200 MW by 2030; Green hydrogen target at 5 MMT",
+          "citation": "[Page 13]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "FY26",
+          "doc_id": "EMMVEE_FY26_annual_report_EMMVEE_FY26_annual_repor",
+          "category": "FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management guided that the 6 GW Devanahalli module lines will be commissioned by end of CY 2026, followed by cell lines by end of FY27. Phased 9 GW ingot/wafer expansion is scheduled to commence in FY29.",
+          "key_numbers": "6 GW Devanahalli module line target: Dec 2026; Cell line target: Mar 2027; Total capex program: ~₹5,50,000 Lakhs",
+          "citation": "[Page 10, 30]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "FY26",
+          "doc_id": "EMMVEE_FY26_annual_report_EMMVEE_FY26_annual_repor",
+          "category": "Analyst Q&A Concerns",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Key focus areas for institutional stakeholders include raw material supply chain resilience (especially silver paste optimization), upstream wafer/polysilicon import dependency, and working capital management.",
+          "key_numbers": "Net working capital increased to ₹1,57,501 Lakhs due to scale expansion",
+          "citation": "[Page 9, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "EMMVEE_Q4 FY26_investor_presentation_EMMVEE_Q4_FY26_investor_",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Transitioned 100% of module production to high-efficiency TOPCon technology and maintained strategic research collaboration with Fraunhofer ISE [Page 9, 13, 17].",
+          "key_numbers": "100% TOPCon transition; 10.3 GW module capacity",
+          "citation": "[Page 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "EMMVEE_Q4 FY26_investor_presentation_EMMVEE_Q4_FY26_investor_",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Order book increased from 4.9 GW to 9.4 GW during FY26, including a major 4.5 GW TOPCon cell order from a domestic customer spanning December 2025 to 2030 [Page 9, 35].",
+          "key_numbers": "9.4 GW order book; 1.27 GW order inflow in Q4 FY26; 4.5 GW cell order",
+          "citation": "[Page 6, 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "EMMVEE_Q4 FY26_investor_presentation_EMMVEE_Q4_FY26_investor_",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "FY26 EBITDA reached ₹17,344 mn with an EBITDA margin of 34%, supported by operating leverage, higher production volumes, and improved cell capacity utilization [Page 6, 7].",
+          "key_numbers": "₹17,344 mn EBITDA; 34% EBITDA margin",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "EMMVEE_Q4 FY26_investor_presentation_EMMVEE_Q4_FY26_investor_",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Successfully completed IPO in November 2025 raising ₹2,900 crore (~₹2,144 crore fresh issue proceeds), using ~₹1,621 crore to prepay term loans and secure IREDA term loan sanction of ₹33,060 mn for the Devanahalli expansion [Page 9].",
+          "key_numbers": "₹2,900 cr IPO proceeds; ₹1,621 cr debt prepayment; ₹33,060 mn IREDA loan",
+          "citation": "[Page 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "EMMVEE_Q4 FY26_investor_presentation_EMMVEE_Q4_FY26_investor_",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Aggregate solar module installed capacity reached 10.3 GW (units V & VI commissioned in FY26), and solar cell capacity stands at 2.94 GW [Page 8, 9].",
+          "key_numbers": "10.3 GW modules; 2.94 GW cells",
+          "citation": "[Page 8, 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "EMMVEE_Q4 FY26_investor_presentation_EMMVEE_Q4_FY26_investor_",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Targeting total installed capacity of 16.3 GW for modules and 8.9 GW for cells by FY28 via the 6 GW integrated Devanahalli expansion [Page 6, 9].",
+          "key_numbers": "16.3 GW module target; 8.9 GW cell target by FY28",
+          "citation": "[Page 6, 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_reg33_result_EMMVEE_Q2_FY26_reg33_res",
+          "category": "Headline vs Underlying EBITDA",
+          "metric_basis": "HEADLINE",
+          "period_type": "QUARTERLY",
+          "summary": "Consolidated profit before tax for Q2 FY26 stood at ₹29,166.78 lakhs compared to ₹6,380.25 lakhs in Q2 FY24, while profit after tax was ₹23,786.10 lakhs.",
+          "key_numbers": "PBT: ₹29,166.78 lakhs; PAT: ₹23,786.10 lakhs",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_reg33_result_EMMVEE_Q2_FY26_reg33_res",
+          "category": "Revenue Mix Shift",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Segment revenue is dominated by Photovoltaics modules (PV) at ₹1,30,139.74 lakhs gross before eliminations, alongside Engineering, Procurement and Construction (EPC) Projects and Others.",
+          "key_numbers": "PV Modules revenue: ₹1,30,139.74 lakhs; EPC revenue: ₹1,688.80 lakhs",
+          "citation": "[Page 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_reg33_result_EMMVEE_Q2_FY26_reg33_res",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Consolidated property, plant and equipment stands at ₹1,98,695.02 lakhs with capital work-in-progress of ₹15,618.67 lakhs as at September 30, 2025.",
+          "key_numbers": "PPE: ₹1,98,695.02 lakhs; CWIP: ₹15,618.67 lakhs",
+          "citation": "[Page 7]"
+        },
+        {
+          "logged_at": "2027-01-02 01:23 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_reg33_result_EMMVEE_Q2_FY26_reg33_res",
+          "category": "Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "H1",
+          "summary": "Cash flows from investing activities for the six months ended September 30, 2025 reflect capital expenditures including purchase of property, plant and equipment of ₹33,439.23 lakhs.",
+          "key_numbers": "Capex: ₹33,439.23 lakhs",
+          "citation": "[Page 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_concall_transcript_EMMVEE_Q2_FY26_concall_t",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Emmvee maintains strong customer stickiness with top 10 customers forming 80% to 95% of revenue, underpinned by industry-leading low historical warranty claim rates (<0.008% average over 3 years; <0.0002% last year).",
+          "key_numbers": "Top 10 customers: 80-95% of revenue; Warranty claim rate <0.0002%",
+          "citation": "[Page 6, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_concall_transcript_EMMVEE_Q2_FY26_concall_t",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Confirmed order book stands at over 5 GW providing 12 to 18 months of execution visibility, with ~20% comprised of DCR orders.",
+          "key_numbers": "Order book >5 GW; ~20% DCR",
+          "citation": "[Page 4, 7]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_concall_transcript_EMMVEE_Q2_FY26_concall_t",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Q2 FY26 EBITDA reached ₹399 Cr with a 35% margin, supported by cell integration, product mix, higher utilization, and structural cost efficiencies.",
+          "key_numbers": "EBITDA ₹399 Cr; 35% margin",
+          "citation": "[Page 3, 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_concall_transcript_EMMVEE_Q2_FY26_concall_t",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Long-term debt was reduced by ₹1,621 Cr using IPO proceeds, leaving ~₹100 Cr long-term debt (expected to fall to ₹50-55 Cr by March 2026). IREDA sanctioned a ₹3,306 Cr loan for the 6 GW integrated facility.",
+          "key_numbers": "Debt repaid: ₹1,621 Cr; IREDA loan sanction: ₹3,306 Cr; Capex for 6 GW facility: ₹5,500 Cr",
+          "citation": "[Page 4, 5, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_concall_transcript_EMMVEE_Q2_FY26_concall_t",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Installed manufacturing capacity stands at 7.8 GW for modules and 2.94 GW for TopCon cells (design capacity; M10/G12 format). Sulibele 2.5 GW module facility is fully stabilized.",
+          "key_numbers": "Module capacity: 7.8 GW; Cell capacity: 2.94 GW",
+          "citation": "[Page 4, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_concall_transcript_EMMVEE_Q2_FY26_concall_t",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "The 6 GW greenfield integrated cell and module expansion at ITIR Phase 2 is on schedule, with full ramp-up expected by end of March 2027 / April 2027. Cell utilization is guided to reach 85-90% by fiscal year-end.",
+          "key_numbers": "6 GW expansion operational by March/April 2027; Cell utilization target: 85-90%",
+          "citation": "[Page 4, 7, 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_investor_presentation_EMMVEE_Q2_FY26_investor_",
+          "category": "Revenue Mix Shift",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Revenue grew significantly to ₹11,310 Mn in Q2 FY26, up 181% YoY and 10% QoQ, driven by new capacity additions coming onstream from FY25 onwards.",
+          "key_numbers": "₹11,310 Mn revenue; +181% YoY",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_investor_presentation_EMMVEE_Q2_FY26_investor_",
+          "category": "Headline vs Underlying EBITDA",
+          "metric_basis": "HEADLINE",
+          "period_type": "QUARTERLY",
+          "summary": "EBITDA for Q2 FY26 stood at ₹3,994 Mn with EBITDA margin expanding to 35% compared to 23% in Q2 FY25, supported by higher capacity utilization and internal cell usage.",
+          "key_numbers": "₹3,994 Mn EBITDA; 35% margin",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_investor_presentation_EMMVEE_Q2_FY26_investor_",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Total installed capacity stood at 7,803 MW for solar PV modules and 2,943 MW for solar cells in Q2 FY26, with effective module utilization at 43% and cell utilization at 59%.",
+          "key_numbers": "7,803 MW Modules; 2,943 MW Cells",
+          "citation": "[Page 7]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_investor_presentation_EMMVEE_Q2_FY26_investor_",
+          "category": "Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Order book stood at 5.07 GW (5,071 MW) as of Q2 FY26, providing robust revenue visibility over the next 12-18 months.",
+          "key_numbers": "5.07 GW order book",
+          "citation": "[Page 7]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_investor_presentation_EMMVEE_Q2_FY26_investor_",
+          "category": "Capex & Funding",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Progress is underway on adding a 2.50 GW module production capacity line at Sulibele (operational in FY26) and a 6.00 GW integrated cell and module facility in ITIR Phase-II, Bengaluru backed by an IREDA term loan sanction of ₹33,060 Mn.",
+          "key_numbers": "2.50 GW module addition; 6.00 GW integrated facility; ₹33,060 Mn IREDA loan",
+          "citation": "[Page 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_investor_presentation_EMMVEE_Q2_FY26_investor_",
+          "category": "Moat, Edge & Retail",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Company has fully switched to TOPCon manufacturing, leveraging early-mover advantage and Fraunhofer collaboration, while diversifying its domestic supplier base to 84 vendors.",
+          "key_numbers": "100% TOPCon transition; 84 domestic vendors",
+          "citation": "[Page 8, 14]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_reg33_result_EMMVEE_Q2_FY26_reg33_res",
+          "category": "Headline vs Underlying EBITDA",
+          "metric_basis": "HEADLINE",
+          "period_type": "QUARTERLY",
+          "summary": "Consolidated profit before tax for Q2 FY26 was ₹29,166.78 lakhs, with total expenses of ₹85,772.00 lakhs against total income of ₹1,14,938.78 lakhs.",
+          "key_numbers": "Revenue: ₹1,13,099.57 lakhs; PBT: ₹29,166.78 lakhs; PAT: ₹23,786.10 lakhs",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_reg33_result_EMMVEE_Q2_FY26_reg33_res",
+          "category": "Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "H1",
+          "summary": "Cash flow from investing activities for the six months ended September 30, 2025, reflects purchase of property, plant and equipment including capital work-in-progress and capital advances of ₹33,439.23 lakhs.",
+          "key_numbers": "Capex (PPE + CWIP): ₹33,439.23 lakhs",
+          "citation": "[Page 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:24 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_reg33_result_EMMVEE_Q2_FY26_reg33_res",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Property, plant and equipment stood at ₹1,98,695.02 lakhs and capital work-in-progress at ₹15,618.67 lakhs as at September 30, 2025.",
+          "key_numbers": "PPE: ₹1,98,695.02 lakhs; CWIP: ₹15,618.67 lakhs",
+          "citation": "[Page 7]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_reg33_result_EMMVEE_Q2_FY26_reg33_res",
+          "category": "Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Consolidated profit before tax (PBT) for Q2 FY26 stood at ₹29,166.78 lakhs, driven by strong operational revenue and cost efficiencies, while PAT reached ₹23,786.10 lakhs.",
+          "key_numbers": "Revenue: ₹1,13,099.57 Lakhs; PBT: ₹29,166.78 Lakhs; PAT: ₹23,786.10 Lakhs",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_reg33_result_EMMVEE_Q2_FY26_reg33_res",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Segment results highlight Photovoltaics modules (PV) contributing ₹1,30,139.74 lakhs in gross segment revenue before eliminations for Q2 FY26.",
+          "key_numbers": "PV Segment Revenue: ₹1,30,139.74 Lakhs; EPC Segment Revenue: ₹1,688.80 Lakhs",
+          "citation": "[Page 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "EMMVEE_Q2 FY26_reg33_result_EMMVEE_Q2_FY26_reg33_res",
+          "category": "Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "H1",
+          "summary": "Consolidated cash flow from operating activities for the six months ended September 30, 2025 was ₹12,074.68 lakhs, while net cash used in investing activities stood at ₹10,346.06 lakhs, largely reflecting property, plant and equipment additions.",
+          "key_numbers": "CFO: ₹12,074.68 Lakhs; CFI: ₹(10,346.06) Lakhs; CFF: ₹(18,903.56) Lakhs",
+          "citation": "[Page 8]"
         }
       ],
       "ingested_docs": [
@@ -7427,9 +8191,99 @@
           "ar_pages_filtered": null,
           "scanned_pdf_direct_mode": false,
           "ingested_at_ist": "2027-01-01 13:09 IST"
+        },
+        {
+          "doc_id": "EMMVEE_Q2 FY27_investor_presentation_EMMVEE_Q2_FY27_investor_",
+          "title": "EMMVEE_Q2_FY27_investor_presentation.pdf",
+          "period": "Q2 FY27",
+          "doc_type": "investor_presentation",
+          "pages": 36,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:22 IST"
+        },
+        {
+          "doc_id": "EMMVEE_Q1 FY27_investor_presentation_EMMVEE_Q1_FY27_investor_",
+          "title": "EMMVEE_Q1_FY27_investor_presentation.pdf",
+          "period": "Q1 FY27",
+          "doc_type": "investor_presentation",
+          "pages": 36,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:23 IST"
+        },
+        {
+          "doc_id": "EMMVEE_FY26_annual_report_EMMVEE_FY26_annual_repor",
+          "title": "EMMVEE_FY26_annual_report.pdf",
+          "period": "FY26",
+          "doc_type": "annual_report",
+          "pages": 131,
+          "ar_pages_filtered": 48,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:23 IST"
+        },
+        {
+          "doc_id": "EMMVEE_Q4 FY26_investor_presentation_EMMVEE_Q4_FY26_investor_",
+          "title": "EMMVEE_Q4_FY26_investor_presentation.pdf",
+          "period": "Q4 FY26",
+          "doc_type": "investor_presentation",
+          "pages": 37,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:23 IST"
+        },
+        {
+          "doc_id": "EMMVEE_Q2 FY26_reg33_result_EMMVEE_Q2_FY26_reg33_res",
+          "title": "EMMVEE_Q2_FY26_reg33_result.pdf",
+          "period": "Q2 FY26",
+          "doc_type": "reg33_result",
+          "pages": 16,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": true,
+          "ingested_at_ist": "2027-01-02 01:23 IST"
+        },
+        {
+          "doc_id": "EMMVEE_Q2 FY26_concall_transcript_EMMVEE_Q2_FY26_concall_t",
+          "title": "EMMVEE_Q2_FY26_concall_transcript.pdf",
+          "period": "Q2 FY26",
+          "doc_type": "concall_transcript",
+          "pages": 17,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:24 IST"
+        },
+        {
+          "doc_id": "EMMVEE_Q2 FY26_investor_presentation_EMMVEE_Q2_FY26_investor_",
+          "title": "EMMVEE_Q2_FY26_investor_presentation.pdf",
+          "period": "Q2 FY26",
+          "doc_type": "investor_presentation",
+          "pages": 32,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:24 IST"
+        },
+        {
+          "doc_id": "EMMVEE_Q2 FY26_reg33_result_EMMVEE_Q2_FY26_reg33_res",
+          "title": "EMMVEE_Q2_FY26_reg33_result.pdf",
+          "period": "Q2 FY26",
+          "doc_type": "reg33_result",
+          "pages": 16,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": true,
+          "ingested_at_ist": "2027-01-02 01:24 IST"
+        },
+        {
+          "doc_id": "EMMVEE_Q2 FY26_reg33_result_EMMVEE_Q2_FY26_reg33_res",
+          "title": "EMMVEE_Q2_FY26_reg33_result.pdf",
+          "period": "Q2 FY26",
+          "doc_type": "reg33_result",
+          "pages": 16,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": true,
+          "ingested_at_ist": "2027-01-02 01:25 IST"
         }
       ],
-      "last_updated_ist": "2027-01-01 13:09 IST"
+      "last_updated_ist": "2027-01-02 01:25 IST"
     },
     "VIKRAMSOLR": {
       "company_name": "Vikram Solar Ltd",
@@ -7524,6 +8378,24 @@
           "new_stance": "Constructive",
           "reason": "Q2 FY27 consolidated revenue moderated to ₹1,077.41 Cr and PAT to ₹39.77 Cr, while aggressive backward integration capex continues with CWIP expanding to ₹6,910.40 Cr, funded partly by short-term borrowings of ₹6,317.88 Cr.",
           "catalyst_or_risk": "Timely commissioning of the VSL Green Power cell and ingot-wafer facilities without cost overruns or liquidity strain."
+        },
+        {
+          "date": "2027-01-02 01:25 IST",
+          "period": "Q2 FY27",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Although Q2 FY27 revenue moderated to ₹1,077 Cr and PAT to ₹5.9 Cr due to monsoon seasonality and bought-in cell cost drag, EBITDA per watt expanded 37% QoQ to ₹1.71/Wp, distribution and DCR volumes surged, and backward integration into 9 GW TOPCon cells remains on track for December 2026 first cell out.",
+          "catalyst_or_risk": "Timely commissioning and ramping of the 9 GW TOPCon cell facility by Q4 FY27 to capture captive margins."
+        },
+        {
+          "date": "2027-01-02 01:25 IST",
+          "period": "Q1 FY27",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Although Q1 FY27 EBITDA declined 48% YoY to ₹126 Cr and margins compressed to 8% due to raw material cost pressures, revenue grew 38% YoY to ₹1,563 Cr, module capacity expanded to 15.5 GW with the successful commissioning of the 6 GW Gangaikondan plant, and backward integration into cells and wafers remains firmly on track.",
+          "catalyst_or_risk": "Timely commissioning of the 9 GW TOPCon cell facility in FY27 and stabilization of input costs to restore EBITDA margins."
         }
       ],
       "guidance_ledger": [
@@ -7760,6 +8632,66 @@
           "actual_value": null,
           "status": "OPEN",
           "citation": "[Page 12]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "period": "Q2 FY27",
+          "metric": "Gangaikondan TOPCon Cell First Cell Out",
+          "period_target": "December 2026",
+          "guided_value": "9 GW (Phased through March 2027)",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 5, 12]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "period": "Q2 FY27",
+          "metric": "BESS Assembly Plant COD",
+          "period_target": "Q1 FY28 (June 2027)",
+          "guided_value": "7.5 GWh",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 5, 14]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "period": "Q1 FY27",
+          "metric": "Gangaikondan Module Capacity Commissioning",
+          "period_target": "June 2026 (Q1 FY27)",
+          "guided_value": "6 GW",
+          "actual_value": "Commissioned, first module out in June 2026",
+          "status": "MET",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "period": "Q1 FY27",
+          "metric": "Gangaikondan TOPCon Cell First Cell Out",
+          "period_target": "FY27",
+          "guided_value": "9 GW (Phased)",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 5, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "period": "Q1 FY27",
+          "metric": "Gangaikondan Ingot-Wafer First Wafer Out",
+          "period_target": "FY29",
+          "guided_value": "9 GW",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 5, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "period": "Q1 FY27",
+          "metric": "BESS Capacity Roadmap",
+          "period_target": "FY30",
+          "guided_value": "15 GWh",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 5]"
         }
       ],
       "topic_tracker": [
@@ -8510,6 +9442,193 @@
           "summary": "Trade receivables include ₹527.90 million withheld or recovered by customers for liquidated damages and generation losses, which are under dispute/arbitration.",
           "key_numbers": "₹527.90 million disputed deductions",
           "citation": "[Page 8, 15]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "VIKRAMSOLR_Q2 FY27_investor_presentation_VIKRAMSOLR_Q2_FY27_inves",
+          "category": "Moat, Edge & Retail",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Distribution network scaled rapidly, reaching 500+ districts across 22 states and 2 UTs with 133 distributors and 750+ dealers, driving an 80% QoQ increase in distribution volume to 259 MW (44% of total Q2 volume).",
+          "key_numbers": "259 MW distribution volume (+80% QoQ); 133 distributors; 500+ districts",
+          "citation": "[Page 4, 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "VIKRAMSOLR_Q2 FY27_investor_presentation_VIKRAMSOLR_Q2_FY27_inves",
+          "category": "Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Order book stood at 8.2 GW as of September 30, 2026, after ~1.7 GW of new order additions in Q2, offset by the removal of ~1 GW of US exports due to proposed US Section 232 minimum import price rules ($0.38/W for modules, $0.22/W for cells plus 15% tariff).",
+          "key_numbers": "8.2 GW total order book; ~1.7 GW new orders added in Q2; ~1 GW US export orders removed",
+          "citation": "[Page 4, 8, 22]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "VIKRAMSOLR_Q2 FY27_investor_presentation_VIKRAMSOLR_Q2_FY27_inves",
+          "category": "Disclosed Spot Prices",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Disclosed proposed US minimum import prices impacting export viability: $0.38/W for modules and $0.22/W for cells effective December 2026.",
+          "key_numbers": "$0.38/W for modules; $0.22/W for cells",
+          "citation": "[Page 22]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "VIKRAMSOLR_Q2 FY27_investor_presentation_VIKRAMSOLR_Q2_FY27_inves",
+          "category": "Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Q2 FY27 EBITDA declined 56.9% YoY and 19.7% QoQ to ₹101 Cr (margin 9.4%), reflecting module-only cost base using bought-in cells and lower volumes, while EBITDA per Wp rose 37% QoQ to ₹1.71/Wp due to higher-value product mix.",
+          "key_numbers": "₹101 Cr EBITDA (9.4% margin); ₹1.71/Wp EBITDA per watt (+37% QoQ)",
+          "citation": "[Page 4, 6, 18]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "VIKRAMSOLR_Q2 FY27_investor_presentation_VIKRAMSOLR_Q2_FY27_inves",
+          "category": "Subsidies & Credits",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "PM Surya Ghar achieved 56 lakh installations (~19.6 GW equivalent); PM-KUSUM Component B achieved 91% solarisation with pipeline active in A & C. New VGF scheme approved for 92 GWh storage (30 GWh BESS) alongside a proposed ₹13,000 Cr cell component incentive.",
+          "key_numbers": "56 Lakh PM Surya Ghar installations (~19.6 GW); ₹14,500 Cr VGF scheme for 92 GWh storage",
+          "citation": "[Page 9, 23]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "VIKRAMSOLR_Q2 FY27_investor_presentation_VIKRAMSOLR_Q2_FY27_inves",
+          "category": "Seasonality (H1/H2)",
+          "metric_basis": "ACTUAL",
+          "period_type": "H1",
+          "summary": "H1 FY27 sales volume reached 1,596 MW (+3.1% YoY) and revenue reached ₹2,641 Cr (+17.7% YoY) with EBITDA of ₹227 Cr (8.6% margin), impacted by monsoon seasonality and delayed execution in Q2.",
+          "key_numbers": "1,596 MW H1 volume; ₹2,641 Cr H1 revenue; ₹227 Cr H1 EBITDA (8.6% margin)",
+          "citation": "[Page 4, 18]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "VIKRAMSOLR_Q2 FY27_investor_presentation_VIKRAMSOLR_Q2_FY27_inves",
+          "category": "Revenue Mix Shift",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "DCR volume surged 71% QoQ to 130 MW, expanding to 22% of total Q2 volume (from 7.5% in Q1). Distribution share expanded to 44% of Q2 volume, while IPP share moderated to 37% and EPC to 17%.",
+          "key_numbers": "DCR share: 22% of volume (130 MW); Distribution share: 44% of volume (259 MW)",
+          "citation": "[Page 4, 7, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "VIKRAMSOLR_Q2 FY27_investor_presentation_VIKRAMSOLR_Q2_FY27_inves",
+          "category": "Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Fixed assets increased to ₹2,400 Cr as of H1 FY27 (from ₹1,545 Cr in FY26) driven by aggressive backward integration capex, funded partly through total liabilities of ₹6,292 Cr (shareholder funds at ₹3,200 Cr).",
+          "key_numbers": "₹2,400 Cr fixed assets; ₹6,292 Cr total liabilities; ₹3,200 Cr shareholder funds",
+          "citation": "[Page 19]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "VIKRAMSOLR_Q2 FY27_investor_presentation_VIKRAMSOLR_Q2_FY27_inves",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Operational module capacity stands at 15.5 GW across 4 plants (Oragadam 1.3 GW, Vallam 5 GW, Gangaikondan 6 GW, Falta SEZ 3.2 GW). 9 GW TOPCon cell plant on track for first cell out in Dec 2026 and commercial production in March 2027. BESS assembly plant (7.5 GWh) targeted for commercial operations in Q1 FY28.",
+          "key_numbers": "15.5 GW operational module capacity; 9 GW TOPCon cell plant under execution; 7.5 GWh BESS assembly plant starting Q1 FY28",
+          "citation": "[Page 5, 12, 14, 26]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "VIKRAMSOLR_Q2 FY27_investor_presentation_VIKRAMSOLR_Q2_FY27_inves",
+          "category": "New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Data centre capacity in India projected to grow 3.75x to 6 GW by 2029, driving renewable demand. CEA proposes 4-hour BESS for 10% of solar/wind capacity commissioned after July 2029.",
+          "key_numbers": "6 GW data centre capacity by 2029; CEA mandate for 4-hr BESS for 10% of RE capacity",
+          "citation": "[Page 22, 23]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "VIKRAMSOLR_Q2 FY27_investor_presentation_VIKRAMSOLR_Q2_FY27_inves",
+          "category": "FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "QUARTERLY",
+          "summary": "Management confirmed execution milestones: Gangaikondan 9 GW TOPCon cell plant first cell out in Dec 2026 and commercial production in Mar 2027; 7.5 GWh BESS assembly plant commercial operations in Q1 FY28; 9 GW ingot-wafer facility by FY29-30.",
+          "key_numbers": "Dec 2026 first cell out; Mar 2027 commercial cell production; Q1 FY28 BESS COD",
+          "citation": "[Page 5, 12, 14]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "VIKRAMSOLR_Q2 FY27_investor_presentation_VIKRAMSOLR_Q2_FY27_inves",
+          "category": "Analyst Q&A Concerns",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Key focus areas include margin pressure from bought-in cells prior to internal cell plant commissioning, impact of US Section 232 minimum import prices on exports, and execution timelines for backward integration into ingots, wafers, and BESS.",
+          "key_numbers": "Bought-in cell cost drag; US tariff impact; backward integration execution",
+          "citation": "[Page 5, 8, 22]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "VIKRAMSOLR_Q1 FY27_investor_presentation_VIKRAMSOLR_Q1_FY27_inves",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Total module manufacturing capacity reached 15.5 GW with the successful commissioning and first module output from the 6 GW Gangaikondan plant in June 2026.",
+          "key_numbers": "15.5 GW module capacity; 6 GW Gangaikondan module plant operational",
+          "citation": "[Page 5, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "VIKRAMSOLR_Q1 FY27_investor_presentation_VIKRAMSOLR_Q1_FY27_inves",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Backward integration is advancing with a 9 GW solar cell facility at Gangaikondan slated for first cell out in FY27, and a 9 GW ingot-wafer facility planned for FY29.",
+          "key_numbers": "9 GW cell capacity (FY27 FCO); 9 GW ingot-wafer capacity (FY29 FWO); 15 GWh BESS by FY30",
+          "citation": "[Page 5, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "VIKRAMSOLR_Q1 FY27_investor_presentation_VIKRAMSOLR_Q1_FY27_inves",
+          "category": "Revenue Mix Shift",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Distribution channel accounts for 16.5% revenue share, supported by 119 distributors across 500+ districts in 24 states and 757 dealers.",
+          "key_numbers": "16.5% revenue share; 119 distributors; 757 dealers",
+          "citation": "[Page 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "VIKRAMSOLR_Q1 FY27_investor_presentation_VIKRAMSOLR_Q1_FY27_inves",
+          "category": "Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Order book stands at ~7.9 GW as of June 30, 2026, supported by large accounts (~7.1 GW), mid-market (~0.8 GW), and robust DCR/NDCR tender pipelines.",
+          "key_numbers": "~7.9 GW total order book",
+          "citation": "[Page 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:25 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "VIKRAMSOLR_Q1 FY27_investor_presentation_VIKRAMSOLR_Q1_FY27_inves",
+          "category": "Headline vs Underlying EBITDA",
+          "metric_basis": "HEADLINE",
+          "period_type": "QUARTERLY",
+          "summary": "Q1 FY27 EBITDA declined 48% YoY to ₹126 Cr and EBITDA margin compressed to 8% due to a 63% increase in COGS and higher SG&A expenses, despite 38% revenue growth.",
+          "key_numbers": "₹126 Cr EBITDA; 8% EBITDA margin; ₹1,563 Cr revenue",
+          "citation": "[Page 9, 10]"
         }
       ],
       "ingested_docs": [
@@ -8612,9 +9731,29 @@
           "ar_pages_filtered": null,
           "scanned_pdf_direct_mode": false,
           "ingested_at_ist": "2027-01-01 13:10 IST"
+        },
+        {
+          "doc_id": "VIKRAMSOLR_Q2 FY27_investor_presentation_VIKRAMSOLR_Q2_FY27_inves",
+          "title": "VIKRAMSOLR_Q2_FY27_investor_presentation.pdf",
+          "period": "Q2 FY27",
+          "doc_type": "investor_presentation",
+          "pages": 29,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:25 IST"
+        },
+        {
+          "doc_id": "VIKRAMSOLR_Q1 FY27_investor_presentation_VIKRAMSOLR_Q1_FY27_inves",
+          "title": "VIKRAMSOLR_Q1_FY27_investor_presentation.pdf",
+          "period": "Q1 FY27",
+          "doc_type": "investor_presentation",
+          "pages": 16,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:25 IST"
         }
       ],
-      "last_updated_ist": "2027-01-01 13:10 IST"
+      "last_updated_ist": "2027-01-02 01:25 IST"
     },
     "ALPEXSOLAR": {
       "company_name": "Alpex Solar Ltd",
@@ -19551,6 +20690,511 @@
         }
       ],
       "last_updated_ist": "2027-01-01 18:17 IST"
+    },
+    "ORIANA": {
+      "company_name": "Oriana Power Ltd",
+      "stance": "Constructive",
+      "stance_change_log": [
+        {
+          "date": "2027-01-02 01:26 IST",
+          "period": "Q1 FY27",
+          "doc_type": "reg33_result",
+          "old_stance": "Neutral",
+          "new_stance": "Neutral",
+          "reason": "Corporate action announcement regarding stock split without operational or financial earnings revisions.",
+          "catalyst_or_risk": "Shareholder approval and postal ballot conclusion for equity redenomination."
+        },
+        {
+          "date": "2027-01-02 01:27 IST",
+          "period": "FY26",
+          "doc_type": "annual_report",
+          "old_stance": "Neutral",
+          "new_stance": "Constructive",
+          "reason": "Consolidated revenue grew by 83.7% YoY to ₹1,81,367.23 Lakh and PAT rose 59.1% YoY to ₹25,233.88 Lakh, backed by a CRISIL A-/Stable credit rating upgrade and major execution milestones in solar and BESS.",
+          "catalyst_or_risk": "Execution velocity on the 700+ MW solar pipeline, 1,000+ MWh BESS pipeline, and grid transmission infrastructure readiness."
+        },
+        {
+          "date": "2027-01-02 01:27 IST",
+          "period": "Q4 FY26",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Consolidated revenue grew 84% YoY to over ₹1,814 crore and PAT rose 59% YoY to ~₹250 crore despite severe commodity headwinds and Actis deal deferment. Strong order book of ~₹7,000 crore and clear pivot to BESS and green ammonia preserve medium-term growth thesis.",
+          "catalyst_or_risk": "Execution velocity on the 1 GW Actis monetization across H1/H2 FY27, BESS supply chain cost inflation, and execution of the SECI green ammonia contract."
+        },
+        {
+          "date": "2027-01-02 01:27 IST",
+          "period": "Q4 FY26",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Consolidated revenue grew 84% YoY to ₹1,81,367 Lakhs and PAT rose 59% YoY to ₹25,234 Lakhs. While asset monetization was deferred to Q1 FY27, core execution, BESS pipeline scale-up, and the SECI green ammonia contract reinforce medium-term growth.",
+          "catalyst_or_risk": "Execution velocity on the 1 GW Actis monetization across H1/H2 FY27, BESS supply chain execution, and SECI green ammonia rollout."
+        },
+        {
+          "date": "2027-01-02 01:28 IST",
+          "period": "Q3 FY26",
+          "doc_type": "reg33_result",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Consolidating Oritech Power into a 100% subsidiary and strengthening executive leadership with Mr. Amit Jain supports ongoing strategic integration without altering fundamental earnings thesis.",
+          "catalyst_or_risk": "Execution velocity on subsidiary projects and postal ballot approval for related party transactions."
+        }
+      ],
+      "guidance_ledger": [
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "period": "FY26",
+          "metric": "Solar EPC Capacity (Vision 2030)",
+          "period_target": "2030",
+          "guided_value": "6 GW",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 17]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "period": "FY26",
+          "metric": "Solar IPP Capacity (Vision 2030)",
+          "period_target": "2030",
+          "guided_value": "2.5 GW",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 17]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "period": "FY26",
+          "metric": "BESS Portfolio (Vision 2030)",
+          "period_target": "2030",
+          "guided_value": "20 GWh",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 17]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "period": "Q4 FY26",
+          "metric": "Revenue & PAT CAGR (FY27-FY28)",
+          "period_target": "FY27-FY28",
+          "guided_value": "40% to 50% CAGR (up to 70% if macro conditions stabilize)",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 7, 12]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "period": "Q4 FY26",
+          "metric": "Asset Monetization Pipeline",
+          "period_target": "FY27",
+          "guided_value": "500 MWp",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 18]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "period": "Q4 FY26",
+          "metric": "Solar EPC Capacity (Vision 2030)",
+          "period_target": "2030",
+          "guided_value": "6 GW",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 18]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "period": "Q4 FY26",
+          "metric": "Solar IPP Capacity (Vision 2030)",
+          "period_target": "2030",
+          "guided_value": "2.5 GW",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 18]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "period": "Q4 FY26",
+          "metric": "BESS Portfolio (Vision 2030)",
+          "period_target": "2030",
+          "guided_value": "20 GWh",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 18]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "period": "Q4 FY26",
+          "metric": "BESS Revenue Mix Contribution",
+          "period_target": "FY27",
+          "guided_value": "30% to 40%",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 15, 19]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "period": "Q4 FY26",
+          "metric": "Green Ammonia Production Scale",
+          "period_target": "FY28",
+          "guided_value": "2 Lakhs MTPA",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 15]"
+        }
+      ],
+      "topic_tracker": [
+        {
+          "logged_at": "2027-01-02 01:26 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "ORIANA_Q1 FY27_reg33_result_ORIANA_Q1_FY27_reg33_res",
+          "category": "8. Capex & Funding",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Board approved sub-division of existing equity shares in 1:5 ratio and consequential alteration of Clause V of the Memorandum of Association.",
+          "key_numbers": "Face value change: Rs. 10 to Rs. 2; Authorized capital: Rs. 24.50 Crores",
+          "citation": "[Page 1, 2]"
+        },
+        {
+          "logged_at": "2027-01-02 01:26 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "ORIANA_Q1 FY27_reg33_result_ORIANA_Q1_FY27_reg33_res",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Stock split rationale targets enhancing liquidity of the Company's equity shares and encouraging small investor participation.",
+          "key_numbers": "1:5 split ratio",
+          "citation": "[Page 3]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "FY26",
+          "doc_id": "ORIANA_FY26_annual_report_ORIANA_FY26_annual_repor",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Delivered over 835 MW of cumulative solar projects with 700+ MW under execution and 2,500+ MW in pipeline; BESS portfolio reached 1,000+ MWh under execution with 3,000+ MWh in pipeline.",
+          "key_numbers": "835+ MW solar delivered; 700+ MW execution; 1,000+ MWh BESS execution",
+          "citation": "[Page 42]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "FY26",
+          "doc_id": "ORIANA_FY26_annual_report_ORIANA_FY26_annual_repor",
+          "category": "Revenue Mix Shift",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Consolidated revenue from operations expanded to ₹1,81,367.23 Lakh in FY26 compared to ₹98,716.60 Lakh in FY25, driven by strong EPC execution and expanding clean energy platform contributions.",
+          "key_numbers": "₹1,81,367.23 Lakh consolidated revenue; 83.7% YoY growth",
+          "citation": "[Page 73]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "FY26",
+          "doc_id": "ORIANA_FY26_annual_report_ORIANA_FY26_annual_repor",
+          "category": "Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Consolidated EBITDA for FY26 stood at ₹42,536.70 Lakh (calculated as total income minus operating expenses excluding D&A and finance costs, or matching AR summary totals), representing a 1.73x increase YoY.",
+          "key_numbers": "₹42,536.70 Lakh EBITDA; 13.91% PAT margin",
+          "citation": "[Page 73]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "FY26",
+          "doc_id": "ORIANA_FY26_annual_report_ORIANA_FY26_annual_repor",
+          "category": "Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "CRISIL credit rating upgraded to A-/Stable from BBB+/Stable during the year, reflecting a prudent balance sheet and strong underlying business fundamentals.",
+          "key_numbers": "CRISIL A-/Stable rating upgrade",
+          "citation": "[Page 17]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "FY26",
+          "doc_id": "ORIANA_FY26_annual_report_ORIANA_FY26_annual_repor",
+          "category": "New Demand Vectors",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Signed a 10-year binding Green Ammonia Purchase Agreement (GAPA) with SECI for 60,000 TPA valued at ~₹3,135 crore and identified 1,200+ acres in Madhya Pradesh.",
+          "key_numbers": "60,000 TPA Green Ammonia; ~₹3,135 crore contract value",
+          "citation": "[Page 42]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "FY26",
+          "doc_id": "ORIANA_FY26_annual_report_ORIANA_FY26_annual_repor",
+          "category": "FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Vision 2030 roadmap targets over 6 GW of solar EPC capacity, more than 2.5 GW of IPP assets, 20 GWh of BESS capacity, and 1 MMTPA of e-fuels production capacity.",
+          "key_numbers": "6 GW EPC; 2.5 GW IPP; 20 GWh BESS; 1 MMTPA e-fuels by 2030",
+          "citation": "[Page 21]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "FY26",
+          "doc_id": "ORIANA_FY26_annual_report_ORIANA_FY26_annual_repor",
+          "category": "Subsidies & Credits",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Secured Viability Gap Funding (VGF) worth ~₹150 crore during the financial year.",
+          "key_numbers": "~₹150 crore VGF secured",
+          "citation": "[Page 42]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "ORIANA_Q4 FY26_concall_transcript_ORIANA_Q4_FY26_concall_t",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Oriana is implementing an AI-native workspace layer called 'Zero Desk' across legal, compliance, finance, procurement, and execution to improve operational velocity and reduce dependency on individual personnel.",
+          "key_numbers": "370+ professionals on board",
+          "citation": "[Page 7, 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "ORIANA_Q4 FY26_concall_transcript_ORIANA_Q4_FY26_concall_t",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Unexecuted order book stands at approximately ₹6,800 to ₹7,000 crore, providing robust revenue visibility for FY27 and FY28 execution.",
+          "key_numbers": "₹6,800–₹7,000 crore order book",
+          "citation": "[Page 5, 12]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "ORIANA_Q4 FY26_concall_transcript_ORIANA_Q4_FY26_concall_t",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "HEADLINE",
+          "period_type": "ANNUAL",
+          "summary": "Consolidated FY26 revenue reached ~₹1,814 crore, EBITDA grew over 73% to ~₹425 crore, and PAT increased ~59% to ~₹250 crore, with a PAT margin close to 14%.",
+          "key_numbers": "Revenue >₹1,814 Cr; EBITDA ~₹425 Cr; PAT ~₹250 Cr",
+          "citation": "[Page 3, 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "ORIANA_Q4 FY26_concall_transcript_ORIANA_Q4_FY26_concall_t",
+          "category": "6. Seasonality (H1/H2)",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "The deferred Actis asset monetization deal (238 MWp) is slated to be booked in H1 FY27, making H1 FY27 significantly stronger than H1 FY26.",
+          "key_numbers": "238 MWp Actis asset sale booked in H1 FY27",
+          "citation": "[Page 15]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "ORIANA_Q4 FY26_concall_transcript_ORIANA_Q4_FY26_concall_t",
+          "category": "7. Revenue Mix Shift",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "In FY27, revenue mix is projected at ~60% solar capacity and ~40% BESS. By FY28, solar drops to ~30%, BESS rises to ~60%, and green hydrogen/fuels commence contribution at ~10%.",
+          "key_numbers": "FY27: 60% Solar, 40% BESS; FY28: 30% Solar, 60% BESS, 10% Hydrogen",
+          "citation": "[Page 14]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "ORIANA_Q4 FY26_concall_transcript_ORIANA_Q4_FY26_concall_t",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Net worth stands at ~₹770 crore. Working capital financing utilizes TReDS limits (180 days) and letters of credit (LC), alongside customer advances exceeding ₹200 crore.",
+          "key_numbers": "Net worth ~₹770 Cr; Customer advances >₹200 Cr",
+          "citation": "[Page 16, 18]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "ORIANA_Q4 FY26_concall_transcript_ORIANA_Q4_FY26_concall_t",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Delivered cumulative solar capacity of 835+ MWp, with 700+ MWp under execution, 2,500+ MWp in pipeline, 1,000+ MWh BESS under execution, and ~4,780–4,800 acres of land bank.",
+          "key_numbers": "835+ MWp solar delivered; 700+ MWp solar execution; 1,000+ MWh BESS execution; 4,780 acres land",
+          "citation": "[Page 3, 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "ORIANA_Q4 FY26_concall_transcript_ORIANA_Q4_FY26_concall_t",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Secured a 10-year green ammonia purchase agreement with SECI for 60 KTPA supply to a fertilizer company (~₹3,000 crore project value), with pre-FEED analysis completed and FEED underway.",
+          "key_numbers": "60 KTPA green ammonia; ~₹3,000 Cr project value",
+          "citation": "[Page 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "ORIANA_Q4 FY26_concall_transcript_ORIANA_Q4_FY26_concall_t",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management guided for a 40% to 50% CAGR (up to 70% if market conditions normalize) in revenue and PAT for FY27 and FY28, targeting asset monetization of 500 MWp in FY27.",
+          "key_numbers": "40%–50% CAGR guidance; 500 MWp monetization in FY27",
+          "citation": "[Page 7, 15]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "ORIANA_Q4 FY26_concall_transcript_ORIANA_Q4_FY26_concall_t",
+          "category": "12. Analyst Q&A Concerns",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Analysts questioned valuation multiple contraction, delayed result filings, high employee cost inflation relative to headcount, and shortfall from initial 1 GW capacity and 100% PAT growth targets for FY26.",
+          "key_numbers": "PE multiple down from ~90x to ~17x",
+          "citation": "[Page 16, 19, 20]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "ORIANA_Q4 FY26_investor_presentation_ORIANA_Q4_FY26_investor_",
+          "category": "12. Analyst Q&A Concerns",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Management noted that despite external challenges such as geopolitical uncertainties, global supply chain disruptions, rising commodity and module prices, dollar exchange rate fluctuations, grid infrastructure pressures, and state-level political issues, operational performance remained resilient.",
+          "key_numbers": "Commodity headwinds, module pricing increases, currency volatility",
+          "citation": "[Page 19]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "ORIANA_Q4 FY26_investor_presentation_ORIANA_Q4_FY26_investor_",
+          "category": "7. Revenue Mix Shift",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "The BESS division has started contributing to the revenue mix and is expected to become a key growth engine, contributing nearly 30-40% of overall revenues by FY27.",
+          "key_numbers": "30-40% revenue mix from BESS by FY27",
+          "citation": "[Page 15, 19]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "ORIANA_Q4 FY26_investor_presentation_ORIANA_Q4_FY26_investor_",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Oriana secured a 10-year binding Green Ammonia Purchase Agreement (GAPA) with SECI for 60,000 tonnes per annum (TPA) valued at approximately ₹3,135 crore.",
+          "key_numbers": "60,000 MTPA; ~₹3,135 crore contract value",
+          "citation": "[Page 3, 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "ORIANA_Q4 FY26_investor_presentation_ORIANA_Q4_FY26_investor_",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "BESS portfolio expanded significantly with 1,000+ MWh under execution and 3,000+ MWh in pipeline, alongside BESPA agreements signed with PSU and state utilities (Rajasthan, Tamil Nadu, Karnataka).",
+          "key_numbers": "1,000+ MWh under execution, 3,000+ MWh pipeline",
+          "citation": "[Page 3, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "ORIANA_Q4 FY26_investor_presentation_ORIANA_Q4_FY26_investor_",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "CRISIL upgraded Oriana's credit rating from BBB/Stable to A-/Stable, enhancing access to quasi-equity funding and institutional capital.",
+          "key_numbers": "Rating upgraded to A-/Stable",
+          "citation": "[Page 3, 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:27 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "ORIANA_Q4 FY26_investor_presentation_ORIANA_Q4_FY26_investor_",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Planned monetization of ~238 MW of operational solar assets to Helioact Power India 1 Pvt. Ltd. (Actis group entity) at ~USD 108 million enterprise value was deferred from FY26 to Q1 FY27 due to regulatory delays.",
+          "key_numbers": "~238 MW; ~USD 108 million enterprise value",
+          "citation": "[Page 13, 19]"
+        },
+        {
+          "logged_at": "2027-01-02 01:28 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "ORIANA_Q3 FY26_reg33_result_ORIANA_Q3_FY26_reg33_res",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "The Company approved an investment of ₹50,000 (Rupees Fifty Thousand only) to acquire 5,000 equity shares of face value ₹10 each in Oritech Power Private Limited, making it a subsidiary.",
+          "key_numbers": "₹50,000 total cash consideration for 5,000 shares (50% stake acquisition)",
+          "citation": "[Page 1, 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:28 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "ORIANA_Q3 FY26_reg33_result_ORIANA_Q3_FY26_reg33_res",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Appointment of seasoned commercial and strategic leader Mr. Amit Jain as President and Senior Management Personnel (SMP) to bolster procurement, supply chain optimization, and large-scale execution.",
+          "key_numbers": "20+ years of experience across cement, metals, and power sectors",
+          "citation": "[Page 1, 2]"
+        }
+      ],
+      "ingested_docs": [
+        {
+          "doc_id": "ORIANA_Q1 FY27_reg33_result_ORIANA_Q1_FY27_reg33_res",
+          "title": "ORIANA_Q1_FY27_reg33_result.pdf",
+          "period": "Q1 FY27",
+          "doc_type": "reg33_result",
+          "pages": 3,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": true,
+          "ingested_at_ist": "2027-01-02 01:26 IST"
+        },
+        {
+          "doc_id": "ORIANA_FY26_annual_report_ORIANA_FY26_annual_repor",
+          "title": "ORIANA_FY26_annual_report.pdf",
+          "period": "FY26",
+          "doc_type": "annual_report",
+          "pages": 219,
+          "ar_pages_filtered": 48,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:27 IST"
+        },
+        {
+          "doc_id": "ORIANA_Q4 FY26_concall_transcript_ORIANA_Q4_FY26_concall_t",
+          "title": "ORIANA_Q4_FY26_concall_transcript.pdf",
+          "period": "Q4 FY26",
+          "doc_type": "concall_transcript",
+          "pages": 21,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:27 IST"
+        },
+        {
+          "doc_id": "ORIANA_Q4 FY26_investor_presentation_ORIANA_Q4_FY26_investor_",
+          "title": "ORIANA_Q4_FY26_investor_presentation.pdf",
+          "period": "Q4 FY26",
+          "doc_type": "investor_presentation",
+          "pages": 26,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:27 IST"
+        },
+        {
+          "doc_id": "ORIANA_Q3 FY26_reg33_result_ORIANA_Q3_FY26_reg33_res",
+          "title": "ORIANA_Q3_FY26_reg33_result.pdf",
+          "period": "Q3 FY26",
+          "doc_type": "reg33_result",
+          "pages": 6,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": true,
+          "ingested_at_ist": "2027-01-02 01:28 IST"
+        }
+      ],
+      "last_updated_ist": "2027-01-02 01:28 IST"
     }
   },
   "stance_change_log": [],
