@@ -939,6 +939,18 @@ def render_post_ipo_filing_matrix(company_id: str, prices_db: dict[str, Any], as
         per = normalize_period_label(d.get("period"))
         dt = str(d.get("doc_type") or "").lower()
         have[(per, dt)] = True
+    try:
+        from memory_store import list_ar_deep, get_ir_pres_deep
+        for ar_r in list_ar_deep(company_id):
+            ap = normalize_period_label(ar_r.get("fy") or ar_r.get("period"))
+            if ap:
+                have[(ap, "annual_report")] = True
+        for ir_r in get_ir_pres_deep(company_id):
+            ip = normalize_period_label(ir_r.get("period"))
+            if ip:
+                have[(ip, "investor_presentation")] = True
+    except Exception:
+        pass
 
     quarters = []
     for fy in range(as_of_fy, max(start_fy, 23) - 1, -1):

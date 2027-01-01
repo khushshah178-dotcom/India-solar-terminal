@@ -1301,13 +1301,20 @@ def ensure_v191_schema() -> None:
     """Create v1.9.1 deep extraction tables and add lineage columns safely."""
     conn = get_conn()
     try:
-        cols = {row[1] for row in conn.execute("PRAGMA table_info(documents)").fetchall()}
-        if "is_latest" not in cols:
-            conn.execute("ALTER TABLE documents ADD COLUMN is_latest INTEGER DEFAULT 1")
-        if "filing_date_time" not in cols:
-            conn.execute("ALTER TABLE documents ADD COLUMN filing_date_time TEXT DEFAULT ''")
-        if "priority_rank" not in cols:
-            conn.execute("ALTER TABLE documents ADD COLUMN priority_rank INTEGER DEFAULT 4")
+        try:
+            cols = {row[1] for row in conn.execute("PRAGMA table_info(documents)").fetchall()}
+        except sqlite3.DatabaseError:
+            cols = set()
+        for col_name, col_ddl in (
+            ("is_latest", "ALTER TABLE documents ADD COLUMN is_latest INTEGER DEFAULT 1"),
+            ("filing_date_time", "ALTER TABLE documents ADD COLUMN filing_date_time TEXT DEFAULT ''"),
+            ("priority_rank", "ALTER TABLE documents ADD COLUMN priority_rank INTEGER DEFAULT 4"),
+        ):
+            if col_name not in cols:
+                try:
+                    conn.execute(col_ddl)
+                except sqlite3.DatabaseError:
+                    pass
 
         conn.execute("""
             CREATE TABLE IF NOT EXISTS reg33_deep (
@@ -1421,7 +1428,10 @@ def save_concall_deep(
 
 
 def get_concall_deep(company_id: str) -> list[dict[str, Any]]:
-    ensure_v191_schema()
+    try:
+        ensure_v191_schema()
+    except sqlite3.DatabaseError:
+        return []
     conn = get_conn()
     try:
         rows = conn.execute(
