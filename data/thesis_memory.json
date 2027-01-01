@@ -319,6 +319,69 @@
           "new_stance": "Constructive",
           "reason": "Waaree delivered solid H1 FY25 financial performance with revenue of INR 71,598.76 Mn and EBITDA of INR 12,539.26 Mn (+14.7% YoY), supported by a robust order book of ~20 GW and aggressive execution of backward integration into cells and US manufacturing.",
           "catalyst_or_risk": "Execution speed of the 5.4 GW cell plant, Odisha 6 GW integrated facility, and navigation of US trade/tariff policies."
+        },
+        {
+          "date": "2027-01-02 01:41 IST",
+          "period": "Q3 FY25",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Waaree demonstrated robust financial health with 9M FY25 revenue at ₹10,705 Cr, an expanded EBITDA margin of 19.3%, and pristine liquidity (₹15,300 Cr available funds) backing its multi-vertical expansion into cells, BESS, and green hydrogen.",
+          "catalyst_or_risk": "Execution speed of the 6 GW integrated ingot-to-module facility and timely commissioning of BESS and electrolyzer gigafactories by FY27."
+        },
+        {
+          "date": "2027-01-02 01:42 IST",
+          "period": "Q4 FY25",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Waaree delivered record FY25 financial performance with revenue of ₹14,846 Cr and EBITDA of ₹3,123 Cr (+72.6% YoY), underpinned by the successful commercialization of its 5.4 GW cell plant and US manufacturing facility, while guiding for robust FY26 EBITDA of ₹5,500-6,000 Cr.",
+          "catalyst_or_risk": "Execution of backward integration into 6 GW ingots/wafers and 3.5 GWh BESS by FY27 alongside US tariff navigation."
+        },
+        {
+          "date": "2027-01-02 01:42 IST",
+          "period": "Q1 FY26",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Waaree delivered record Q1 FY26 financial results with revenue of ₹4,597 Cr (+31.5% YoY) and EBITDA of ₹1,169 Cr (+83% YoY), driven by a robust 25.4% EBITDA margin and 2.3 GW module production.",
+          "catalyst_or_risk": "Successful execution of expanded 10 GW cell/wafer/module integration projects by FY27 and navigation of US trade/tariff policies."
+        },
+        {
+          "date": "2027-01-02 01:42 IST",
+          "period": "Q2 FY26",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Waaree delivered record Q2 FY26 financial results with revenue of ₹6,227 Cr (+70% YoY) and EBITDA of ₹1,567 Cr (+155% YoY), maintaining a healthy 25.17% EBITDA margin, fully operational 5.4 GW cell capacity, and reaffirming FY26 EBITDA guidance of ₹5,500-6,000 Cr.",
+          "catalyst_or_risk": "Execution of expanded BESS (20 GWh) and ingots/wafers capacity alongside navigation of US trade/CBP probes."
+        },
+        {
+          "date": "2027-01-02 01:43 IST",
+          "period": "Q3 FY26",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Waaree delivered record Q3 FY26 financial performance with revenue surging 118.8% YoY to ₹7,565 Cr and Operating EBITDA jumping 167.2% YoY to ₹1,928 Cr at a 25.5% margin, supported by robust order intake and on-track execution across backward integration and new energy verticals.",
+          "catalyst_or_risk": "Execution of backward integration into ingots/wafers, BESS gigafactory timelines, and stability of international export demand."
+        },
+        {
+          "date": "2027-01-02 01:43 IST",
+          "period": "Q4 FY26",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Waaree delivered stellar FY26 performance with revenue of ₹26,537 Cr and operating EBITDA of ₹5,909 Cr, while outlining a comprehensive ₹31,500 Cr capex roadmap ('Waaree 2.0') to expand into BESS, green hydrogen, inverters, and glass.",
+          "catalyst_or_risk": "Execution of the multi-vertical expansion strategy and timely commissioning of BESS and cell/wafer gigafactories."
+        },
+        {
+          "date": "2027-01-02 01:44 IST",
+          "period": "Q2 FY27",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Waaree delivered robust H1 FY27 revenue (+47.3% YoY to ₹15,450 Cr) and Operating EBITDA of ₹2,775.1 Cr, anchored by an extraordinary 252% YoY retail surge and pristine net cash balance sheet of ₹3,224 Cr, offsetting near-term US export headwinds.",
+          "catalyst_or_risk": "Successful execution of the 10 GW cell and ingot-wafer integration, BESS ramp-up, and navigation of US Section 232 trade headwinds."
         }
       ],
       "guidance_ledger": [
@@ -483,9 +546,10 @@
           "metric": "FY26 Operating EBITDA",
           "period_target": "FY26",
           "guided_value": "₹5,500 Cr to ₹6,000 Cr (Management noted expected overachievement)",
-          "actual_value": "9M FY26 Operating EBITDA: ₹4,331.88 Cr",
-          "status": "OPEN",
-          "citation": "[Page 5, 21, 22]"
+          "actual_value": "Total EBITDA: ₹6,617 Cr Reported / Operating EBITDA: ₹5,909 Cr",
+          "status": "BEAT",
+          "citation": "[Page 5, 21, 22]",
+          "resolution_note": "Reported total EBITDA reached ₹6,617 Cr, surpassing the guided range of ₹5,500-6,000 Cr [Q4 FY26 | Page 3, 8]."
         },
         {
           "logged_at": "2027-01-02 01:18 IST",
@@ -493,9 +557,10 @@
           "metric": "FY26 EBITDA",
           "period_target": "FY26",
           "guided_value": "₹5,500 Cr to ₹6,000 Cr",
-          "actual_value": null,
-          "status": "OPEN",
-          "citation": "[Page 21]"
+          "actual_value": "Total EBITDA: ₹6,617 Cr Reported / Operating EBITDA: ₹5,909 Cr",
+          "status": "BEAT",
+          "citation": "[Page 21]",
+          "resolution_note": "Reported total EBITDA reached ₹6,617 Cr, surpassing the guided range of ₹5,500-6,000 Cr [Q4 FY26 | Page 3, 8]."
         },
         {
           "logged_at": "2027-01-02 01:19 IST",
@@ -503,9 +568,10 @@
           "metric": "FY26 EBITDA",
           "period_target": "FY26",
           "guided_value": "₹5,500 Cr to ₹6,000 Cr",
-          "actual_value": null,
-          "status": "OPEN",
-          "citation": "[Page 16]"
+          "actual_value": "Total EBITDA: ₹6,617 Cr Reported / Operating EBITDA: ₹5,909 Cr",
+          "status": "BEAT",
+          "citation": "[Page 16]",
+          "resolution_note": "Reported total EBITDA reached ₹6,617 Cr, surpassing the guided range of ₹5,500-6,000 Cr [Q4 FY26 | Page 3, 8]."
         },
         {
           "logged_at": "2027-01-02 01:19 IST",
@@ -513,9 +579,10 @@
           "metric": "FY26 EBITDA",
           "period_target": "FY26",
           "guided_value": "₹5,500 Cr to ₹6,000 Cr",
-          "actual_value": null,
-          "status": "OPEN",
-          "citation": "[Page 15]"
+          "actual_value": "Total EBITDA: ₹6,617 Cr Reported / Operating EBITDA: ₹5,909 Cr",
+          "status": "BEAT",
+          "citation": "[Page 15]",
+          "resolution_note": "Reported total EBITDA reached ₹6,617 Cr, surpassing the guided range of ₹5,500-6,000 Cr [Q4 FY26 | Page 3, 8]."
         },
         {
           "logged_at": "2027-01-02 01:19 IST",
@@ -523,9 +590,10 @@
           "metric": "FY26 EBITDA",
           "period_target": "FY26",
           "guided_value": "INR 5,500 Cr to INR 6,000 Cr",
-          "actual_value": null,
-          "status": "OPEN",
-          "citation": "[Prior Memory / Q4 FY25]"
+          "actual_value": "Total EBITDA: ₹6,617 Cr Reported / Operating EBITDA: ₹5,909 Cr",
+          "status": "BEAT",
+          "citation": "[Prior Memory / Q4 FY25]",
+          "resolution_note": "Reported total EBITDA reached ₹6,617 Cr, surpassing the guided range of ₹5,500-6,000 Cr [Q4 FY26 | Page 3, 8]."
         },
         {
           "logged_at": "2027-01-02 01:20 IST",
@@ -543,9 +611,10 @@
           "metric": "FY26 EBITDA",
           "period_target": "FY26",
           "guided_value": "₹5,500 Cr to ₹6,000 Cr",
-          "actual_value": null,
-          "status": "OPEN",
-          "citation": "[Page 16]"
+          "actual_value": "Total EBITDA: ₹6,617 Cr Reported / Operating EBITDA: ₹5,909 Cr",
+          "status": "BEAT",
+          "citation": "[Page 16]",
+          "resolution_note": "Reported total EBITDA reached ₹6,617 Cr, surpassing the guided range of ₹5,500-6,000 Cr [Q4 FY26 | Page 3, 8]."
         },
         {
           "logged_at": "2027-01-02 01:20 IST",
@@ -566,6 +635,80 @@
           "actual_value": null,
           "status": "OPEN",
           "citation": "[Page 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:41 IST",
+          "period": "Q3 FY25",
+          "metric": "FY26 Revenue / EBITDA",
+          "period_target": "FY26",
+          "guided_value": "Not explicitly guided; focus on volume growth and capacity ramp-ups",
+          "actual_value": "FY26 Revenue: INR 26,537 Cr; Operating EBITDA: INR 5,909 Cr",
+          "status": "MET",
+          "citation": "[Page 20]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "period": "Q4 FY25",
+          "metric": "FY26 EBITDA",
+          "period_target": "FY26",
+          "guided_value": "₹5,500 Cr to ₹6,000 Cr",
+          "actual_value": "Total EBITDA: ₹6,617 Cr Reported / Operating EBITDA: ₹5,909 Cr",
+          "status": "BEAT",
+          "citation": "[Page 13]",
+          "resolution_note": "Reported total EBITDA reached ₹6,617 Cr, surpassing the guided range of ₹5,500-6,000 Cr [Q4 FY26 | Page 3, 8]."
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "period": "Q1 FY26",
+          "metric": "FY26 EBITDA",
+          "period_target": "FY26",
+          "guided_value": "₹5,500 Cr to ₹6,000 Cr",
+          "actual_value": "FY26 Operating EBITDA: ₹5,909 Cr (Total EBITDA: ₹6,617 Cr)",
+          "status": "BEAT",
+          "citation": "[Page 16]",
+          "resolution_note": "Guided range of ₹5,500 Cr to ₹6,000 Cr was exceeded by reported Operating EBITDA of ₹5,909 Cr and Total EBITDA of ₹6,617 Cr [Q4 FY26 | Page 3, 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "period": "Q2 FY26",
+          "metric": "FY26 EBITDA",
+          "period_target": "FY26",
+          "guided_value": "₹5,500 Cr to ₹6,000 Cr",
+          "actual_value": "FY26 Operating EBITDA: ₹5,909 Cr (Total EBITDA: ₹6,617 Cr)",
+          "status": "BEAT",
+          "citation": "[Page 21]",
+          "resolution_note": "Guided range of ₹5,500 Cr to ₹6,000 Cr was beaten by reported Operating EBITDA of ₹5,909 Cr and Total EBITDA of ₹6,617 Cr [Q4 FY26 | Page 3, 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "period": "Q3 FY26",
+          "metric": "FY26 Operating EBITDA",
+          "period_target": "FY26",
+          "guided_value": "₹5,500 Cr to ₹6,000 Cr (Management noted expected overachievement)",
+          "actual_value": "FY26 Operating EBITDA: ₹5,909 Cr (Total EBITDA: ₹6,617 Cr)",
+          "status": "BEAT",
+          "citation": "[Page 21, 22]",
+          "resolution_note": "Management's expectation of overachievement against the ₹5,500 Cr to ₹6,000 Cr guidance was confirmed with a final FY26 Operating EBITDA of ₹5,909 Cr and Total EBITDA of ₹6,617 Cr [Q4 FY26 | Page 3, 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "period": "Q4 FY26",
+          "metric": "Revenue Target",
+          "period_target": "Next 5 Years",
+          "guided_value": "₹1,00,000 Cr",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 84]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "period": "Q2 FY27",
+          "metric": "FY27 Operating EBITDA",
+          "period_target": "FY27",
+          "guided_value": "₹7,000 Cr to ₹7,700 Cr",
+          "actual_value": "H1 Operating EBITDA: ₹2,775.1 Cr",
+          "status": "OPEN",
+          "citation": "[Page 4, 9]"
         }
       ],
       "topic_tracker": [
@@ -2933,6 +3076,578 @@
           "summary": "Cash flow used in investing activities for H1 FY25 stood at INR -14,860.85 Mn, reflecting heavy capital expenditure towards capacity expansions, while operating cash flows turned robust at INR 14,931.64 Mn.",
           "key_numbers": "H1 FY25 Capex/Investing outflow: INR -14,860.85 Mn; CFO: INR 14,931.64 Mn",
           "citation": "[Page 15]"
+        },
+        {
+          "logged_at": "2027-01-02 01:41 IST",
+          "quarter": "Q3 FY25",
+          "doc_id": "WAAREEENER_Q3 FY25_investor_presentation_WAAREEENER_Q3_FY25_inves",
+          "category": "Moat, Edge & Retail",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Waaree solidified its position as India's largest solar module manufacturer with ~15 GW of capacity (~3x nearest competitor), backed by a massive retail network comprising 1,000+ Authorized Sales Points (ASPs), 400+ franchisees across 28 states, and digital platform 'Waaree Experts'. [Page 11, 12]",
+          "key_numbers": "~15 GW module capacity; 1,000+ ASPs; 400+ franchisees",
+          "citation": "[Page 11, 12]"
+        },
+        {
+          "logged_at": "2027-01-02 01:41 IST",
+          "quarter": "Q3 FY25",
+          "doc_id": "WAAREEENER_Q3 FY25_investor_presentation_WAAREEENER_Q3_FY25_inves",
+          "category": "Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Total order book stands at 26.5 GW (valued at ~₹50,000 Cr), maintaining a balanced geographic mix of 54% overseas and 46% domestic (including retail, EPC, and enterprise). [Page 12]",
+          "key_numbers": "26.5 GW total order book; ~₹50,000 Cr value; 54% overseas / 46% domestic split",
+          "citation": "[Page 12]"
+        },
+        {
+          "logged_at": "2027-01-02 01:41 IST",
+          "quarter": "Q3 FY25",
+          "doc_id": "WAAREEENER_Q3 FY25_investor_presentation_WAAREEENER_Q3_FY25_inves",
+          "category": "Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Demonstrated robust financial discipline and margin profile, with 9M FY25 EBITDA margin at 19.3% (up from 15.6% in FY24) and PAT margin reaching 12% (up from 11% in FY24). [Page 19]",
+          "key_numbers": "9M FY25 EBITDA margin: 19.3%; PAT margin: 12%",
+          "citation": "[Page 19]"
+        },
+        {
+          "logged_at": "2027-01-02 01:41 IST",
+          "quarter": "Q3 FY25",
+          "doc_id": "WAAREEENER_Q3 FY25_investor_presentation_WAAREEENER_Q3_FY25_inves",
+          "category": "Subsidies & Credits",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Benefiting from government policy frameworks including ALMM, Basic Customs Duty, DCR, and PLI awards for solar modules, cells, ingot-wafers, green hydrogen (90kT), and electrolyzers (300 MW). [Page 9, 20]",
+          "key_numbers": "PLI awards for 300 MW electrolyzers and 90kT green hydrogen",
+          "citation": "[Page 9, 20]"
+        },
+        {
+          "logged_at": "2027-01-02 01:41 IST",
+          "quarter": "Q3 FY25",
+          "doc_id": "WAAREEENER_Q3 FY25_investor_presentation_WAAREEENER_Q3_FY25_inves",
+          "category": "Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Total available funds stand at ₹15,300 Cr (comprising ₹7,900 Cr cash and cash equivalents plus ₹7,400 Cr available term credit facilities). Total committed capex is ₹12,500 Cr, which includes ₹9,100 Cr for the 6 GW ingot-module integrated facility and ₹3,400 Cr for adjacent businesses. [Page 20]",
+          "key_numbers": "Available funds: ₹15,300 Cr; Committed capex: ₹12,500 Cr (₹9,100 Cr for 6 GW integrated facility + ₹3,400 Cr adjacent businesses)",
+          "citation": "[Page 20]"
+        },
+        {
+          "logged_at": "2027-01-02 01:41 IST",
+          "quarter": "Q3 FY25",
+          "doc_id": "WAAREEENER_Q3 FY25_investor_presentation_WAAREEENER_Q3_FY25_inves",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Current manufacturing capacity includes ~15 GW of modules (13.3 GW in India + 1.6 GW in USA via Indosolar/USA facilities), 5.4 GW of cells (trial production initiated, 1.4 GW commercialized), and targeted scaling to 21 GW modules, 11.4 GW cells, and 6 GW ingot-wafers by FY27. [Page 5, 21]",
+          "key_numbers": "~15 GW module capacity; 5.4 GW cell capacity; FY27 targets: 21 GW modules, 11.4 GW cells, 6 GW ingots/wafers",
+          "citation": "[Page 5, 21]"
+        },
+        {
+          "logged_at": "2027-01-02 01:41 IST",
+          "quarter": "Q3 FY25",
+          "doc_id": "WAAREEENER_Q3 FY25_investor_presentation_WAAREEENER_Q3_FY25_inves",
+          "category": "New Demand Vectors",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Expanding rapidly into new energy verticals: BESS (3.5 GWh plant planned by Q2 FY27, investment up to ₹2,073 Cr), Green Hydrogen/Electrolyzers (300 MW plant planned by Q2 FY27, investment up to ₹551 Cr), Inverters (300k units/3 GW per annum by Q4 FY26, investment up to ₹130 Cr), and Renewable Power Infrastructure/Generation (acquired EGPIPL for ₹792 Cr, won RUMSL 170 MW project). [Page 20, 22]",
+          "key_numbers": "BESS: 3.5 GWh (₹2,073 Cr); Electrolyzers: 300 MW (₹551 Cr); Inverters: 3 GW (₹130 Cr); EGPIPL acquisition: ₹792 Cr",
+          "citation": "[Page 20, 22]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREEENER_Q4 FY25_investor_presentation_WAAREEENER_Q4_FY25_inves",
+          "category": "Moat, Edge & Retail",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Achieved EcoVadis Gold Medal Sustainability Rating (97th percentile, 79/100) and became the first Indian solar panel manufacturer to receive Environmental Product Declarations (EPDs) certification.",
+          "key_numbers": "97th percentile EcoVadis score; 38 quarters as BNEF Tier-1 PV Module Maker",
+          "citation": "[Page 4, 6, 7]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREEENER_Q4 FY25_investor_presentation_WAAREEENER_Q4_FY25_inves",
+          "category": "Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Order book stands at ~₹47,000 Cr as of FY26 Q1 beginning, with 43% India and 57% Overseas exposure, compared to ₹50,000+ Cr (46% India, 54% Overseas) at FY25 Q4 beginning.",
+          "key_numbers": "~₹47,000 Cr order book; ~25 GW order book volume",
+          "citation": "[Page 4, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREEENER_Q4 FY25_investor_presentation_WAAREEENER_Q4_FY25_inves",
+          "category": "Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Q4 FY25 EBITDA reached ₹1,059.57 Cr (margin 25.59%), up 116.27% YoY from ₹489.94 Cr (margin 16.29%) in Q4 FY24.",
+          "key_numbers": "Q4 FY25 EBITDA ₹1,059.57 Cr; 25.59% margin",
+          "citation": "[Page 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREEENER_Q4 FY25_investor_presentation_WAAREEENER_Q4_FY25_inves",
+          "category": "Subsidies & Credits",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Awarded PLI for a 300 MW Electrolyser Manufacturing Facility to be operational by FY27; progressing on PLI-backed backward integration.",
+          "key_numbers": "300 MW Electrolyser PLI",
+          "citation": "[Page 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREEENER_Q4 FY25_investor_presentation_WAAREEENER_Q4_FY25_inves",
+          "category": "Revenue Mix Shift",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "FY25 consolidated revenue from operations reached ₹14,444.50 Cr, up from ₹11,397.61 Cr in FY24, with total income at ₹14,846.06 Cr.",
+          "key_numbers": "FY25 Revenue ₹14,444.50 Cr; Total Income ₹14,846.06 Cr",
+          "citation": "[Page 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREEENER_Q4 FY25_investor_presentation_WAAREEENER_Q4_FY25_inves",
+          "category": "Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Strong capital position with ~₹15,550 Cr in available funds following the successful IPO in October 2024. Shareholders' fund expanded to ₹9,595.28 Cr in FY25 from ₹4,148.47 Cr in FY24.",
+          "key_numbers": "~₹15,550 Cr funds available; Shareholders' fund ₹9,595.28 Cr",
+          "citation": "[Page 4, 14]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREEENER_Q4 FY25_investor_presentation_WAAREEENER_Q4_FY25_inves",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Solar module capacity stands at ~15 GW (with 4.8 GW to be added in FY26-27), cell manufacturing capacity at 5.4 GW, and active planning for a 6 GW ingot-wafer facility by FY27. BESS 3.5 GWh facility targeted for FY27.",
+          "key_numbers": "15 GW module capacity; 5.4 GW cell capacity; 6 GW ingot-wafer facility by FY27",
+          "citation": "[Page 4, 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREEENER_Q4 FY25_investor_presentation_WAAREEENER_Q4_FY25_inves",
+          "category": "New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Expanding into Lithium-Ion Storage Cell and Energy Storage Systems (3.5 GWh facility by FY27), Green Hydrogen (300 MW electrolyzer PLI by FY27), and Inverters (3 GW facility operational by Q4 FY26).",
+          "key_numbers": "3.5 GWh BESS; 300 MW Electrolyser; 3 GW Inverter facility",
+          "citation": "[Page 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREEENER_Q4 FY25_investor_presentation_WAAREEENER_Q4_FY25_inves",
+          "category": "FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management provided FY26 EBITDA guidance in the range of ₹5,500 Cr to ₹6,000 Cr, projecting robust year-on-year growth.",
+          "key_numbers": "FY26 EBITDA Guidance: ₹5,500 Cr to ₹6,000 Cr",
+          "citation": "[Page 13, 16]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q1 FY26",
+          "doc_id": "WAAREEENER_Q1 FY26_investor_presentation_WAAREEENER_Q1_FY26_inves",
+          "category": "Moat, Edge & Retail",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Geographical revenue mix stood at 68.0% Domestic (Retail, EPC & Enterprise) and 32.0% Overseas.",
+          "key_numbers": "68% Domestic, 32% Overseas",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q1 FY26",
+          "doc_id": "WAAREEENER_Q1 FY26_investor_presentation_WAAREEENER_Q1_FY26_inves",
+          "category": "Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Total order book stands at ~₹49,000 Cr (~25 GW volume) with an order pipeline exceeding 100 GW.",
+          "key_numbers": "~₹49,000 Cr (~25 GW OB, 100+ GW pipeline)",
+          "citation": "[Page 5, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q1 FY26",
+          "doc_id": "WAAREEENER_Q1 FY26_investor_presentation_WAAREEENER_Q1_FY26_inves",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Module capacity stands at ~15 GW (~13.3 GW India + 1.6 GW USA) and cell capacity at 5.4 GW.",
+          "key_numbers": "~15 GW Module capacity, 5.4 GW Cell capacity",
+          "citation": "[Page 5, 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q1 FY26",
+          "doc_id": "WAAREEENER_Q1 FY26_investor_presentation_WAAREEENER_Q1_FY26_inves",
+          "category": "Capex & Funding",
+          "metric_basis": "HEADLINE",
+          "period_type": "QUARTERLY",
+          "summary": "Board approved additional capex of ₹2,754 Cr for expanding cell capacity by 4 GW in Gujarat and ingot-wafer by 4 GW in Maharashtra.",
+          "key_numbers": "₹2,754 Cr additional capex (4 GW cell + 4 GW ingot-wafer)",
+          "citation": "[Page 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q1 FY26",
+          "doc_id": "WAAREEENER_Q1 FY26_investor_presentation_WAAREEENER_Q1_FY26_inves",
+          "category": "FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management reaffirmed FY26 EBITDA guidance in the range of ₹5,500-6,000 Cr, supported by strong operating performance and project execution.",
+          "key_numbers": "₹5,500-6,000 Cr EBITDA guidance for FY26",
+          "citation": "[Page 16]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREEENER_Q2 FY26_investor_presentation_WAAREEENER_Q2_FY26_inves",
+          "category": "Moat, Edge & Retail",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Waaree maintained its Tier-1 PV Module Maker status for 39 quarters, achieved PVEL top performer status, and secured an 'A' bankability rating alongside an 'A+' credit rating upgrade.",
+          "key_numbers": "39 Quarters Tier-1; A+ credit rating",
+          "citation": "[Page 24]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREEENER_Q2 FY26_investor_presentation_WAAREEENER_Q2_FY26_inves",
+          "category": "Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Order book stands at ~₹47,000 Cr (~24 GW), split between 40.5% domestic (retail, EPC, enterprise) and 59.5% overseas.",
+          "key_numbers": "~₹47,000 Cr (~24 GW); 40.5% domestic, 59.5% overseas",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREEENER_Q2 FY26_investor_presentation_WAAREEENER_Q2_FY26_inves",
+          "category": "Headline vs Underlying EBITDA",
+          "metric_basis": "HEADLINE",
+          "period_type": "QUARTERLY",
+          "summary": "Q2 FY26 EBITDA reached ₹1,567.30 Cr representing a 25.17% margin, up 155.29% YoY from ₹613.94 Cr in Q2 FY25.",
+          "key_numbers": "₹1,567.30 Cr EBITDA; 25.17% margin",
+          "citation": "[Page 5, 19]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREEENER_Q2 FY26_investor_presentation_WAAREEENER_Q2_FY26_inves",
+          "category": "Revenue Mix Shift",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Geographical revenue mix for the order book stands at 40.5% domestic and 59.5% overseas, while operational segment split includes domestic retail/EPC/enterprise at 52.8% and overseas at 47.2%.",
+          "key_numbers": "52.8% domestic, 47.2% overseas",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREEENER_Q2 FY26_investor_presentation_WAAREEENER_Q2_FY26_inves",
+          "category": "Capex & Funding",
+          "metric_basis": "GUIDANCE",
+          "period_type": "QUARTERLY",
+          "summary": "Board approved an additional capex of ~₹8,175 Cr on October 1, 2025, bringing total planned capex to ₹25,000+ Cr across BESS, electrolyzers, and inverters.",
+          "key_numbers": "₹8,175 Cr additional capex; ₹25,000+ Cr total planned capex",
+          "citation": "[Page 5, 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREEENER_Q2 FY26_investor_presentation_WAAREEENER_Q2_FY26_inves",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Module capacity expanded to ~18.7 GW (including 2.6 GW in USA and Meyer Burger assets) alongside 5.4 GW of operational cell capacity.",
+          "key_numbers": "18.7 GW module capacity; 5.4 GW cell capacity",
+          "citation": "[Page 5, 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREEENER_Q2 FY26_investor_presentation_WAAREEENER_Q2_FY26_inves",
+          "category": "New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Expanding aggressively into BESS (scaling 3.5 GWh to 20 GWh), green hydrogen electrolyzers (scaling 300 MW to 1 GW), inverters (4 GW), and transformers via the acquisition of a 64% stake in Kotsons Private Limited.",
+          "key_numbers": "20 GWh BESS; 1 GW electrolyzer; 4 GW inverter",
+          "citation": "[Page 9, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:42 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREEENER_Q2 FY26_investor_presentation_WAAREEENER_Q2_FY26_inves",
+          "category": "FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management reaffirmed FY26 EBITDA guidance in the range of ₹5,500 Cr to ₹6,000 Cr, supported by strong H1 performance and robust module production.",
+          "key_numbers": "₹5,500 - ₹6,000 Cr EBITDA guidance",
+          "citation": "[Page 21]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREEENER_Q3 FY26_investor_presentation_WAAREEENER_Q3_FY26_inves",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Waaree became the first Indian solar manufacturer to achieve 1 GW+ of module production in a single month, producing 52 modules per minute.",
+          "key_numbers": "1 GW+ monthly production; 52 modules/minute",
+          "citation": "[Page 7]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREEENER_Q3 FY26_investor_presentation_WAAREEENER_Q3_FY26_inves",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Total order book stood at ~₹60,000 Cr with an order pipeline exceeding 100 GW, supported by key new wins including 5.3 GW of module orders.",
+          "key_numbers": "~₹60,000 Cr order book; 100+ GW pipeline; 5.3 GW module orders",
+          "citation": "[Page 5, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREEENER_Q3 FY26_investor_presentation_WAAREEENER_Q3_FY26_inves",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Operating EBITDA reached ₹1,928.15 Cr (167.2% YoY growth) with a 25.49% margin, while total EBITDA including other/exceptional items stood at ₹2,124.34 Cr.",
+          "key_numbers": "₹1,928.15 Cr Operating EBITDA; 25.49% margin; ₹2,124.34 Cr Total EBITDA",
+          "citation": "[Page 5, 21, 22]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREEENER_Q3 FY26_investor_presentation_WAAREEENER_Q3_FY26_inves",
+          "category": "5. Subsidies & Credits",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Company secured Electrolyser PLI for 300 MW worth ₹444 Cr and Hydrogen production PLI for 90,000 TPA worth ₹510 Cr.",
+          "key_numbers": "300 MW Electrolyser PLI (₹444 Cr); 90k TPA Hydrogen PLI (₹510 Cr)",
+          "citation": "[Page 14]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREEENER_Q3 FY26_investor_presentation_WAAREEENER_Q3_FY26_inves",
+          "category": "7. Revenue Mix Shift",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Geographical and channel revenue mix for Q3 FY26 comprised Overseas (38.1%), Retail (32.6%), EPC (18.6%), and Utility/IPP/C&I (10.7%).",
+          "key_numbers": "Overseas 38.1%; Retail 32.6%; EPC 18.6%; Utility/IPP/C&I 10.7%",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREEENER_Q3 FY26_investor_presentation_WAAREEENER_Q3_FY26_inves",
+          "category": "8. Capex & Funding",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Planned total capex exceeds ₹25,000+ Cr across modules, cells, ingots-wafers, BESS, inverters, transformers, and electrolyzers, with ~₹1,000 Cr equity raised to date for the 20 GWh BESS facility.",
+          "key_numbers": "₹25,000+ Cr planned capex; ~₹1,000 Cr equity raised for BESS",
+          "citation": "[Page 5, 7]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREEENER_Q3 FY26_investor_presentation_WAAREEENER_Q3_FY26_inves",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Module capacity stands at ~23 GW (~22.8 GW) and cell capacity at 5.4 GW, with planned expansion to 28.4 GW modules, 15.4 GW cells, and 10 GW ingots-wafers by FY27.",
+          "key_numbers": "~23 GW module capacity; 5.4 GW cell capacity; FY27 targets: 28.4 GW modules, 15.4 GW cells, 10 GW ingots-wafers",
+          "citation": "[Page 5, 7, 9, 16]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREEENER_Q3 FY26_investor_presentation_WAAREEENER_Q3_FY26_inves",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Rapid scaling across new energy verticals: commissioned 3.05 GW inverter capacity at Sarodhi, secured transformer order book of ₹245 Cr (including 1.27 GW order), signed PPA for 713MW/1069MWp in RE infrastructure, and progressed 20 GWh BESS and 1 GW electrolyzer plans.",
+          "key_numbers": "3.05 GW inverter commissioned; ₹245 Cr transformer order book; 713MW/1069MWp PPA signed",
+          "citation": "[Page 5, 7, 10, 11, 12, 13]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREEENER_Q3 FY26_investor_presentation_WAAREEENER_Q3_FY26_inves",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management reiterated and expects to overachieve the FY26 EBITDA guidance of ₹5,500-6,000 Cr, supported by 9M FY26 operating EBITDA of ₹4,331.88 Cr.",
+          "key_numbers": "FY26 EBITDA guidance: ₹5,500-6,000 Cr (expected to overachieve); 9M FY26 Operating EBITDA: ₹4,331.88 Cr",
+          "citation": "[Page 21, 22]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "WAAREEENER_Q4 FY26_investor_presentation_WAAREEENER_Q4_FY26_inves",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Waaree's robust solar retail engine generated ₹5,500 Cr in retail revenue for FY26, spanning 27 states, 70% pincode reach, and 3,000+ loyalty app integrators.",
+          "key_numbers": "₹5,500 Cr retail revenue; 27 states; 70% pincode reach",
+          "citation": "[Page 67]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "WAAREEENER_Q4 FY26_investor_presentation_WAAREEENER_Q4_FY26_inves",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "FY26 Operating EBITDA reached ₹5,909 Cr on revenue of ₹26,537 Cr, backed by strong manufacturing efficiencies and backward integration.",
+          "key_numbers": "Revenue: ₹26,537 Cr; Operating EBITDA: ₹5,909 Cr",
+          "citation": "[Page 79]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "WAAREEENER_Q4 FY26_investor_presentation_WAAREEENER_Q4_FY26_inves",
+          "category": "8. Capex & Funding",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Waaree announced a massive ₹3.5 Bn (~₹31,500 Cr) capex program over the next two years under 'Waaree 2.0' to scale up multi-vertical manufacturing across BESS, green hydrogen, and T&D.",
+          "key_numbers": "~₹31,500 Cr (~$3.5 Bn) capex roadmap",
+          "citation": "[Page 74, 81]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "WAAREEENER_Q4 FY26_investor_presentation_WAAREEENER_Q4_FY26_inves",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Current module manufacturing capacity stands at 25.8 GW (growing to ~28 GW under Waaree 2.0), with plans for 20 GWh BESS, 1 GW electrolyzer, and 10 GW ingot-wafer facilities.",
+          "key_numbers": "Modules: 25.8 GW; BESS target: 20 GWh; Electrolyzer: 1 GW",
+          "citation": "[Page 18, 81]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "WAAREEENER_Q4 FY26_investor_presentation_WAAREEENER_Q4_FY26_inves",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Aggressive scaling into high-growth adjacencies including Data Center renewable power, Green Hydrogen/Ammonia, BESS grid balancing, and EV charging infrastructure.",
+          "key_numbers": "Data centers driving 945 TWh demand by 2030; Green Hydrogen 5 MMTPA target",
+          "citation": "[Page 4, 51]"
+        },
+        {
+          "logged_at": "2027-01-02 01:43 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "WAAREEENER_Q4 FY26_investor_presentation_WAAREEENER_Q4_FY26_inves",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management established a long-term strategic mission target of reaching ₹1,00,000 Cr in revenue within the next 5 years.",
+          "key_numbers": "Target Revenue: ₹1,00,000 Cr in <5 years",
+          "citation": "[Page 84]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "WAAREEENER_Q2 FY27_investor_presentation_WAAREEENER_Q2_FY27_inves",
+          "category": "Moat, Edge & Retail",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Retail revenue scaled aggressively by 252.9% YoY in Q2 FY27 to ₹3,464 Cr (vs ₹982 Cr in Q2 FY26), representing 46.1% of total revenue and cementing its dominant last-mile distribution moat across 27 states and 2,500+ ASPs.",
+          "key_numbers": "Retail Revenue: ₹3,464 Cr (+252.9% YoY); 46.1% of Q2 revenue",
+          "citation": "[Page 5, 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "WAAREEENER_Q2 FY27_investor_presentation_WAAREEENER_Q2_FY27_inves",
+          "category": "Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Total order book stood at ~₹59,200 Cr (~25.6 GW module capacity) as of October 26, 2026. Management explicitly noted that due to Section 232 related uncertainties in the US, a significant portion of export orders has been deemed cancelled, shifting the geographic order mix toward 48.6% Domestic-India and 43.9% Domestic-US.",
+          "key_numbers": "Total OB: ~₹59,200 Cr; Module OB: 25.6 GW; Export-India OB down to 7.5%",
+          "citation": "[Page 7, 9, 56]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "WAAREEENER_Q2 FY27_investor_presentation_WAAREEENER_Q2_FY27_inves",
+          "category": "Revenue Mix Shift",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Q2 FY27 revenue mix shifted heavily toward Retail (46.1%), followed by Utility/IPP/C&I (22.9%), Overseas (18.5%), and EPC/O&M/T&D (12.5%). Overseas revenue dropped sharply to ₹1,388.7 Cr (vs ₹2,874.7 Cr in Q2 FY26) due to export headwinds.",
+          "key_numbers": "Retail: 46.1%; Utility: 22.9%; Overseas: 18.5%; EPC/T&D: 12.5%",
+          "citation": "[Page 5, 56]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "WAAREEENER_Q2 FY27_investor_presentation_WAAREEENER_Q2_FY27_inves",
+          "category": "Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "H1",
+          "summary": "Capital deployed stood robustly backed by strong operating cash flows (H1 FY27 CFO at ₹3,483.56 Cr). Total planned capex across Waaree 2.0 totals ₹31,852 Cr (Deployed ~35% + Under-execution ~28% + Planned ~37%). Net cash balance sheet remained pristine with net debt-to-net worth at -0.2x (Net cash of ₹-3,224 Cr).",
+          "key_numbers": "H1 CFO: ₹3,483.56 Cr; Net Cash: ₹-3,224 Cr; Net Debt/Networth: -0.2x",
+          "citation": "[Page 4, 15, 57]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "WAAREEENER_Q2 FY27_investor_presentation_WAAREEENER_Q2_FY27_inves",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "India module capacity remained at 24.2 GW (actual production 2.7 GW in Q2 FY27; 45% annualized utilization). India cell capacity stood at 5.4 GW (actual production 1.1 GW; 81% annualized utilization). US module capacity stood at 1.6 GW in Texas (71% utilization), with expansion underway in Arizona (+0.6 GW) and Texas Phase II (+1.6 GW).",
+          "key_numbers": "Module Capacity: 24.2 GW India / 1.6 GW US; Cell Capacity: 5.4 GW India",
+          "citation": "[Page 8, 55]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "WAAREEENER_Q2 FY27_investor_presentation_WAAREEENER_Q2_FY27_inves",
+          "category": "New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Waaree advanced its multi-vertical ecosystem with 4.15 GW inverter capacity (added 1.10 GW at Sarodhi), 9.5 GVA transformer capacity at Alwar, planned 1 GW electrolyser capacity at Dungri, 2,500 TPD solar glass plant, and 20 GWh BESS roadmap.",
+          "key_numbers": "Inverters: 4.15 GW; Transformers: 9.5 GVA; BESS: 20 GWh target",
+          "citation": "[Page 9, 17, 24-29]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "WAAREEENER_Q2 FY27_investor_presentation_WAAREEENER_Q2_FY27_inves",
+          "category": "FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management reaffirmed its FY27 Operating EBITDA guidance of ₹7,000 Cr to ₹7,700 Cr, supported by H1 FY27 Operating EBITDA of ₹2,775.1 Cr and accelerating retail/domestic execution.",
+          "key_numbers": "Guided Operating EBITDA: ₹7,000 Cr to ₹7,700 Cr",
+          "citation": "[Page 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "WAAREEENER_Q2 FY27_investor_presentation_WAAREEENER_Q2_FY27_inves",
+          "category": "Analyst Q&A Concerns",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Key institutional focus centered around the impact of US Section 232 investigations leading to export order cancellations, mitigation via domestic US manufacturing expansion (Arizona/Texas), and the margin trajectory of cell backward integration.",
+          "key_numbers": "US Section 232 export order cancellation impact",
+          "citation": "[Page 7, 9]"
         }
       ],
       "ingested_docs": [
@@ -3275,9 +3990,79 @@
           "ar_pages_filtered": null,
           "scanned_pdf_direct_mode": false,
           "ingested_at_ist": "2027-01-02 01:21 IST"
+        },
+        {
+          "doc_id": "WAAREEENER_Q3 FY25_investor_presentation_WAAREEENER_Q3_FY25_inves",
+          "title": "WAAREEENER_Q3_FY25_investor_presentation.pdf",
+          "period": "Q3 FY25",
+          "doc_type": "investor_presentation",
+          "pages": 25,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:41 IST"
+        },
+        {
+          "doc_id": "WAAREEENER_Q4 FY25_investor_presentation_WAAREEENER_Q4_FY25_inves",
+          "title": "WAAREEENER_Q4_FY25_investor_presentation.pdf",
+          "period": "Q4 FY25",
+          "doc_type": "investor_presentation",
+          "pages": 21,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": true,
+          "ingested_at_ist": "2027-01-02 01:42 IST"
+        },
+        {
+          "doc_id": "WAAREEENER_Q1 FY26_investor_presentation_WAAREEENER_Q1_FY26_inves",
+          "title": "WAAREEENER_Q1_FY26_investor_presentation.pdf",
+          "period": "Q1 FY26",
+          "doc_type": "investor_presentation",
+          "pages": 23,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": true,
+          "ingested_at_ist": "2027-01-02 01:42 IST"
+        },
+        {
+          "doc_id": "WAAREEENER_Q2 FY26_investor_presentation_WAAREEENER_Q2_FY26_inves",
+          "title": "WAAREEENER_Q2_FY26_investor_presentation.pdf",
+          "period": "Q2 FY26",
+          "doc_type": "investor_presentation",
+          "pages": 32,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:42 IST"
+        },
+        {
+          "doc_id": "WAAREEENER_Q3 FY26_investor_presentation_WAAREEENER_Q3_FY26_inves",
+          "title": "WAAREEENER_Q3_FY26_investor_presentation.pdf",
+          "period": "Q3 FY26",
+          "doc_type": "investor_presentation",
+          "pages": 34,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:43 IST"
+        },
+        {
+          "doc_id": "WAAREEENER_Q4 FY26_investor_presentation_WAAREEENER_Q4_FY26_inves",
+          "title": "WAAREEENER_Q4_FY26_investor_presentation.pdf",
+          "period": "Q4 FY26",
+          "doc_type": "investor_presentation",
+          "pages": 86,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": true,
+          "ingested_at_ist": "2027-01-02 01:43 IST"
+        },
+        {
+          "doc_id": "WAAREEENER_Q2 FY27_investor_presentation_WAAREEENER_Q2_FY27_inves",
+          "title": "WAAREEENER_Q2_FY27_investor_presentation.pdf",
+          "period": "Q2 FY27",
+          "doc_type": "investor_presentation",
+          "pages": 57,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:44 IST"
         }
       ],
-      "last_updated_ist": "2027-01-02 01:21 IST"
+      "last_updated_ist": "2027-01-02 01:44 IST"
     },
     "PREMIERENE": {
       "company_name": "Premier Energies Ltd",
@@ -20530,6 +21315,15 @@
           "new_stance": "Constructive",
           "reason": "Continued robust top-line growth (H1 FY27 revenue up 16% YoY to ₹14,153.6 Mn), strong profitability (PAT up 18% YoY to ₹1,114.0 Mn), and a massive order book of over ₹1,04,458 Mn.",
           "catalyst_or_risk": "Execution speed on large solar and BESS orders and management of working capital requirements."
+        },
+        {
+          "date": "2027-01-02 01:35 IST",
+          "period": "Q2 FY27",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Continued robust top-line growth (H1 FY27 revenue up 16% YoY to ₹14,153 Mn), stable EBITDA margins (~11.5%), and a massive order book of over ₹104,458 Mn.",
+          "catalyst_or_risk": "Execution speed on large solar and BESS orders, management of working capital, and ramp-up of new verticals (defence, data centres, IPP)."
         }
       ],
       "guidance_ledger": [
@@ -20542,6 +21336,26 @@
           "actual_value": null,
           "status": "OPEN",
           "citation": "[Page 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "period": "Q2 FY27",
+          "metric": "Solar Commissioning Capacity",
+          "period_target": "FY27",
+          "guided_value": "1.5 GWp",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 3]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "period": "Q2 FY27",
+          "metric": "Annual Revenue Growth",
+          "period_target": "FY27",
+          "guided_value": "55%-60% YoY",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 10]"
         }
       ],
       "topic_tracker": [
@@ -20665,6 +21479,72 @@
           "summary": "Management reaffirmed its FY27 commissioning target of 1.5 GWp and long-term goal of 25 GW of cumulative renewable energy capacity by 2030.",
           "key_numbers": "1.5 GWp target for FY27; 25 GW by 2030",
           "citation": "[Page 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "BONDADA_Q2 FY27_concall_transcript_BONDADA_Q2_FY27_concall_",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Total order inflow since April 2026 stood at approximately INR 46,636 million, including 600 MW NTPC Green Energy BOS EPC at Fatehgarh, 250 MW Adani Khavda project, 250 MW + 50MW/200MWh BESS from NTPC REL in Sitapur, and a 200MW/400MWh BESS annuity project in Tamil Nadu.",
+          "key_numbers": "H1 Inflow: ₹46,636 Mn; Total OB: ₹104,458 Mn as of Oct 31, 2026",
+          "citation": "[Page 3, 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "BONDADA_Q2 FY27_concall_transcript_BONDADA_Q2_FY27_concall_",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "H1",
+          "summary": "Commissioned ~335 MWp during H1 across Maharashtra and Gujarat, taking cumulative commissioned solar EPC capacity to ~1.7 GWp. FY27 commissioning target is set at 1.5 GWp.",
+          "key_numbers": "H1 Commissioned: ~335 MWp; Cumulative: ~1.7 GWp; FY27 Target: 1.5 GWp",
+          "citation": "[Page 3]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "BONDADA_Q2 FY27_concall_transcript_BONDADA_Q2_FY27_concall_",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Secured Vanadium Redox Flow Battery (VRFB) projects including 100 MWh at Khavda, Gujarat, and 120 MWh for GIPCL at Vadodara, offering an alternative to lithium-ion with longer lifespan and multi-hour duration.",
+          "key_numbers": "VRFB: 100 MWh (Khavda) + 120 MWh (Vadodara); Total BESS Order Book: ~1,250 MWh (850 MWh annuity, 350 MWh EPC)",
+          "citation": "[Page 4, 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "BONDADA_Q2 FY27_concall_transcript_BONDADA_Q2_FY27_concall_",
+          "category": "7. Revenue Mix Shift",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Current revenue is ~90% from EPC (solar and telecom) and 10% from other streams/subsidiaries. Management targets shifting this mix to 70% EPC and 30% from new technologies (data centres, BESS annuity, defence) by 2030.",
+          "key_numbers": "Current: 90% EPC / 10% New; Target by 2030: 70% EPC / 30% New",
+          "citation": "[Page 6, 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "BONDADA_Q2 FY27_concall_transcript_BONDADA_Q2_FY27_concall_",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Net debt as of Sept 30, 2026 stood at working capital loans plus ₹70-80 crores emergency credit lines. Term loan utilization expected to reach ₹750-800 crores by March 2027 for Onix IPP and BESS projects, with total debt projected at ₹1,300-1,500 crores (1.5x equity).",
+          "key_numbers": "Cash deposits: ₹3,353 Mn; Net Worth: ₹8,400 Mn; Projected Debt FY27: ₹1,300-1,500 Cr",
+          "citation": "[Page 5, 7]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "BONDADA_Q2 FY27_concall_transcript_BONDADA_Q2_FY27_concall_",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management guided for 55% to 60% revenue growth over the previous financial year, maintaining historical seasonality where ~35% of revenue is booked in H1 and ~65% in H2.",
+          "key_numbers": "Revenue growth guidance: 55%-60% YoY for FY27",
+          "citation": "[Page 10]"
         }
       ],
       "ingested_docs": [
@@ -20687,9 +21567,19 @@
           "ar_pages_filtered": null,
           "scanned_pdf_direct_mode": true,
           "ingested_at_ist": "2027-01-01 18:17 IST"
+        },
+        {
+          "doc_id": "BONDADA_Q2 FY27_concall_transcript_BONDADA_Q2_FY27_concall_",
+          "title": "BONDADA_Q2_FY27_concall_transcript.pdf",
+          "period": "Q2 FY27",
+          "doc_type": "concall_transcript",
+          "pages": 15,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:35 IST"
         }
       ],
-      "last_updated_ist": "2027-01-01 18:17 IST"
+      "last_updated_ist": "2027-01-02 01:35 IST"
     },
     "ORIANA": {
       "company_name": "Oriana Power Ltd",
@@ -20739,6 +21629,33 @@
           "new_stance": "Constructive",
           "reason": "Consolidating Oritech Power into a 100% subsidiary and strengthening executive leadership with Mr. Amit Jain supports ongoing strategic integration without altering fundamental earnings thesis.",
           "catalyst_or_risk": "Execution velocity on subsidiary projects and postal ballot approval for related party transactions."
+        },
+        {
+          "date": "2027-01-02 01:35 IST",
+          "period": "Q4 FY25",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "FY25 results exceeded guidance with consolidated revenue at ₹987 crore and PAT at ₹150+ crore. Robust order book of ₹2,500+ crore and strategic expansion into BESS and green fuels underpin medium-term growth.",
+          "catalyst_or_risk": "Execution velocity on the 1 GW FY26 capacity target, BESS supply chain execution, and main board migration in August 2025."
+        },
+        {
+          "date": "2027-01-02 01:36 IST",
+          "period": "Q2 FY26",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "H1 FY26 consolidated revenue grew to ₹781.18 Cr and PAT reached ₹121.63 Cr, backed by a CRISIL A- rating upgrade, robust BESS order wins, and a strategic 1 GW Actis joint development framework.",
+          "catalyst_or_risk": "Execution velocity on the 1 GW Actis partnership, supply chain cost trends in BESS, and grid transmission infrastructure readiness."
+        },
+        {
+          "date": "2027-01-02 01:36 IST",
+          "period": "Q2 FY27",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "H1 revenue touched ~₹1,000 crore, order book expanded to ₹9,000 crore, and the Actis monetization execution proves the asset-light IPP exit model, offsetting near-term margin compression from higher finance costs.",
+          "catalyst_or_risk": "Execution velocity on the 500 MWp FY27 monetization target, Main Board migration, and BESS supply chain cost trends."
         }
       ],
       "guidance_ledger": [
@@ -20841,6 +21758,86 @@
           "actual_value": null,
           "status": "OPEN",
           "citation": "[Page 15]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "period": "Q4 FY25",
+          "metric": "FY26 Revenue Guidance",
+          "period_target": "FY26",
+          "guided_value": "₹2,000 to ₹2,500 Cr",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 13]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "period": "Q4 FY25",
+          "metric": "FY26 Solar Capacity Addition",
+          "period_target": "FY26",
+          "guided_value": "1 GW cumulative",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "period": "Q2 FY26",
+          "metric": "FY26 Revenue Guidance",
+          "period_target": "FY26",
+          "guided_value": "₹2,000+ Cr",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 18]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "period": "Q2 FY26",
+          "metric": "BESS Portfolio Target (Vision 2030)",
+          "period_target": "2030",
+          "guided_value": "20 GWh",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "period": "Q2 FY26",
+          "metric": "Green Ammonia Production Scale",
+          "period_target": "2028",
+          "guided_value": "2,00,000 MTPA",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "period": "Q2 FY27",
+          "metric": "FY27 Asset Monetization Target",
+          "period_target": "FY27",
+          "guided_value": "500 MWp",
+          "actual_value": "110 MWp executed in H1",
+          "status": "OPEN",
+          "citation": "[Page 14]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "period": "Q2 FY27",
+          "metric": "Annual Revenue & PAT Growth Guidance",
+          "period_target": "FY27-FY28",
+          "guided_value": "40% to 50%",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "period": "Q2 FY27",
+          "metric": "Migration to NSE Main Board",
+          "period_target": "Q4 FY27",
+          "guided_value": "Before March 2027",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 17, 26]"
         }
       ],
       "topic_tracker": [
@@ -21140,6 +22137,270 @@
           "summary": "Appointment of seasoned commercial and strategic leader Mr. Amit Jain as President and Senior Management Personnel (SMP) to bolster procurement, supply chain optimization, and large-scale execution.",
           "key_numbers": "20+ years of experience across cement, metals, and power sectors",
           "citation": "[Page 1, 2]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "ORIANA_Q4 FY25_concall_transcript_ORIANA_Q4_FY25_concall_t",
+          "category": "Moat, Edge & Retail",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Oriana's competitive edge stems from early-stage project co-development (engaging 1-2 years before tenders), selective order intake to protect EBITDA margins, and a comprehensive platform spanning solar EPC, IPP, deferred capex (RESCO), BESS, and green fuels.",
+          "key_numbers": "Selectivity in orders; high EBITDA margins relative to peers; 250+ employees [Great Place to Work certified]",
+          "citation": "[Page 8, 15]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "ORIANA_Q4 FY25_concall_transcript_ORIANA_Q4_FY25_concall_t",
+          "category": "Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Current order book stands at ₹2,500+ crore. Management intentionally maintained a conservative bidding posture between December and April to avoid low-margin orders accepted by peers, anticipating better pricing and margins ahead.",
+          "key_numbers": "₹2,500+ crore order book",
+          "citation": "[Page 14]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "ORIANA_Q4 FY25_concall_transcript_ORIANA_Q4_FY25_concall_t",
+          "category": "Disclosed Spot Prices",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Management noted that the first Green Hydrogen tender was finalized at ₹397 per kg, which is double the LNG price, but expected to decline with falling renewable tariffs and domestic manufacturing scale.",
+          "key_numbers": "₹397/kg Green Hydrogen tender price",
+          "citation": "[Page 20]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "ORIANA_Q4 FY25_concall_transcript_ORIANA_Q4_FY25_concall_t",
+          "category": "Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "FY25 EBITDA reached ₹245 crore, growing 2.93x YoY, reflecting robust execution velocity across 400 MW of cumulative solar deliveries and robust underlying profitability.",
+          "key_numbers": "₹245 crore EBITDA (2.93x YoY growth)",
+          "citation": "[Page 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "ORIANA_Q4 FY25_concall_transcript_ORIANA_Q4_FY25_concall_t",
+          "category": "Subsidies & Credits",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "The E-methanol project (225 tons/day) is under review for state subsidy support in Madhya Pradesh, where land was secured at ₹1 per meter.",
+          "key_numbers": "Land at ₹1/meter in MP; subsidy file under review",
+          "citation": "[Page 7, 17]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "ORIANA_Q4 FY25_concall_transcript_ORIANA_Q4_FY25_concall_t",
+          "category": "Seasonality (H1/H2)",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "H2",
+          "summary": "Monsoon ends around September/October, concentrating ground-breaking, material deployment, and project billings in H2/Q4, resulting in higher trade receivables at year-end that are realized in Q1.",
+          "key_numbers": "Q4 heavy billing cycle; Q1 cash realization",
+          "citation": "[Page 19]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "ORIANA_Q4 FY25_concall_transcript_ORIANA_Q4_FY25_concall_t",
+          "category": "Revenue Mix Shift",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "For FY26, Solar EPC will contribute ~80% of revenue, with BESS, CBG, and IPP contributing the remaining ~20%. Green hydrogen revenue is not expected in FY26.",
+          "key_numbers": "80% Solar EPC; 20% BESS/CBG/IPP",
+          "citation": "[Page 13]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "ORIANA_Q4 FY25_concall_transcript_ORIANA_Q4_FY25_concall_t",
+          "category": "Capex & Funding",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "The first phase of the 500 MW electrolyser factory requires $30 million (~80% debt-financed by banks, 20% equity funded from internal cash flows; no equity dilution planned for this factory).",
+          "key_numbers": "$30 million total capex; 80:20 debt-equity",
+          "citation": "[Page 17]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "ORIANA_Q4 FY25_concall_transcript_ORIANA_Q4_FY25_concall_t",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Targeting 1 GW cumulative solar capacity by FY26 (adding ~600 MW in FY25/26) and 1 GW+ of BESS. Vision 2030 targets include 6 GW solar EPC, 2.5 GW solar IPP, and 3.5 GWh BESS portfolio.",
+          "key_numbers": "1 GW solar target for FY26; 6 GW EPC & 2.5 GW IPP by 2030; 3.5 GWh BESS by 2030",
+          "citation": "[Page 5, 7, 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "ORIANA_Q4 FY25_concall_transcript_ORIANA_Q4_FY25_concall_t",
+          "category": "New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Entering Green Hydrogen, E-methanol (225 tons/day project utilizing 100 MW electrolysers, 300 MW solar, 800 MWh BESS, 100 MW wind), CBG, and early-stage R&D into space-based solar power.",
+          "key_numbers": "225 TPD E-methanol; 10,000 MTPA SECI Green Hydrogen allocation",
+          "citation": "[Page 7, 15, 22]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "ORIANA_Q4 FY25_concall_transcript_ORIANA_Q4_FY25_concall_t",
+          "category": "FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management guided FY26 top-line in the range of ₹2,000 to ₹2,500 crore while maintaining margin profile, while noting execution is subject to market conditions.",
+          "key_numbers": "₹2,000 to ₹2,500 crore top-line guidance for FY26",
+          "citation": "[Page 13]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "ORIANA_Q4 FY25_concall_transcript_ORIANA_Q4_FY25_concall_t",
+          "category": "Analyst Q&A Concerns",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Analysts questioned the rise in trade receivables (near ₹400 crore) and negative PAT in certain IPP assets. Management clarified that Q4 billing realization occurs in Q1, and IPP assets under development incur pre-COD interest and depreciation before full stabilization.",
+          "key_numbers": "Trade receivables tied to Q4 execution; main board migration planned for August 2025",
+          "citation": "[Page 18, 19, 21]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "ORIANA_Q2 FY26_concall_transcript_ORIANA_Q2_FY26_concall_t",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "H1",
+          "summary": "Consolidated net debt to equity ratio improved to 0.49 (from 0.69 previously), and the company secured accessibility to surety bonds for EMD and PBGs, optimizing capital management.",
+          "key_numbers": "Debt-Equity ratio 0.49; Current ratio 1.54",
+          "citation": "[Page 4, 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "ORIANA_Q2 FY26_concall_transcript_ORIANA_Q2_FY26_concall_t",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Oriana revised its 2030 BESS vision target upwards from 3.5 GWh to 20 GWh, driven by rapid pipeline conversion (~800 MWh live/secured, ~2.8 GWh total pipeline).",
+          "key_numbers": "20 GWh BESS by 2030; ~800 MWh current BESS portfolio",
+          "citation": "[Page 3, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "ORIANA_Q2 FY26_concall_transcript_ORIANA_Q2_FY26_concall_t",
+          "category": "7. Revenue Mix Shift",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management outlined a 3-year revenue mix shift: FY26 is expected to be ~90% solar and ~10% BESS; FY27 at ~60% solar and ~40% BESS; and FY28 at ~30% solar, ~50% BESS, and ~20% green hydrogen/derivatives.",
+          "key_numbers": "FY26: 90% solar / 10% BESS; FY27: 60% solar / 40% BESS; FY28: 30% solar / 50% BESS / 20% hydrogen",
+          "citation": "[Page 12]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "ORIANA_Q2 FY26_concall_transcript_ORIANA_Q2_FY26_concall_t",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "H1 execution and revenue collections experienced temporary spillover effects due to heavy monsoon rains and short-term GST policy ambiguities in the solar sector, but full-year FY26 guidance remains intact.",
+          "key_numbers": "₹2,000+ Cr revenue expectation retained for FY26",
+          "citation": "[Page 15, 18]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "ORIANA_Q2 FY26_concall_transcript_ORIANA_Q2_FY26_concall_t",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Oriana secured 60 KTPA Green Ammonia production allocation from SECI, yielding an estimated annual recurring revenue of ~₹313 Cr post-2028 with an estimated IRR of 23-24%, and entered the Carbon Capture, Utilization, and Storage (CCUS) space.",
+          "key_numbers": "60 KTPA green ammonia; ~₹313 Cr annual recurring revenue post-2028; 23-24% IRR",
+          "citation": "[Page 5, 14]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "ORIANA_Q2 FY26_concall_transcript_ORIANA_Q2_FY26_concall_t",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Oriana signed a strategic 1 GW joint development framework with Actis GP LLP (~$100 million equity committed over 2 years) where Oriana acts as exclusive EPC and O&M partner, providing an estimated 7-8% over and above standard EPC margins.",
+          "key_numbers": "1 GW JV with Actis; ~$100M equity commitment; 7-8% margin kicker",
+          "citation": "[Page 5, 6, 7]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "ORIANA_Q2 FY27_concall_transcript_ORIANA_Q2_FY27_concall_t",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Finance costs surged to ₹63 crore (including ~₹23 crore on NCD financing) as the company raised structured debt to fund asset creation for faster monetization.",
+          "key_numbers": "Finance cost ₹63 Cr vs ~₹20 Cr prior; NCD interest ₹23 Cr",
+          "citation": "[Page 6, 13]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "ORIANA_Q2 FY27_concall_transcript_ORIANA_Q2_FY27_concall_t",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Total unexecuted order book stands at approximately ₹9,000 crore, providing 2 to 3 years of secure revenue visibility across solar, BESS, and green energy segments.",
+          "key_numbers": "₹9,000 Cr order book",
+          "citation": "[Page 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "ORIANA_Q2 FY27_concall_transcript_ORIANA_Q2_FY27_concall_t",
+          "category": "7. Revenue Mix Shift",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management outlined a shifting revenue mix framework: FY27 expected at ~60% solar and 40% BESS, evolving toward 30% solar, 40% BESS, and 30% hydrogen/others by FY29.",
+          "key_numbers": "FY27: 60% solar / 40% BESS",
+          "citation": "[Page 12]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "ORIANA_Q2 FY27_concall_transcript_ORIANA_Q2_FY27_concall_t",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Oriana secured a major 2 GWh BESS order from MSEDCL in Maharashtra and is executing a 500+ MWh standalone BESS project for open access/exchange power supply.",
+          "key_numbers": "2 GW+ BESS order from MSEDCL; 500+ MWh standalone BESS",
+          "citation": "[Page 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "ORIANA_Q2 FY27_concall_transcript_ORIANA_Q2_FY27_concall_t",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management reiterated its 40% to 50% annual revenue and PAT growth guidance for FY27/FY28 subject to macro conditions, noting that the ₹1,000 crore PAT aspiration by FY28 remains an internal goal.",
+          "key_numbers": "40%-50% annual revenue/PAT growth guidance",
+          "citation": "[Page 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:36 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "ORIANA_Q2 FY27_concall_transcript_ORIANA_Q2_FY27_concall_t",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Actis monetization of the first 110 MWp portfolio yielded an enterprise value of ₹501 crore, contributing ₹39 crore PBT and ₹34.89 crore PAT (including EPC margins).",
+          "key_numbers": "110 MWp monetized; ₹501 Cr EV; ₹34.89 Cr PAT recognized",
+          "citation": "[Page 5, 14]"
         }
       ],
       "ingested_docs": [
@@ -21192,9 +22453,2138 @@
           "ar_pages_filtered": null,
           "scanned_pdf_direct_mode": true,
           "ingested_at_ist": "2027-01-02 01:28 IST"
+        },
+        {
+          "doc_id": "ORIANA_Q4 FY25_concall_transcript_ORIANA_Q4_FY25_concall_t",
+          "title": "ORIANA_Q4_FY25_concall_transcript.pdf",
+          "period": "Q4 FY25",
+          "doc_type": "concall_transcript",
+          "pages": 22,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:35 IST"
+        },
+        {
+          "doc_id": "ORIANA_Q2 FY26_concall_transcript_ORIANA_Q2_FY26_concall_t",
+          "title": "ORIANA_Q2_FY26_concall_transcript.pdf",
+          "period": "Q2 FY26",
+          "doc_type": "concall_transcript",
+          "pages": 21,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:36 IST"
+        },
+        {
+          "doc_id": "ORIANA_Q2 FY27_concall_transcript_ORIANA_Q2_FY27_concall_t",
+          "title": "ORIANA_Q2_FY27_concall_transcript.pdf",
+          "period": "Q2 FY27",
+          "doc_type": "concall_transcript",
+          "pages": 29,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:36 IST"
         }
       ],
-      "last_updated_ist": "2027-01-02 01:28 IST"
+      "last_updated_ist": "2027-01-02 01:36 IST"
+    },
+    "WAAREERTL": {
+      "company_name": "Waaree Renewable Technologies Ltd",
+      "stance": "Constructive",
+      "stance_change_log": [
+        {
+          "date": "2027-01-02 01:31 IST",
+          "period": "Q4 FY25",
+          "doc_type": "concall_transcript",
+          "old_stance": "Neutral",
+          "new_stance": "Constructive",
+          "reason": "FY25 revenue grew 82.3% YoY to ₹1,597.75 Cr and PAT surged 57.6% YoY to ₹228.92 Cr, backed by a robust 3.2 GWp unexecuted EPC order book and expanding presence in high-growth BESS and data center segments.",
+          "catalyst_or_risk": "Catalyst: Accelerated execution of large-scale utility and BESS/RTC projects; Risk: Working capital intensity and supply chain volatility in raw material and battery storage pricing."
+        },
+        {
+          "date": "2027-01-02 01:32 IST",
+          "period": "Q1 FY26",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Q1 FY26 revenue grew 155.2% YoY to ₹603.19 Cr and PAT surged 206.8% YoY to ₹86.39 Cr, supported by 699 MWp of execution in Q1 and a solid 3.15 GWp order book.",
+          "catalyst_or_risk": "Catalyst: Rapid execution of large utility and RTC/BESS orders; Risk: Working capital intensity and supply chain pricing volatility."
+        },
+        {
+          "date": "2027-01-02 01:32 IST",
+          "period": "Q2 FY26",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Q2 FY26 revenue grew 47.7% YoY to ₹774.78 Cr and PAT surged 117.4% YoY to ₹116.34 Cr, backed by 1,621 MWp of execution in H1 alone and a solid 3.48 GWp order book.",
+          "catalyst_or_risk": "Catalyst: Rapid execution scale-up and new verticals (Data Centers, BESS); Risk: Working capital intensity and supply chain pricing volatility."
+        },
+        {
+          "date": "2027-01-02 01:32 IST",
+          "period": "Q3 FY26",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Q3 FY26 revenue grew 136.2% YoY to ₹851.06 Cr and PAT surged 124.7% YoY to ₹120.19 Cr, backed by 2,230 MWp of 9M execution and a solid 2.92 GWp order book.",
+          "catalyst_or_risk": "Catalyst: Rapid utility solar and BESS EPC scaling; Risk: Working capital intensity and competitive bidding pressures."
+        },
+        {
+          "date": "2027-01-02 01:33 IST",
+          "period": "Q1 FY27",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Q1 FY27 revenue grew 53.2% YoY to ₹924.25 Cr and PAT rose 37.7% YoY to ₹118.97 Cr, backed by 888.81 MWp execution and a solid ₹5,300 Cr order book while strategically entering the T&D sector via APSPL acquisition.",
+          "catalyst_or_risk": "Catalyst: Scaling utility solar, BESS, and T&D integration; Risk: Working capital intensity and margin dilution from T&D consolidation."
+        },
+        {
+          "date": "2027-01-02 01:33 IST",
+          "period": "Q2 FY27",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Q2 FY27 consolidated revenue grew 36.5% YoY to ₹1,057.84 Cr and H1 PAT reached ₹200.44 Cr, backed by a robust ₹5,500+ Cr order book and successful consolidation of the T&D subsidiary (APSPL), despite near-term solar execution pauses.",
+          "catalyst_or_risk": "Catalyst: Scaling integrated Solar+BESS and T&D infrastructure projects; Risk: Working capital intensity, acquisition debt servicing, and client-end execution bottlenecks."
+        },
+        {
+          "date": "2027-01-02 01:44 IST",
+          "period": "Q4 FY25",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "FY25 consolidated revenue grew 82.3% YoY to ₹1,597.75 Cr and PAT surged 57.6% YoY to ₹228.92 Cr, supported by 3.26 GWp of unexecuted EPC orders and robust return ratios (ROE 65.3%).",
+          "catalyst_or_risk": "Catalyst: Accelerated execution of large-scale utility and BESS projects; Risk: Working capital intensity and supply chain pricing volatility."
+        },
+        {
+          "date": "2027-01-02 01:44 IST",
+          "period": "Q1 FY26",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Q1 FY26 revenue grew 155.2% YoY to ₹603.19 Cr and PAT surged 206.8% YoY to ₹86.39 Cr, supported by 699 MWp of execution in Q1 and a solid 3.15 GWp order book.",
+          "catalyst_or_risk": "Catalyst: Rapid execution of large utility and RTC/BESS orders; Risk: Working capital intensity and supply chain pricing volatility."
+        },
+        {
+          "date": "2027-01-02 01:44 IST",
+          "period": "Q2 FY26",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Q2 FY26 revenue grew 47.7% YoY to ₹774.78 Cr and PAT surged 117.4% YoY to ₹116.34 Cr, backed by 1,621 MWp of execution in H1 alone and a solid 3,481 MWp order book.",
+          "catalyst_or_risk": "Catalyst: Rapid execution scale-up and strong parent backing; Risk: Working capital intensity and supply chain pricing volatility."
+        },
+        {
+          "date": "2027-01-02 01:45 IST",
+          "period": "Q3 FY26",
+          "doc_type": "investor_presentation",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Q3 FY26 consolidated revenue surged 136.2% YoY to ₹851.06 Cr and PAT jumped 124.7% YoY to ₹120.19 Cr, supported by 2,230 MWp of 9M execution and a robust 2,922 MWp order book.",
+          "catalyst_or_risk": "Catalyst: Rapid utility solar and BESS EPC scaling; Risk: Working capital intensity and competitive bidding pressures."
+        }
+      ],
+      "guidance_ledger": [
+        {
+          "logged_at": "2027-01-02 01:31 IST",
+          "period": "Q4 FY25",
+          "metric": "EBITDA Margin",
+          "period_target": "FY26 / Going Forward",
+          "guided_value": "14% - 15%",
+          "actual_value": "14% to 15% sustainable operating EBITDA margins maintained (FY25 EBITDA ₹310.90 Cr on ₹1,597.75 Cr revenue)",
+          "status": "MET",
+          "citation": "[Page 6]",
+          "resolution_note": "[Q4 FY25 | Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "period": "Q1 FY26",
+          "metric": "EBITDA Margin",
+          "period_target": "FY26",
+          "guided_value": "14% - 16%",
+          "actual_value": "19.49% in Q1 FY26 (Full Year FY26 ~19.48% for 9M and ~19% range)",
+          "status": "BEAT",
+          "citation": "[Page 6, 10]",
+          "resolution_note": "Management guided 14% - 16% for FY26. Actual EBITDA margins reported across quarters were significantly higher: 19.49% in Q1 FY26, 20.39% in Q2 FY26, and 19.48% (9M FY26), beating the guided range [Q3 FY26 | Page 3, 5]."
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "period": "Q2 FY26",
+          "metric": "EBITDA Margin",
+          "period_target": "FY26",
+          "guided_value": "15%+",
+          "actual_value": "20.39% in Q2 FY26 / 19.99% in H1 FY26",
+          "status": "BEAT",
+          "citation": "[Page 3, 5]",
+          "resolution_note": "Management guided 15%+. Actual reported margins were 20.39% in Q2 FY26 and 19.99% in H1 FY26, comfortably beating the target [Q2 FY26 | Page 3, 5]."
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "period": "Q3 FY26",
+          "metric": "EBITDA Margin",
+          "period_target": "FY26 / Going Forward",
+          "guided_value": "15%+",
+          "actual_value": "19.48% (9M FY26)",
+          "status": "BEAT",
+          "citation": "[Page 5, 6]",
+          "resolution_note": "Management guided 15%+. Actual 9M FY26 EBITDA margin stood at 19.48%, beating the guidance threshold [Q3 FY26 | Page 3, 5]."
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "period": "Q1 FY27",
+          "metric": "EBITDA Margin",
+          "period_target": "FY27",
+          "guided_value": "~15% consolidated",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "period": "Q2 FY27",
+          "metric": "Consolidated EBITDA Margin",
+          "period_target": "FY27",
+          "guided_value": "~15% or above",
+          "actual_value": "15.12% in Q2 FY27 / 16.82% in H1 FY27",
+          "status": "MET",
+          "citation": "[Page 3, 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "period": "Q4 FY25",
+          "metric": "EBITDA Margin",
+          "period_target": "FY26 / Going Forward",
+          "guided_value": "14% - 15%",
+          "actual_value": "19.46% achieved in FY25",
+          "status": "MET",
+          "citation": "[Page 15]"
+        },
+        {
+          "logged_at": "2027-01-02 01:45 IST",
+          "period": "Q3 FY26",
+          "metric": "EBITDA Margin",
+          "period_target": "FY26 / Going Forward",
+          "guided_value": "15%+",
+          "actual_value": "19.48% (9M FY26)",
+          "status": "BEAT",
+          "citation": "[Page 5, 27]"
+        }
+      ],
+      "topic_tracker": [
+        {
+          "logged_at": "2027-01-02 01:31 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_concall_transcript_WAAREERTL_Q4_FY25_concal",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Management highlighted long-standing execution credentials, talent depth, and ability to secure single-location 2 GW scale contracts as key competitive moats.",
+          "key_numbers": "Single location 2 GW project capabilities",
+          "citation": "[Page 4, 12]"
+        },
+        {
+          "logged_at": "2027-01-02 01:31 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_concall_transcript_WAAREERTL_Q4_FY25_concal",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Unexecuted EPC order book stood at 3.2 GWp as of March 31, 2025, executable over the next 9 to 12 months, with group-level order book at 26.5 GW.",
+          "key_numbers": "3.2 GWp EPC Order Book; 26.5 GW Group Order Book",
+          "citation": "[Page 4, 5, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:31 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_concall_transcript_WAAREERTL_Q4_FY25_concal",
+          "category": "3. Disclosed Spot Prices",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Battery energy storage system (BESS) prices dropped sharply from $200-$220/MWh down to $60-$70/MWh.",
+          "key_numbers": "$60 - $70 / MWh BESS spot price",
+          "citation": "[Page 14]"
+        },
+        {
+          "logged_at": "2027-01-02 01:31 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_concall_transcript_WAAREERTL_Q4_FY25_concal",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "FY25 EBITDA reached ₹310.90 Cr, representing a 50.06% YoY increase compared to ₹207.18 Cr in FY24.",
+          "key_numbers": "₹310.90 Cr FY25 EBITDA (50.06% YoY growth)",
+          "citation": "[Page 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:31 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_concall_transcript_WAAREERTL_Q4_FY25_concal",
+          "category": "5. Subsidies & Credits",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "PM-KUSUM scheme achieved 4.4 lakh solar pumps installed in FY25 (4.2x YoY growth), and PM Surya Ghar Muft Bijli Yojana benefited over 11 lakh households.",
+          "key_numbers": "4.4 lakh solar pumps; 11 lakh households under Surya Ghar",
+          "citation": "[Page 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:31 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_concall_transcript_WAAREERTL_Q4_FY25_concal",
+          "category": "6. Seasonality (H1/H2)",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Execution runs across 9-12 month project lifecycles with milestone-based billings and cash collections concentrated near dispatch and completion.",
+          "key_numbers": "9-12 months execution cycle",
+          "citation": "[Page 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:31 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_concall_transcript_WAAREERTL_Q4_FY25_concal",
+          "category": "7. Revenue Mix Shift",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Company is diversifying beyond pure solar into FDRE, RTC, BESS-integrated projects, and data center EPC capabilities.",
+          "key_numbers": "Data centers, FDRE, RTC, BESS integration",
+          "citation": "[Page 10, 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:31 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_concall_transcript_WAAREERTL_Q4_FY25_concal",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "₹101 Cr capex incurred towards creating IPP (Independent Power Producer) assets by WRTL, with no immediate plans for equity fundraising.",
+          "key_numbers": "₹101 Cr IPP capex",
+          "citation": "[Page 7, 15]"
+        },
+        {
+          "logged_at": "2027-01-02 01:31 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_concall_transcript_WAAREERTL_Q4_FY25_concal",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Executed 1,524 MWp of EPC orders in FY25 (~500 MWp in Q4) and holds one 40 MWh standalone BESS EPC order.",
+          "key_numbers": "1,524 MWp executed in FY25; 40 MWh BESS order",
+          "citation": "[Page 4, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:31 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_concall_transcript_WAAREERTL_Q4_FY25_concal",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Active pursuit of data center EPC opportunities driven by high power demands of AI infrastructure, alongside BESS and hybrid round-the-clock (RTC) power plants.",
+          "key_numbers": "AI data centers requiring 10x power",
+          "citation": "[Page 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:31 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_concall_transcript_WAAREERTL_Q4_FY25_concal",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management does not provide formal future top-line guidance but indicates sustainable operating EBITDA margins in the 14% to 15% range.",
+          "key_numbers": "14% - 15% EBITDA margin guidance",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:31 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_concall_transcript_WAAREERTL_Q4_FY25_concal",
+          "category": "12. Analyst Q&A Concerns",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Analysts questioned working capital and cash flow conversion lag relative to revenue growth, transmission grid integration, PPA bottlenecks, and large project margin trade-offs.",
+          "key_numbers": "Working capital cycle & cash conversion",
+          "citation": "[Page 4, 5, 10, 14]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "quarter": "Q1 FY26",
+          "doc_id": "WAAREERTL_Q1 FY26_concall_transcript_WAAREERTL_Q1_FY26_concal",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Unexecuted order book stands robust at 3.15 GWp, providing execution visibility for the next 12 to 15 months.",
+          "key_numbers": "3.15 GWp unexecuted order book; 566 MW worth ₹720 Cr won in Q1 FY26",
+          "citation": "[Page 3, 7]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "quarter": "Q1 FY26",
+          "doc_id": "WAAREERTL_Q1 FY26_concall_transcript_WAAREERTL_Q1_FY26_concal",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Q1 FY26 EBITDA reached ₹117.54 Cr, up 186.14% YoY, translating to an EBITDA margin of approximately 19.49% (PAT at ₹86.39 Cr).",
+          "key_numbers": "EBITDA ₹117.54 Cr (+186.14% YoY); PAT ₹86.39 Cr (+206.77% YoY)",
+          "citation": "[Page 3, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "quarter": "Q1 FY26",
+          "doc_id": "WAAREERTL_Q1 FY26_concall_transcript_WAAREERTL_Q1_FY26_concal",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "BESS manufacturing and cell manufacturing are planned under the holding company/separate SPV, while WAAREERTL focuses on BESS EPC and holds 40 MWh of BESS orders.",
+          "key_numbers": "40 MWh BESS order book; BESS EPC cost rationalized to $80-$120 per MWh",
+          "citation": "[Page 5, 7]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "quarter": "Q1 FY26",
+          "doc_id": "WAAREERTL_Q1 FY26_concall_transcript_WAAREERTL_Q1_FY26_concal",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Actively pursuing data center EPC opportunities and green hydrogen pilot projects (1 MW), leveraging rising green data center demand and RTC/FDRE tenders.",
+          "key_numbers": "1 MW green hydrogen pilot; chasing data center and hybrid/RTC tenders",
+          "citation": "[Page 6, 13]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "quarter": "Q1 FY26",
+          "doc_id": "WAAREERTL_Q1 FY26_concall_transcript_WAAREERTL_Q1_FY26_concal",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management guided a sustainable operating EBITDA margin range of 14% to 16% for FY26, citing realistic conservatism.",
+          "key_numbers": "14% to 16% EBITDA margin guidance",
+          "citation": "[Page 6, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "quarter": "Q1 FY26",
+          "doc_id": "WAAREERTL_Q1 FY26_concall_transcript_WAAREERTL_Q1_FY26_concal",
+          "category": "6. Seasonality (H1/H2)",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Executed 699 MWp of EPC projects in Q1 FY26 alone, demonstrating strong execution pace close to 50% of the previous full year's total volume.",
+          "key_numbers": "699 MWp executed in Q1 FY26",
+          "citation": "[Page 3, 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREERTL_Q2 FY26_concall_transcript_WAAREERTL_Q2_FY26_concal",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management reiterated comfort with a sustainable operating EBITDA margin of around 15% for the full year, while execution capabilities can push actuals higher.",
+          "key_numbers": "15% EBITDA margin comfort",
+          "citation": "[Page 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREERTL_Q2 FY26_concall_transcript_WAAREERTL_Q2_FY26_concal",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "The unexecuted order book stood at 3.48 GWp as of Q2 FY26, up from 3.15 GWp at the start of Q1, supported by 1.8 GWp of new orders booked in H1 FY26.",
+          "key_numbers": "3.48 GWp unexecuted order book; 1.8 GWp booked in H1 FY26",
+          "citation": "[Page 4, 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREERTL_Q2 FY26_concall_transcript_WAAREERTL_Q2_FY26_concal",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Company holds 40 MWh of BESS in its order book and sees strong future EPC integration opportunities with storage and hybrid projects.",
+          "key_numbers": "40 MWh BESS order book",
+          "citation": "[Page 12]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREERTL_Q2 FY26_concall_transcript_WAAREERTL_Q2_FY26_concal",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Board approved additional IPP projects of 14 MWp in Maharashtra and 37 MWp in Rajasthan to expand asset ownership alongside core EPC.",
+          "key_numbers": "14 MWp ( Maharashtra) + 37 MWp (Rajasthan) IPP approved; ₹20 Cr term loan",
+          "citation": "[Page 7, 15]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREERTL_Q2 FY26_concall_transcript_WAAREERTL_Q2_FY26_concal",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Company is actively pursuing data center EPC opportunities through bilateral discussions, targeting a growing domestic market expected to add ~1 GW over 4-5 years.",
+          "key_numbers": "~1 GW domestic data center pipeline over 4-5 years",
+          "citation": "[Page 14, 16]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREERTL_Q3 FY26_concall_transcript_WAAREERTL_Q3_FY26_concal",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Unexecuted EPC order book stands at 2.92 GWp as of December 2025, providing strong medium-term visibility.",
+          "key_numbers": "2.92 GWp unexecuted order book",
+          "citation": "[Page 3-4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREERTL_Q3 FY26_concall_transcript_WAAREERTL_Q3_FY26_concal",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "ACTUAL",
+          "period_type": "H1",
+          "summary": "Executed 2,230 MWp of EPC projects during the first nine months of FY26.",
+          "key_numbers": "2,230 MWp executed in 9M FY26",
+          "citation": "[Page 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREERTL_Q3 FY26_concall_transcript_WAAREERTL_Q3_FY26_concal",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Q3 FY26 EBITDA reached ₹158.80 Cr representing an 18.66% EBITDA margin; 9M FY26 EBITDA stood at ₹434.28 Cr (19.48% margin).",
+          "key_numbers": "₹158.80 Cr EBITDA (18.66% margin) in Q3 FY26; ₹434.28 Cr EBITDA in 9M FY26",
+          "citation": "[Page 3, 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREERTL_Q3 FY26_concall_transcript_WAAREERTL_Q3_FY26_concal",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Company is actively bidding for and executing BESS EPC projects and exploring data center EPC opportunities as hybrid and storage integration becomes mandatory.",
+          "key_numbers": "BESS and Data Center EPC integration",
+          "citation": "[Page 4, 5, 7]"
+        },
+        {
+          "logged_at": "2027-01-02 01:32 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREERTL_Q3 FY26_concall_transcript_WAAREERTL_Q3_FY26_concal",
+          "category": "7. Revenue Mix Shift",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "EPC contributes 97%-98% of total revenues, while O&M and IPP generation account for the remaining 2% to 3%. O&M portfolio stands at ~1,180 MWp.",
+          "key_numbers": "97-98% EPC revenue share; ~1,180 MWp O&M portfolio",
+          "citation": "[Page 4, 13]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "WAAREERTL_Q1 FY27_concall_transcript_WAAREERTL_Q1_FY27_concal",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "WAAREERTL maintains strict operating discipline, only bidding for profitable projects that suit its risk/reward metrics despite rising competition.",
+          "key_numbers": "Profitable project selectivity; O&M portfolio at 1.15 GWp",
+          "citation": "[Page 4, 7]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "WAAREERTL_Q1 FY27_concall_transcript_WAAREERTL_Q1_FY27_concal",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Consolidated unexecuted order book reached ₹5,300 Cr (including solar EPC, BESS EPC, and T&D), executable over the next 12 to 18 months.",
+          "key_numbers": "₹5,300 Cr total unexecuted order book",
+          "citation": "[Page 4, 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "WAAREERTL_Q1 FY27_concall_transcript_WAAREERTL_Q1_FY27_concal",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "HEADLINE",
+          "period_type": "QUARTERLY",
+          "summary": "Consolidated EBITDA margins experienced a slight percentage dip due to the consolidation of APSPL's lower-margin T&D business, even as absolute monetary profitability grew.",
+          "key_numbers": "Q1 FY27 EBITDA at ₹173.48 Cr",
+          "citation": "[Page 4, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "WAAREERTL_Q1 FY27_concall_transcript_WAAREERTL_Q1_FY27_concal",
+          "category": "6. Seasonality (H1/H2)",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Management noted that the order book of ₹5,300 Cr along with incoming pipeline orders will be executed over the next 12-18 months, with ongoing execution paced across quarters.",
+          "key_numbers": "888.81 MWp executed in Q1 FY27",
+          "citation": "[Page 4, 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "WAAREERTL_Q1 FY27_concall_transcript_WAAREERTL_Q1_FY27_concal",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "The 55% acquisition of Associated Power Structures Private Limited (APSPL) was funded through internal self-funding and ~75% debt component.",
+          "key_numbers": "75% debt component for APSPL acquisition",
+          "citation": "[Page 3, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "WAAREERTL_Q1 FY27_concall_transcript_WAAREERTL_Q1_FY27_concal",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Unexecuted BESS EPC order book stands at around ₹200 Cr (part of the overall order book), with storage capacity across orders totaling ~1,520 MWh.",
+          "key_numbers": "₹200 Cr unexecuted BESS order book; ~1,520 MWh BESS capacity",
+          "citation": "[Page 5, 14]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "WAAREERTL_Q1 FY27_concall_transcript_WAAREERTL_Q1_FY27_concal",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "WAAREERTL expanded into T&D via APSPL (108,000 MT/annum manufacturing capacity) and is actively pursuing data center EPC opportunities and IPP assets (198 MWp pipeline).",
+          "key_numbers": "108,000 MT/annum T&D manufacturing; 198 MWp IPP pipeline; ~27 GW domestic and ~10 GW international solar/T&D pipeline chased",
+          "citation": "[Page 3, 5, 9, 10, 12]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "WAAREERTL_Q1 FY27_concall_transcript_WAAREERTL_Q1_FY27_concal",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management refrained from giving strict top-line or bottom-line guidance, but indicated an intent to maintain around 15% EBITDA margin consolidated for FY27.",
+          "key_numbers": "Targeting ~15% consolidated EBITDA margin for FY27",
+          "citation": "[Page 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "WAAREERTL_Q1 FY27_concall_transcript_WAAREERTL_Q1_FY27_concal",
+          "category": "12. Analyst Q&A Concerns",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Analysts questioned the cash flow impact and lower margin profile of the T&D acquisition, group entity order concentration (30-40%), and data center EPC strategy.",
+          "key_numbers": "30-40% order book from group entities",
+          "citation": "[Page 7, 8, 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "WAAREERTL_Q2 FY27_concall_transcript_WAAREERTL_Q2_FY27_concal",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Consolidated unexecuted order book stands at over ₹5,500 Cr as of September 30, 2026, comprising ₹3,300+ Cr from solar and BESS EPC and ₹2,200+ Cr from the T&D vertical.",
+          "key_numbers": "₹5,500+ Cr total OB (₹3,300+ Cr Solar/BESS EPC, ₹2,200+ Cr T&D); 1.7 GWp new orders won in Q2",
+          "citation": "[Page 3, 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "WAAREERTL_Q2 FY27_concall_transcript_WAAREERTL_Q2_FY27_concal",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "HEADLINE",
+          "period_type": "QUARTERLY",
+          "summary": "Q2 FY27 EBITDA stood at ₹159.98 Cr with an EBITDA margin of 15.12%, reflecting dilution from the consolidation of the lower-margin T&D business (APSPL). H1 FY27 EBITDA margin was 16.82%.",
+          "key_numbers": "Q2 FY27 EBITDA ₹159.98 Cr (15.12% margin); H1 FY27 EBITDA ₹333.46 Cr (16.82% margin)",
+          "citation": "[Page 3]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "WAAREERTL_Q2 FY27_concall_transcript_WAAREERTL_Q2_FY27_concal",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "The acquisition of APSPL (~₹1,225 Cr value) was predominantly debt-funded (~75%), leading to a sharp rise in consolidated finance charges (₹36.83 Cr in Q2 vs ₹9.59 Cr in Q1) and depreciation (₹26.97 Cr in Q2 vs ₹5.78 Cr in Q1).",
+          "key_numbers": "Finance cost ₹36.83 Cr; Depreciation ₹26.97 Cr; ~75% acquisition debt funding",
+          "citation": "[Page 7, 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "WAAREERTL_Q2 FY27_concall_transcript_WAAREERTL_Q2_FY27_concal",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Executed 456 MWp of solar EPC projects in Q2 FY27, bringing H1 FY27 total execution to 1,345 MWp. Operational IPP portfolio stands at 82.82 MWp and O&M portfolio at 1.5 GWp.",
+          "key_numbers": "Q2 execution: 456 MWp; H1 execution: 1,345 MWp; IPP: 82.82 MWp; O&M: 1.5 GWp",
+          "citation": "[Page 3, 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "WAAREERTL_Q2 FY27_concall_transcript_WAAREERTL_Q2_FY27_concal",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Company is actively expanding into BESS EPC (seeing robust inquiry pipelines alongside solar plants) and T&D infrastructure (Azamnagar facility expansion of 1 lakh metric tons capacity; APSPL pipeline over ₹20,000 Cr).",
+          "key_numbers": "Azamnagar facility: 1 lakh metric tons; APSPL order pipeline: >₹20,000 Cr",
+          "citation": "[Page 4, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "WAAREERTL_Q2 FY27_concall_transcript_WAAREERTL_Q2_FY27_concal",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management maintains consolidated operating EBITDA margin guidance at ~15% or above for FY27, supported by scaling operating efficiencies and higher-margin solar EPC project conversions.",
+          "key_numbers": "Consolidated EBITDA margin target: ~15%+",
+          "citation": "[Page 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:33 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "WAAREERTL_Q2 FY27_concall_transcript_WAAREERTL_Q2_FY27_concal",
+          "category": "12. Analyst Q&A Concerns",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Analysts questioned the sharp drop in quarterly solar EPC execution (down to 456 MWp from ~889-922 MWp previously), margin compression, higher debt/finance costs post-acquisition, and T&D margin dilution.",
+          "key_numbers": "Q2 execution dropped to 456 MWp due to client land/connectivity delays",
+          "citation": "[Page 5, 6, 7, 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_investor_presentation_WAAREERTL_Q4_FY25_invest",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Unexecuted EPC order book stood at 3,263 MWp (3.26 GWp) as of March 31, 2025, scaling up significantly from 2,365 MWp in FY24 and 817 MWp in FY23.",
+          "key_numbers": "3,263 MWp unexecuted order book; Executed order book reached 1,524 MWp in FY25 vs 704 MWp in FY24.",
+          "citation": "[Page 17]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_investor_presentation_WAAREERTL_Q4_FY25_invest",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "FY25 consolidated EBITDA reached ₹310.90 Cr (excluding other income) with an EBITDA margin of 19.46% (down from 23.64% in FY24 due to scale mix).",
+          "key_numbers": "FY25 EBITDA ₹310.90 Cr, Margin 19.46% (vs ₹207.18 Cr, 23.64% in FY24); Q4 FY25 EBITDA ₹126.33 Cr, Margin 26.51%.",
+          "citation": "[Page 27, 28]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_investor_presentation_WAAREERTL_Q4_FY25_invest",
+          "category": "6. Seasonality (H1/H2)",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Q4 FY25 demonstrated strong acceleration with revenue at ₹476.58 Cr and PAT at ₹93.77 Cr, marking 74.4% and 82.7% YoY growth respectively.",
+          "key_numbers": "Q4 FY25 Revenue ₹476.58 Cr, PAT ₹93.77 Cr (PAT margin 19.67%).",
+          "citation": "[Page 27, 28, 29]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_investor_presentation_WAAREERTL_Q4_FY25_invest",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Cash flow from operating activities improved sharply to ₹302.70 Cr in FY25 compared to ₹127.91 Cr in FY24, while cash and cash equivalents ended at ₹26.79 Cr.",
+          "key_numbers": "CFO ₹302.70 Cr; Cash Flow from Investing -₹236.93 Cr; Shareholders' Funds ₹454.95 Cr.",
+          "citation": "[Page 15, 30]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_investor_presentation_WAAREERTL_Q4_FY25_invest",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Parent group Waaree Energies maintains ~15 GW module capacity and 5.4 GW cell capacity, with planned module capacity reaching 25.7 GW.",
+          "key_numbers": "~15 GW module capacity, 5.4 GW cell capacity, 25.7 GW planned capacity; WAAREERTL executed 2.32 GW cumulative projects with 3.26 GWp under execution.",
+          "citation": "[Page 5, 16, 23]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q4 FY25",
+          "doc_id": "WAAREERTL_Q4 FY25_investor_presentation_WAAREERTL_Q4_FY25_invest",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Expanding rapidly into Battery Energy Storage Systems (BESS) with a 40 MWh BESS order won in Q4 FY25, alongside floating solar projects and large utility-scale hybrid solutions.",
+          "key_numbers": "40 MWh BESS order won in Q4 FY25; 3 floating solar projects aggregating 2.29 MW commissioned.",
+          "citation": "[Page 5, 16, 17]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q1 FY26",
+          "doc_id": "WAAREERTL_Q1 FY26_investor_presentation_WAAREERTL_Q1_FY26_invest",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Unexecuted order book stood at 3,155 MWp as of Q1 FY26, compared to 3,263 MWp in FY25, demonstrating steady large-scale EPC order backlog.",
+          "key_numbers": "3,155 MWp unexecuted order book; new order wins include 435 MWp and 131.6 MWp ground-mounted solar projects in Q1 FY26.",
+          "citation": "[Page 17]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q1 FY26",
+          "doc_id": "WAAREERTL_Q1 FY26_investor_presentation_WAAREERTL_Q1_FY26_invest",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Q1 FY26 consolidated EBITDA reached ₹117.54 Cr representing an EBITDA margin of 19.49%, compared to 17.38% in Q1 FY25, driven by operating leverage and execution efficiency.",
+          "key_numbers": "EBITDA ₹117.54 Cr; EBITDA Margin 19.49%",
+          "citation": "[Page 28]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q1 FY26",
+          "doc_id": "WAAREERTL_Q1 FY26_investor_presentation_WAAREERTL_Q1_FY26_invest",
+          "category": "5. Subsidies & Credits",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Company highlights supportive government policies including the PLI scheme for domestic manufacturing, PM Surya Ghar Muft Bijli Yojana (outlay of ₹75k Cr for 1 Cr households), and VGF schemes for BESS as key growth catalysts.",
+          "key_numbers": "₹24,000 Cr PLI outlay; ₹75k Cr PM Surya Ghar outlay; VGF scheme for 4GWh BESS by FY31.",
+          "citation": "[Page 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q1 FY26",
+          "doc_id": "WAAREERTL_Q1 FY26_investor_presentation_WAAREERTL_Q1_FY26_invest",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Parent Waaree Energies maintains ~15 GW module capacity and 5.4 GW cell capacity. Waaree RTL commissioned 3.03 GW of cumulative projects and holds 769 MWp of O&M portfolio.",
+          "key_numbers": "~15 GW module capacity, 5.4 GW cell capacity (parent); 3.03 GW cumulative commissioned; 769 MWp O&M portfolio.",
+          "citation": "[Page 5, 16]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q1 FY26",
+          "doc_id": "WAAREERTL_Q1 FY26_investor_presentation_WAAREERTL_Q1_FY26_invest",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Expanding presence across Battery Energy Storage Systems (BESS), Green Hydrogen/Electrolyser manufacturing, floating solar, rooftop solutions, and utility-scale hybrid projects.",
+          "key_numbers": "40 MWh BESS project won in Q4 FY25; Green Hydrogen-Electrolyser manufacturing integration.",
+          "citation": "[Page 5, 6, 17]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREERTL_Q2 FY26_investor_presentation_WAAREERTL_Q2_FY26_invest",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Unexecuted EPC order book reached 3,481 MWp as of H1 FY26, scaling up from 3,263 MWp in FY25 and 2,365 MWp in FY24.",
+          "key_numbers": "3,481 MWp unexecuted order book in H1 FY26",
+          "citation": "[Page 16]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREERTL_Q2 FY26_investor_presentation_WAAREERTL_Q2_FY26_invest",
+          "category": "6. Seasonality (H1/H2)",
+          "metric_basis": "ACTUAL",
+          "period_type": "H1",
+          "summary": "H1 FY26 revenue stood at ₹1,377.97 Cr and EBITDA at ₹275.48 Cr, reflecting strong execution momentum with 1,621 MWp executed in H1 FY26 alone.",
+          "key_numbers": "H1 FY26 Revenue: ₹1,377.97 Cr; H1 FY26 EBITDA: ₹275.48 Cr; H1 Execution: 1,621 MWp",
+          "citation": "[Page 16, 26]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREERTL_Q2 FY26_investor_presentation_WAAREERTL_Q2_FY26_invest",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Q2 FY26 consolidated EBITDA margin expanded significantly to 20.39% (up from 13.65% in Q2 FY25), driven by operational efficiencies and favorable project mix.",
+          "key_numbers": "Q2 FY26 EBITDA Margin: 20.39% (₹157.94 Cr on ₹774.78 Cr revenue)",
+          "citation": "[Page 26]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREERTL_Q2 FY26_investor_presentation_WAAREERTL_Q2_FY26_invest",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Waaree Group operates 17.65 GW module manufacturing capacity and 5.4 GW cell manufacturing capacity, providing strong parent support to WAAREERTL.",
+          "key_numbers": "17.65 GW module capacity, 5.4 GW cell capacity (Waaree Group)",
+          "citation": "[Page 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:44 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "WAAREERTL_Q2 FY26_investor_presentation_WAAREERTL_Q2_FY26_invest",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "H1",
+          "summary": "Cash flow from investing activities in H1 FY26 was negative ₹24.88 Cr, reflecting ongoing capital deployment towards IPP assets and infrastructure.",
+          "key_numbers": "H1 FY26 Cash flow from investing: -₹24.88 Cr; Cash & cash equivalents: ₹68.33 Cr",
+          "citation": "[Page 28]"
+        },
+        {
+          "logged_at": "2027-01-02 01:45 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREERTL_Q3 FY26_investor_presentation_WAAREERTL_Q3_FY26_invest",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Unexecuted EPC order book stood at 2,922 MWp as of 9M FY26, backed by major new order wins including a 217.5 MWp and 39.8 MWp ground-mounted solar project won in Q3 FY26.",
+          "key_numbers": "2,922 MWp unexecuted order book; 2,230 MWp executed in 9M FY26",
+          "citation": "[Page 16]"
+        },
+        {
+          "logged_at": "2027-01-02 01:45 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREERTL_Q3 FY26_investor_presentation_WAAREERTL_Q3_FY26_invest",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Q3 FY26 EBITDA reached ₹158.80 Cr representing an EBITDA margin of 18.66%, while 9M FY26 EBITDA stood at ₹434.28 Cr (19.48% margin), reflecting strong execution efficiencies.",
+          "key_numbers": "Q3 FY26 EBITDA ₹158.80 Cr (18.66% margin); 9M FY26 EBITDA ₹434.28 Cr (19.48% margin)",
+          "citation": "[Page 27]"
+        },
+        {
+          "logged_at": "2027-01-02 01:45 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREERTL_Q3 FY26_investor_presentation_WAAREERTL_Q3_FY26_invest",
+          "category": "6. Seasonality (H1/H2)",
+          "metric_basis": "ACTUAL",
+          "period_type": "H1",
+          "summary": "H1 FY26 revenue scaled significantly with 9M FY26 consolidated revenue reaching ₹2,229.03 Cr, already eclipsing full-year FY25 revenue (₹1,597.75 Cr) due to rapid project execution pace.",
+          "key_numbers": "9M FY26 Revenue ₹2,229.03 Cr (+98.8% YoY)",
+          "citation": "[Page 27]"
+        },
+        {
+          "logged_at": "2027-01-02 01:45 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREERTL_Q3 FY26_investor_presentation_WAAREERTL_Q3_FY26_invest",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "H1",
+          "summary": "Cash flow from investing activities for H1 FY26 was negative ₹24.88 Cr, while operating cash flow stood at ₹83.73 Cr, maintaining a strong cash and cash equivalents position of ₹68.33 Cr as of H1 FY26.",
+          "key_numbers": "H1 FY26 CFO ₹83.73 Cr; Capex/Investing outflow ₹24.88 Cr; Cash & Cash Equivalents ₹68.33 Cr",
+          "citation": "[Page 28]"
+        },
+        {
+          "logged_at": "2027-01-02 01:45 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREERTL_Q3 FY26_investor_presentation_WAAREERTL_Q3_FY26_invest",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Parent group (Waaree Energies) capacity stands at ~22 GWp module capacity and 5.4 GWp cell capacity, with Waaree RTL executing a 90 MWh Battery Storage System project alongside utility solar.",
+          "key_numbers": "~22 GWp module capacity, 5.4 GWp cell capacity (Waaree Group); 90 MWh BESS project execution",
+          "citation": "[Page 5, 16]"
+        },
+        {
+          "logged_at": "2027-01-02 01:45 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "WAAREERTL_Q3 FY26_investor_presentation_WAAREERTL_Q3_FY26_invest",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Expanding into diverse RE segments including utility-scale solar, floating solar (2.29 MWp commissioned), rooftop solar (59.26 MWp commissioned), and BESS / hybrid applications.",
+          "key_numbers": "~1,180 MWp O&M portfolio; 59.26 MWp rooftop commissioned; 2.29 MWp floating solar",
+          "citation": "[Page 15, 21]"
+        }
+      ],
+      "ingested_docs": [
+        {
+          "doc_id": "WAAREERTL_Q4 FY25_concall_transcript_WAAREERTL_Q4_FY25_concal",
+          "title": "WAAREERTL_Q4_FY25_concall_transcript.pdf",
+          "period": "Q4 FY25",
+          "doc_type": "concall_transcript",
+          "pages": 16,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:31 IST"
+        },
+        {
+          "doc_id": "WAAREERTL_Q1 FY26_concall_transcript_WAAREERTL_Q1_FY26_concal",
+          "title": "WAAREERTL_Q1_FY26_concall_transcript.pdf",
+          "period": "Q1 FY26",
+          "doc_type": "concall_transcript",
+          "pages": 14,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:32 IST"
+        },
+        {
+          "doc_id": "WAAREERTL_Q2 FY26_concall_transcript_WAAREERTL_Q2_FY26_concal",
+          "title": "WAAREERTL_Q2_FY26_concall_transcript.pdf",
+          "period": "Q2 FY26",
+          "doc_type": "concall_transcript",
+          "pages": 17,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:32 IST"
+        },
+        {
+          "doc_id": "WAAREERTL_Q3 FY26_concall_transcript_WAAREERTL_Q3_FY26_concal",
+          "title": "WAAREERTL_Q3_FY26_concall_transcript.pdf",
+          "period": "Q3 FY26",
+          "doc_type": "concall_transcript",
+          "pages": 18,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:32 IST"
+        },
+        {
+          "doc_id": "WAAREERTL_Q1 FY27_concall_transcript_WAAREERTL_Q1_FY27_concal",
+          "title": "WAAREERTL_Q1_FY27_concall_transcript.pdf",
+          "period": "Q1 FY27",
+          "doc_type": "concall_transcript",
+          "pages": 16,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:33 IST"
+        },
+        {
+          "doc_id": "WAAREERTL_Q2 FY27_concall_transcript_WAAREERTL_Q2_FY27_concal",
+          "title": "WAAREERTL_Q2_FY27_concall_transcript.pdf",
+          "period": "Q2 FY27",
+          "doc_type": "concall_transcript",
+          "pages": 14,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:33 IST"
+        },
+        {
+          "doc_id": "WAAREERTL_Q4 FY25_investor_presentation_WAAREERTL_Q4_FY25_invest",
+          "title": "WAAREERTL_Q4_FY25_investor_presentation.pdf",
+          "period": "Q4 FY25",
+          "doc_type": "investor_presentation",
+          "pages": 31,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:44 IST"
+        },
+        {
+          "doc_id": "WAAREERTL_Q1 FY26_investor_presentation_WAAREERTL_Q1_FY26_invest",
+          "title": "WAAREERTL_Q1_FY26_investor_presentation.pdf",
+          "period": "Q1 FY26",
+          "doc_type": "investor_presentation",
+          "pages": 30,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:44 IST"
+        },
+        {
+          "doc_id": "WAAREERTL_Q2 FY26_investor_presentation_WAAREERTL_Q2_FY26_invest",
+          "title": "WAAREERTL_Q2_FY26_investor_presentation.pdf",
+          "period": "Q2 FY26",
+          "doc_type": "investor_presentation",
+          "pages": 29,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:44 IST"
+        },
+        {
+          "doc_id": "WAAREERTL_Q3 FY26_investor_presentation_WAAREERTL_Q3_FY26_invest",
+          "title": "WAAREERTL_Q3_FY26_investor_presentation.pdf",
+          "period": "Q3 FY26",
+          "doc_type": "investor_presentation",
+          "pages": 29,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:45 IST"
+        }
+      ],
+      "last_updated_ist": "2027-01-02 01:45 IST"
+    },
+    "SOLARWORLD": {
+      "company_name": "Solarworld Energy Solutions Ltd",
+      "stance": "Constructive",
+      "stance_change_log": [
+        {
+          "date": "2027-01-02 01:34 IST",
+          "period": "Q2 FY26",
+          "doc_type": "concall_transcript",
+          "old_stance": "Neutral",
+          "new_stance": "Constructive",
+          "reason": "Successful IPO listing, robust ₹2,500 Cr order book with 60% execution guidance for FY26, and clear backward integration roadmap protecting EPC margins.",
+          "catalyst_or_risk": "Execution speed on large PSU orders and timely commissioning of BESS/Cell manufacturing lines."
+        },
+        {
+          "date": "2027-01-02 01:34 IST",
+          "period": "Q3 FY26",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "184% YoY revenue growth, successful commissioning and ALMM approval of the 1.552 GW module line, and strategic entry into high-margin BESS contracts (>₹800 Cr BESPA signed) validate the growth thesis.",
+          "catalyst_or_risk": "Execution speed on BESS projects, silver price volatility impacting module margins, and timely commissioning of the 1.2 GW cell plant by June 2027."
+        },
+        {
+          "date": "2027-01-02 01:34 IST",
+          "period": "Q4 FY26",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Delivered robust FY26 revenue of ₹1,416 Cr with PAT of ₹120.4 Cr, robust order book of ₹2,800 Cr with 60-40 BESS-solar mix, and successful commissioning of the 1.5 GW module plant and 3.4 GWh BESS facility.",
+          "catalyst_or_risk": "Execution speed on BESS/Cell manufacturing lines, metal cost inflation (copper/aluminium), and currency depreciation impact on imported battery cells."
+        },
+        {
+          "date": "2027-01-02 01:35 IST",
+          "period": "Q2 FY27",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Despite short-term margin strain in Q2 FY27 due to metal price volatility and fixed-price PSU tenders, the order book expanded to ₹3,856 Cr (with 30% BESS mix), BESS manufacturing is operational, and the 2.4 GW cell JV provides a clear roadmap for margin recovery in FY28.",
+          "catalyst_or_risk": "Execution speed on BESS utility orders, timely commissioning of the 2.4 GW cell plant by June 2027, and raw material price trends (copper/aluminium/lithium)."
+        }
+      ],
+      "guidance_ledger": [
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "period": "Q2 FY26",
+          "metric": "FY26 Order Book Execution",
+          "period_target": "FY26",
+          "guided_value": "60% of ₹2,500 Cr order book",
+          "actual_value": "Executed ~60% of ₹2,500 Cr order book (full-year FY26 total income reached ₹1,416 Cr)",
+          "status": "MET",
+          "citation": "[Page 6]",
+          "resolution_note": "Management successfully executed the targeted ~60% of the ₹2,500 Cr order book during FY26. [Q4 FY26 | Page 6, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "period": "Q3 FY26",
+          "metric": "FY26 Revenue Guidance",
+          "period_target": "FY26",
+          "guided_value": "₹1,500 Crores (expected to be exceeded significantly)",
+          "actual_value": "₹1,416 Cr (Exceeded expectation / strong performance)",
+          "status": "MET",
+          "citation": "[Page 10, 11]",
+          "resolution_note": "FY26 total income reached ₹1,416 Cr, with management noting guidance was comfortably exceeded/surpassed. [Q4 FY26 & Q3 FY26 | Page 6, 10, 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "period": "Q3 FY26",
+          "metric": "Solar Cell Facility Commercialization",
+          "period_target": "June 2027",
+          "guided_value": "1.2 GW operational",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "period": "Q4 FY26",
+          "metric": "FY27 Order Book Execution",
+          "period_target": "FY27",
+          "guided_value": "70-75% of ₹2,800 Cr (~₹2,000 Cr top line)",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 6, 17]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "period": "Q4 FY26",
+          "metric": "FY27 Operating Margins",
+          "period_target": "FY27",
+          "guided_value": "8% to 11% EBITDA/PAT range",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "period": "Q4 FY26",
+          "metric": "Solar Cell Facility Commercialization",
+          "period_target": "June 2027",
+          "guided_value": "1.2 GW operational",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "period": "Q2 FY27",
+          "metric": "FY27 Revenue",
+          "period_target": "FY27",
+          "guided_value": "₹1,600 crores to ₹1,700 crores",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "period": "Q2 FY27",
+          "metric": "FY27 PAT",
+          "period_target": "FY27",
+          "guided_value": "₹80 crores to ₹90 crores (5% to 6% PAT margin)",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "period": "Q2 FY27",
+          "metric": "FY28 Revenue",
+          "period_target": "FY28",
+          "guided_value": "~₹3,000 crores",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "period": "Q2 FY27",
+          "metric": "FY28 PAT",
+          "period_target": "FY28",
+          "guided_value": "₹200 crores to ₹220 crores",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "period": "Q2 FY27",
+          "metric": "Solar Cell Facility Commercialization",
+          "period_target": "June 2027",
+          "guided_value": "2.4 GW operational",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 4]"
+        }
+      ],
+      "topic_tracker": [
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "SOLARWORLD_Q2 FY26_concall_transcript_SOLARWORLD_Q2_FY26_conca",
+          "category": "Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Total order book stands at approximately ₹2,500 crores, comprising 95% EPC and BESS projects (such as RUVNL and GUVNL). Management expects to execute about 60% of this order book in the current financial year.",
+          "key_numbers": "~₹2,500 Cr order book; ~60% execution target in FY26",
+          "citation": "[Page 5, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "SOLARWORLD_Q2 FY26_concall_transcript_SOLARWORLD_Q2_FY26_conca",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "A 1.2 GW G12R solar module line in Roorkee commenced operations in August 2025. A 3.4 GWh BESS assembly line at Roorkee is expected by January 2026, a junction box line by March 2026, and a 1.2 GW cell manufacturing facility in Pandhurna, MP is targeted between Dec 2026 and Mar 2027.",
+          "key_numbers": "1.2 GW Module (live), 3.4 GWh BESS (Jan 2026), 1.2 GW Cell (Dec 2026-Mar 2027)",
+          "citation": "[Page 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "SOLARWORLD_Q2 FY26_concall_transcript_SOLARWORLD_Q2_FY26_conca",
+          "category": "Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "The solar cell line project is estimated at ₹575 crores, with ₹420 crores funded via IPO equity proceeds and the remaining ₹155 crores via debt. Module, BESS, and junction box expansions are funded internally through equity.",
+          "key_numbers": "₹575 Cr cell line capex: ₹420 Cr IPO equity, ₹155 Cr debt",
+          "citation": "[Page 14]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "SOLARWORLD_Q2 FY26_concall_transcript_SOLARWORLD_Q2_FY26_conca",
+          "category": "Headline vs Underlying EBITDA",
+          "metric_basis": "HEADLINE",
+          "period_type": "QUARTERLY",
+          "summary": "For Q1 FY26, total income was ₹805.46 million (including other income of ₹123.09 million) with an EBITDA margin of 12.9% and PAT of ₹129.1 million.",
+          "key_numbers": "Total Income ₹805.46 Mn, EBITDA Margin 12.9%, PAT ₹129.1 Mn",
+          "citation": "[Page 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "SOLARWORLD_Q2 FY26_concall_transcript_SOLARWORLD_Q2_FY26_conca",
+          "category": "Seasonality (H1/H2)",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "H1",
+          "summary": "First half of the year is typically muted for Solarworld as order booking occurs around November-January, followed by design and procurement, leading to heavy execution and revenue concentration in Q3 and Q4.",
+          "key_numbers": "H1 muted; Q3/Q4 heavy execution",
+          "citation": "[Page 8, 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q2 FY26",
+          "doc_id": "SOLARWORLD_Q2 FY26_concall_transcript_SOLARWORLD_Q2_FY26_conca",
+          "category": "Revenue Mix Shift",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Solarworld remains 'EPC first', intending to utilize 70%-80% of its in-house manufactured modules and BESS internally to capture component margins within the EPC business rather than acting as a merchant manufacturer.",
+          "key_numbers": "70-80% internal captive consumption of manufacturing",
+          "citation": "[Page 6, 16]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "SOLARWORLD_Q3 FY26_concall_transcript_SOLARWORLD_Q3_FY26_conca",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Solarworld's integrated offering combining BESS manufacturing, containerization, and in-house EPC (switchyards, transmission, statutory approvals) provides rapid after-sales service and turnaround compared to direct Chinese container imports.",
+          "key_numbers": "3.4 GW BESS manufacturing facility; 1 GWh orders in hand",
+          "citation": "[Page 4, 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "SOLARWORLD_Q3 FY26_concall_transcript_SOLARWORLD_Q3_FY26_conca",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Executed order book stands at ₹2,600 crores (7 EPC projects, 2 BESS orders) as of December 31, 2025; pipeline exceeds ₹3,400-3,500 crores including recent L1 wins (one BESS, one solar).",
+          "key_numbers": "₹2,600 Cr executed OB; ₹3,400-3,500 Cr including L1",
+          "citation": "[Page 4, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "SOLARWORLD_Q3 FY26_concall_transcript_SOLARWORLD_Q3_FY26_conca",
+          "category": "3. Disclosed Spot Prices",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Disclosed BESS tariff rates under RUVNL BESPA at ₹2,21,000/MW/month plus ₹27 lakh/MWh subsidy, versus recent market bids dropping to ₹1,77,000/MW/month with ₹18 lakh/MWh subsidy.",
+          "key_numbers": "₹2,21,000/MW/month (RUVNL) vs ₹1,77,000/MW/month market; BESS container import cost ~$65/kW",
+          "citation": "[Page 4, 5, 13]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "SOLARWORLD_Q3 FY26_concall_transcript_SOLARWORLD_Q3_FY26_conca",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "UNDERLYING",
+          "period_type": "QUARTERLY",
+          "summary": "Standalone profits are higher than consolidated profits because the Roorkee module line showed a loss of ~₹11 crores due to depreciation and interest costs before full commercialization and ALMM approval.",
+          "key_numbers": "Q3 FY26 EBITDA ₹754.23 million (12.8% margin); 9M FY26 EBITDA ₹1,146.43 million (14.2% margin)",
+          "citation": "[Page 4, 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "SOLARWORLD_Q3 FY26_concall_transcript_SOLARWORLD_Q3_FY26_conca",
+          "category": "5. Subsidies & Credits",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "RUVNL BESS order includes a government subsidy of ₹27,00,000 per megawatt hour; recent market tenders show subsidies dropping to ₹18,00,000 per megawatt hour.",
+          "key_numbers": "₹27 lakh/MWh subsidy (RUVNL); duty on cell import vs container import 5-6% vs 22%",
+          "citation": "[Page 5, 13]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "SOLARWORLD_Q3 FY26_concall_transcript_SOLARWORLD_Q3_FY26_conca",
+          "category": "6. Seasonality (H1/H2)",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Company expects strong execution momentum to carry forward into Q4 FY26, consistent with historical H2 weighting in Indian solar EPC.",
+          "key_numbers": "9M FY26 revenue ₹7,843.44 million",
+          "citation": "[Page 4, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "SOLARWORLD_Q3 FY26_concall_transcript_SOLARWORLD_Q3_FY26_conca",
+          "category": "7. Revenue Mix Shift",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "FY27 revenue mix is expected to shift more towards BESS and less towards pure solar EPC as utility demand pivots to round-the-clock (RTC) and storage-linked tenders.",
+          "key_numbers": "BESS orders comprise ~23% of current order book",
+          "citation": "[Page 5, 18]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "SOLARWORLD_Q3 FY26_concall_transcript_SOLARWORLD_Q3_FY26_conca",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Net worth stands at ~₹7,991 million and total debt at ~₹2,553 million, resulting in a conservative debt-to-equity ratio of 0.32x as of December 31, 2025.",
+          "key_numbers": "Net worth ₹7,991 Cr; Total debt ₹2,553 Cr; D/E 0.32x",
+          "citation": "[Page 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "SOLARWORLD_Q3 FY26_concall_transcript_SOLARWORLD_Q3_FY26_conca",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Roorkee module line commissioned in July 2025, ALMM approved for 1.552 GW on Dec 23, 2025; output ramping to 50 MW (Jan), 70 MW (Feb), 80-90 MW/month (March onwards). 1.2 GW solar cell facility targeted for June 2027. 3.4 GWh BESS manufacturing facility setting up.",
+          "key_numbers": "1.552 GW ALMM module capacity; 1.2 GW cell capacity (June 2027); 3.4 GWh BESS capacity",
+          "citation": "[Page 4, 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "SOLARWORLD_Q3 FY26_concall_transcript_SOLARWORLD_Q3_FY26_conca",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Targeting C&I segment in Northern India (especially Delhi NCR) where BESS acts as a backup/UPS replacing banned diesel generator sets.",
+          "key_numbers": "Targeting 1-2 GW of C&I BESS/UPS replacements over next 12 months",
+          "citation": "[Page 5, 20]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "SOLARWORLD_Q3 FY26_concall_transcript_SOLARWORLD_Q3_FY26_conca",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management expects to comfortably exceed previous ₹1,500 crores revenue guidance for FY26, with ~20% of the current order book executable in Q4 FY26.",
+          "key_numbers": "20% order book execution in Q4 FY26",
+          "citation": "[Page 6, 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "SOLARWORLD_Q3 FY26_concall_transcript_SOLARWORLD_Q3_FY26_conca",
+          "category": "12. Analyst Q&A Concerns",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Analysts questioned silver price inflation quadrupling paste costs, SJVN land delays and arbitration status, BESS tender price erosion, and reasons for executive director Rishabh Jain stepping down.",
+          "key_numbers": "Silver cost per panel up from ₹500 to ₹2,000",
+          "citation": "[Page 8, 9, 10, 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "SOLARWORLD_Q4 FY26_concall_transcript_SOLARWORLD_Q4_FY26_conca",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Solarworld is positioned as India's only EPC company backward-integrated into module and cell manufacturing, providing a competitive edge against supply chain bottlenecks and ALMM/ALCM requirements.",
+          "key_numbers": "1.5 GW module line operational; 1.2 GW cell line coming up by June 2027",
+          "citation": "[Page 4, 14]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "SOLARWORLD_Q4 FY26_concall_transcript_SOLARWORLD_Q4_FY26_conca",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Total order book stands at ₹2,800 Cr, comprising ₹1,674 Cr from solar EPC and O&M and ₹1,136 Cr from BESS, EPC, and IPP-related projects.",
+          "key_numbers": "₹2,800 Cr total OB (₹1,674 Cr Solar EPC + ₹1,136 Cr BESS)",
+          "citation": "[Page 3, 4, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "SOLARWORLD_Q4 FY26_concall_transcript_SOLARWORLD_Q4_FY26_conca",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Q4 FY26 EBITDA stood at ₹73 Cr with a 12.1% margin, impacted by global supply chain headwinds and raw material price increases due to West Asian conflicts.",
+          "key_numbers": "₹73 Cr EBITDA; 12.1% margin",
+          "citation": "[Page 5, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "SOLARWORLD_Q4 FY26_concall_transcript_SOLARWORLD_Q4_FY26_conca",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Net worth stands at ₹844.8 Cr with a conservative total debt-to-equity ratio of 0.3x as of March 31, 2026. BESS manufacturing facility capex was ₹55-60 Cr.",
+          "key_numbers": "₹844.8 Cr net worth; 0.3x debt-to-equity; ₹55-60 Cr BESS capex",
+          "citation": "[Page 5, 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "SOLARWORLD_Q4 FY26_concall_transcript_SOLARWORLD_Q4_FY26_conca",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Roorkee 1.5 GW solar module facility is fully operational with ALMM approval. 3.4 GWh automated BESS manufacturing plant (KUKA robotics) is ready with trials underway. 1.2 GW solar cell facility in Pandhurna is targeted for commercial operation by June 2027.",
+          "key_numbers": "1.5 GW module live; 3.4 GWh BESS under trial; 1.2 GW cell live June 2027",
+          "citation": "[Page 4, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "SOLARWORLD_Q4 FY26_concall_transcript_SOLARWORLD_Q4_FY26_conca",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Company secured significant BESS EPC orders including NTPC thermal stations in Solapur and Unchahar aggregating ~514 MWh (₹500 Cr including O&M) and a 260 MW DC BOS package from NTPC REL in Bikaner.",
+          "key_numbers": "514 MWh BESS orders (₹500 Cr); 260 MW DC Bikaner BOS (₹200 Cr)",
+          "citation": "[Page 3, 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "SOLARWORLD_Q4 FY26_concall_transcript_SOLARWORLD_Q4_FY26_conca",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management guides to convert ~70-75% of the ₹2,800 Cr order book (~₹2,000 Cr top line) in FY27, with overall operating margins expected in the 8% to 11% range depending on raw material price trends.",
+          "key_numbers": "~70-75% execution of ₹2,800 Cr OB (~₹2,000 Cr revenue); 8-11% margin range",
+          "citation": "[Page 6, 17]"
+        },
+        {
+          "logged_at": "2027-01-02 01:34 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "SOLARWORLD_Q4 FY26_concall_transcript_SOLARWORLD_Q4_FY26_conca",
+          "category": "12. Analyst Q&A Concerns",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Analysts questioned margin compression in Q4, deployment timeline of cell manufacturing IPO proceeds, execution velocity of BESS vs solar EPC, and impact of rising metal/copper prices and forex fluctuations.",
+          "key_numbers": "Copper up 40%, Aluminum up 50% since Oct 2025; USDINR at 96",
+          "citation": "[Page 6, 18, 19]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "SOLARWORLD_Q2 FY27_concall_transcript_SOLARWORLD_Q2_FY27_conca",
+          "category": "Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Consolidated order book reached ₹3,856 Cr as of October 31, 2026, comprising ₹2,718 Cr in Solar EPC & O&M and ₹1,138 Cr in BESS EPC (~30% mix).",
+          "key_numbers": "₹3,856 Cr total OB; ₹2,718 Cr solar EPC; ₹1,138 Cr BESS EPC",
+          "citation": "[Page 3]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "SOLARWORLD_Q2 FY27_concall_transcript_SOLARWORLD_Q2_FY27_conca",
+          "category": "FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management revised FY27 guidance to ₹1,600-1,700 Cr top-line with 5-6% PAT margin (~₹80-90 Cr PAT), and guided for FY28 top-line of ~₹3,000 Cr with ₹200-220 Cr PAT.",
+          "key_numbers": "FY27 Revenue: ₹1,600-1,700 Cr, PAT: ₹80-90 Cr; FY28 Revenue: ₹3,000 Cr, PAT: ₹200-220 Cr",
+          "citation": "[Page 5, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "SOLARWORLD_Q2 FY27_concall_transcript_SOLARWORLD_Q2_FY27_conca",
+          "category": "Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Fully automated BESS manufacturing facility commissioned with KUKA robotics; 1 GW capacity covered by orders. The 2.4 GW solar cell JV facility in Narmadapuram is on track for June 2027 commercial production.",
+          "key_numbers": "BESS automated facility live; 2.4 GW solar cell JV targeted for June 2027; first equity tranche of ₹26.8 Cr paid on Oct 30, 2026",
+          "citation": "[Page 3, 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "SOLARWORLD_Q2 FY27_concall_transcript_SOLARWORLD_Q2_FY27_conca",
+          "category": "New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Solarworld is entering high-margin Data Center EPC via an overseas JV partnership and launched 1, 2, and 5 kWh residential BESS battery packs, alongside C&I installations.",
+          "key_numbers": "Data Center EPC JV targeted by end of FY27; residential battery packs launched",
+          "citation": "[Page 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "SOLARWORLD_Q2 FY27_concall_transcript_SOLARWORLD_Q2_FY27_conca",
+          "category": "Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Net worth stood at ₹862 Cr as of September 30, 2026, with a conservative debt-to-equity ratio of 0.46x. First equity tranche for the Narmadapuram cell JV (₹26.8 Cr) was paid post-quarter on October 30, 2026.",
+          "key_numbers": "Net worth ₹862 Cr; Debt-to-Equity 0.46x; ₹26.8 Cr cell JV equity tranche",
+          "citation": "[Page 4, 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:35 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "SOLARWORLD_Q2 FY27_concall_transcript_SOLARWORLD_Q2_FY27_conca",
+          "category": "Analyst Q&A Concerns",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Analysts questioned severe margin compression, guidance downgrades, fixed-price PSU tenders lacking pass-throughs, and shareholder wealth erosion post-IPO, prompting board evaluation of short-term value creation actions.",
+          "key_numbers": "EBITDA margin 5.9%; PAT ₹4.2 Cr; Board evaluating shareholder value actions",
+          "citation": "[Page 5, 6, 10, 11]"
+        }
+      ],
+      "ingested_docs": [
+        {
+          "doc_id": "SOLARWORLD_Q2 FY26_concall_transcript_SOLARWORLD_Q2_FY26_conca",
+          "title": "SOLARWORLD_Q2_FY26_concall_transcript.pdf",
+          "period": "Q2 FY26",
+          "doc_type": "concall_transcript",
+          "pages": 19,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:34 IST"
+        },
+        {
+          "doc_id": "SOLARWORLD_Q3 FY26_concall_transcript_SOLARWORLD_Q3_FY26_conca",
+          "title": "SOLARWORLD_Q3_FY26_concall_transcript.pdf",
+          "period": "Q3 FY26",
+          "doc_type": "concall_transcript",
+          "pages": 21,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:34 IST"
+        },
+        {
+          "doc_id": "SOLARWORLD_Q4 FY26_concall_transcript_SOLARWORLD_Q4_FY26_conca",
+          "title": "SOLARWORLD_Q4_FY26_concall_transcript.pdf",
+          "period": "Q4 FY26",
+          "doc_type": "concall_transcript",
+          "pages": 20,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:34 IST"
+        },
+        {
+          "doc_id": "SOLARWORLD_Q2 FY27_concall_transcript_SOLARWORLD_Q2_FY27_conca",
+          "title": "SOLARWORLD_Q2_FY27_concall_transcript.pdf",
+          "period": "Q2 FY27",
+          "doc_type": "concall_transcript",
+          "pages": 19,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:35 IST"
+        }
+      ],
+      "last_updated_ist": "2027-01-02 01:35 IST"
+    },
+    "UTLSOLAR": {
+      "company_name": "Fujiyama Power Systems Ltd",
+      "stance": "Constructive",
+      "stance_change_log": [
+        {
+          "date": "2027-01-02 01:37 IST",
+          "period": "Q3 FY26",
+          "doc_type": "concall_transcript",
+          "old_stance": "Neutral",
+          "new_stance": "Constructive",
+          "reason": "Q3 FY26 revenue grew 73.8% YoY with EBITDA more than doubling and margins expanding to 18.7%, driven by successful backward integration into solar cells (Dadri 1 GW plant commissioned under budget).",
+          "catalyst_or_risk": "Faster-than-expected ramp-up of DCR cell capacity unlocking subsidy-backed rooftop demand."
+        },
+        {
+          "date": "2027-01-02 01:37 IST",
+          "period": "Q4 FY26",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Q4 FY26 revenue grew 87.5% YoY with EBITDA more than doubling and margins expanding, backed by successful commissioning of the 2 GW Ratlam module facility and strong backward integration strategy.",
+          "catalyst_or_risk": "Execution and ramp-up of the planned 1.2 GW TOPCon cell line and mitigation of Bawal plant disruption via third-party sourcing."
+        },
+        {
+          "date": "2027-01-02 01:38 IST",
+          "period": "Q1 FY27",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Q1 FY27 revenue grew 125.3% YoY with EBITDA up 140.6% and margins expanding to 18.9%, driven by strong rooftop demand and backward integration. Management upgraded full-year revenue growth guidance from 50% to 70% YoY.",
+          "catalyst_or_risk": "Execution of the Ratlam 2 GW Li-ion battery facility and timing of insurance claim recovery for the Bawal fire."
+        },
+        {
+          "date": "2027-01-02 01:38 IST",
+          "period": "Q2 FY27",
+          "doc_type": "concall_transcript",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Q2 FY27 revenue doubled YoY (+130% to ₹1,307 Cr) and H1 revenue nearly matched full-year FY26, backed by robust B2C retail reach and expanding backward integration.",
+          "catalyst_or_risk": "Execution and ramp-up of the Ratlam Li-ion and Hathras tubular battery capacities, alongside clarity on PM Surya Ghar 2.0 and ALMM List-II enforcement."
+        }
+      ],
+      "guidance_ledger": [
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "period": "Q3 FY26",
+          "metric": "FY27 Sales Volume (Solar Panels, Inverters, Batteries)",
+          "period_target": "FY27",
+          "guided_value": "Minimum 1 GW each",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "period": "Q4 FY26",
+          "metric": "FY27 Revenue Growth",
+          "period_target": "FY27",
+          "guided_value": "50% YoY growth",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 12]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "period": "Q4 FY26",
+          "metric": "FY27 PAT Margins",
+          "period_target": "FY27",
+          "guided_value": "11% to 13%",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 19]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "period": "Q1 FY27",
+          "metric": "FY27 Revenue Growth",
+          "period_target": "FY27",
+          "guided_value": "70% YoY growth (revised from 50%)",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "period": "Q1 FY27",
+          "metric": "FY27 EBITDA Margins",
+          "period_target": "FY27",
+          "guided_value": "Sustainable to improve (around 18% - 19%)",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "period": "Q2 FY27",
+          "metric": "FY27 Revenue Growth",
+          "period_target": "FY27",
+          "guided_value": "70% YoY growth (deferred revision to Q3)",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 5, 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "period": "Q2 FY27",
+          "metric": "FY27 EBITDA Margins",
+          "period_target": "FY27",
+          "guided_value": "Sustainable around 18%-19%",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 8, 9]"
+        }
+      ],
+      "topic_tracker": [
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "UTLSOLAR_Q3 FY26_concall_transcript_UTLSOLAR_Q3_FY26_concall",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Channel partner network expanded by over 60 distributors, 400 dealers, and 20 exclusive Shoppes outlets, taking the total partner base past 8,200 to deepen local presence and service quality.",
+          "key_numbers": "8,200+ total channel partners; +60 distributors, +400 dealers, +20 Shoppes in Q3",
+          "citation": "[Page 3]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "UTLSOLAR_Q3 FY26_concall_transcript_UTLSOLAR_Q3_FY26_concall",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Q3 FY26 EBITDA reached ₹1,099 million (more than double YoY) with margins expanding 320 bps YoY to 18.7%, driven by scaling benefits and increased in-house manufacturing.",
+          "key_numbers": "₹1,099 million EBITDA; 18.7% margin vs 15.5% in Q3 FY25",
+          "citation": "[Page 3-4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "UTLSOLAR_Q3 FY26_concall_transcript_UTLSOLAR_Q3_FY26_concall",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Dadri 1 GW solar cell facility was completed for ~₹300 crores (under the original ₹400 crore budget). Ratlam expansion capital expenditure totals ₹272 crores, with ₹159 crores for machinery (₹106 cr modules, ₹28 cr inverters, ₹25 cr Li-ion batteries).",
+          "key_numbers": "₹300 crores Dadri Capex; ₹272 crores Ratlam Capex",
+          "citation": "[Page 6, 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "UTLSOLAR_Q3 FY26_concall_transcript_UTLSOLAR_Q3_FY26_concall",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Successfully commissioned 1 GW solar cell manufacturing plant at Dadri, UP, for captive consumption. Total solar panel manufacturing capacity stands at 1,639 MW, power electronics at 1,743 MW, and battery capacity at 1,863 MWh.",
+          "key_numbers": "1 GW solar cell live; 1.639 GW solar panels; 1.743 GW power electronics; 1.863 GWh batteries",
+          "citation": "[Page 3, 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "quarter": "Q3 FY26",
+          "doc_id": "UTLSOLAR_Q3 FY26_concall_transcript_UTLSOLAR_Q3_FY26_concall",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management guided to a minimum sales volume of 1 gigawatt each for solar panels, inverters, and batteries for FY27, backed by scaling Ratlam and Dadri facilities.",
+          "key_numbers": "1 GW+ volume target each for solar panels, inverters, and batteries in FY27",
+          "citation": "[Page 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "UTLSOLAR_Q4 FY26_concall_transcript_UTLSOLAR_Q4_FY26_concall",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Channel partner network crossed 8,900 as of March 2026, adding over 80 distributors, 450 dealers, and 30 exclusive Shoppes in Q4 alone, with primary focus on Tier 2/3 towns and villages.",
+          "key_numbers": "8,900+ channel partners; added 400,000+ households in FY26 via inverter sales",
+          "citation": "[Page 3, 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "UTLSOLAR_Q4 FY26_concall_transcript_UTLSOLAR_Q4_FY26_concall",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "BIS department questioned and seized 10-15 SKUs out of ~500 SKUs (inverters and batteries); management states BIS was not mandatory on those SKUs and legal team expects no material penalty or operational impact.",
+          "key_numbers": "10-15 SKUs under question out of 500 SKUs",
+          "citation": "[Page 7, 16]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "UTLSOLAR_Q4 FY26_concall_transcript_UTLSOLAR_Q4_FY26_concall",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Q4 FY26 EBITDA doubled YoY to ₹1,715 mn with margins improving to 19% (vs 16.5% in Q4 FY25), driven by a 2.1% expansion in material margins from backward integration and scale efficiencies.",
+          "key_numbers": "Q4 EBITDA ₹1,715 mn; Margin 19.0%",
+          "citation": "[Page 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "UTLSOLAR_Q4 FY26_concall_transcript_UTLSOLAR_Q4_FY26_concall",
+          "category": "5. Subsidies & Credits",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "PM Surya Ghar Muft Bijli Yojana provides a massive incremental opportunity with over 7 million untapped rooftop installations (~25 GW opportunity), supporting on-grid segment growth.",
+          "key_numbers": "7 million untapped installations (~25 GW opportunity)",
+          "citation": "[Page 4, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "UTLSOLAR_Q4 FY26_concall_transcript_UTLSOLAR_Q4_FY26_concall",
+          "category": "6. Seasonality (H1/H2)",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Management noted seasonal variations in quarterly revenues, with Q4 traditionally being stronger (e.g., Q1 guided at ~₹900 cr, Q2/Q3 at ~₹800 cr, Q4 higher).",
+          "key_numbers": "Q4 FY26 revenue ₹9,008 mn",
+          "citation": "[Page 16]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "UTLSOLAR_Q4 FY26_concall_transcript_UTLSOLAR_Q4_FY26_concall",
+          "category": "7. Revenue Mix Shift",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Estimated current product mix across components stands roughly at 40% solar panels, 40% power electronics/inverters, and 20% batteries, fluctuating based on regional demand and outages.",
+          "key_numbers": "40% panels / 40% electronics / 20% batteries",
+          "citation": "[Page 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "UTLSOLAR_Q4 FY26_concall_transcript_UTLSOLAR_Q4_FY26_concall",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Total gross debt stood at ₹4,615 mn and net debt-to-equity improved to 0.25x as of March 31, 2026, aided by IPO proceeds and internal accruals.",
+          "key_numbers": "Gross debt ₹4,615 mn; Net D/E 0.25x",
+          "citation": "[Page 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "UTLSOLAR_Q4 FY26_concall_transcript_UTLSOLAR_Q4_FY26_concall",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Commissioned 2,000 MW solar panel facility at Ratlam; announced 1,200 MW TOPCon solar cell line at Ratlam with ₹350 cr capex. Bawal lead-acid plant (1.3 GW) temporarily suspended due to fire, with third-party alternate arrangements activated.",
+          "key_numbers": "Ratlam panel facility 2,000 MW commissioned; TOPCon cell line 1,200 MW announced (₹350 cr capex)",
+          "citation": "[Page 3, 4, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "UTLSOLAR_Q4 FY26_concall_transcript_UTLSOLAR_Q4_FY26_concall",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "ANNUAL",
+          "summary": "Expanding into southern states (Andhra Pradesh, Telangana, Karnataka) and eastern regions (Odisha, Assam, West Bengal) with customized on-grid and hybrid solutions.",
+          "key_numbers": "New focus states: AP, Telangana, Karnataka, Odisha, Assam, West Bengal",
+          "citation": "[Page 14, 15]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "UTLSOLAR_Q4 FY26_concall_transcript_UTLSOLAR_Q4_FY26_concall",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management guided for ~50% revenue growth in FY27 and sustainable PAT margins in the 11% to 13% range.",
+          "key_numbers": "50% revenue growth guidance; 11%-13% PAT margin guidance",
+          "citation": "[Page 12, 19]"
+        },
+        {
+          "logged_at": "2027-01-02 01:37 IST",
+          "quarter": "Q4 FY26",
+          "doc_id": "UTLSOLAR_Q4 FY26_concall_transcript_UTLSOLAR_Q4_FY26_concall",
+          "category": "12. Analyst Q&A Concerns",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Analysts focused on sharp increase in raw material inventory (rising to over ₹500 cr out of ₹900 cr total inventory), Bawal plant fire impact on margins/operations, BIS SKU seizures, and utilization ramp-up of Ratlam capacity.",
+          "key_numbers": "Inventory days at 83 days (vs 71 days YoY)",
+          "citation": "[Page 6, 7, 10]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "UTLSOLAR_Q1 FY27_concall_transcript_UTLSOLAR_Q1_FY27_concall",
+          "category": "12. Analyst Q&A Concerns",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Management clarified a BIS non-compliance issue where officials identified 15 SKUs out of 500 worth about ₹20M (less than 1% of inventory), noting it stemmed from differing definitions and that products now hold BIS certification via NABL labs.",
+          "key_numbers": "15 SKUs out of 500; <1% of inventory (approx. ₹20M)",
+          "citation": "[Page 16-17]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "UTLSOLAR_Q1 FY27_concall_transcript_UTLSOLAR_Q1_FY27_concall",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Discussed the Bawal facility fire incident resulting in a provisional exception loss of ₹1,436M (pre-tax); assets are adequately insured and full recovery is expected by the end of FY27.",
+          "key_numbers": "₹1,436M exceptional loss provision (₹1,074M post-tax)",
+          "citation": "[Page 5, 7]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "UTLSOLAR_Q1 FY27_concall_transcript_UTLSOLAR_Q1_FY27_concall",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Channel partner network expanded by over 80 distributors, 1,000 dealers, and 30 exclusive Shoppes, taking total network partners to over 10,100. Odisha and Uttarakhand were added as fully covered states.",
+          "key_numbers": ">10,100 channel partners; >80 distributors, >1,000 dealers added",
+          "citation": "[Page 3, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "UTLSOLAR_Q1 FY27_concall_transcript_UTLSOLAR_Q1_FY27_concall",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Commissioned 2 GW solar panel manufacturing and 2 GW power electronics capacity at Ratlam, bringing total panel capacity to 3.5 GW and power electronics to 4 GW. Existing DCR cell plant operating at 80%+ utilization.",
+          "key_numbers": "Solar panels: 3.5 GW total; Power Electronics: 4 GW total; Cell utilization: 80%+",
+          "citation": "[Page 4, 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "UTLSOLAR_Q1 FY27_concall_transcript_UTLSOLAR_Q1_FY27_concall",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management revised full-year FY27 revenue growth guidance upward from 50% YoY to 70% YoY, driven by robust demand and new Ratlam capacities.",
+          "key_numbers": "FY27 revenue growth guidance revised to 70% YoY",
+          "citation": "[Page 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "UTLSOLAR_Q1 FY27_concall_transcript_UTLSOLAR_Q1_FY27_concall",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "UNDERLYING",
+          "period_type": "QUARTERLY",
+          "summary": "Normalized PAT excluding the ₹1,074M post-tax Bawal fire provision stood at ₹1,652M, representing a 144.5% YoY growth with a normalized PAT margin of 12.3%.",
+          "key_numbers": "Normalized PAT: ₹1,652M; Normalized PAT margin: 12.3%",
+          "citation": "[Page 5]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "UTLSOLAR_Q1 FY27_concall_transcript_UTLSOLAR_Q1_FY27_concall",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Cumulative gross block including CWIP expected to reach ₹1,300 crores by the end of FY27. FY27 capex of ₹500 crores to be funded via ₹100 crores IPO cash, ₹200 crores debt, and ₹200 crores internal accruals.",
+          "key_numbers": "Cumulative gross block target: ₹1,300 crores; FY27 Capex: ₹500 crores",
+          "citation": "[Page 13, 15]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q1 FY27",
+          "doc_id": "UTLSOLAR_Q1 FY27_concall_transcript_UTLSOLAR_Q1_FY27_concall",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Monitoring PM Surya Ghar 2.0 proposals which are expected to include battery storage incentives and generation-linked subsidies. 2 GW lithium-ion battery plant at Ratlam is on track for Q2 FY27 commissioning.",
+          "key_numbers": "2 GW Li-ion battery plant commissioning in Q2 FY27",
+          "citation": "[Page 4, 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "UTLSOLAR_Q2 FY27_concall_transcript_UTLSOLAR_Q2_FY27_concall",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "ACTUAL",
+          "period_type": "H1",
+          "summary": "Fujiyama operates primarily as a B2C consumer company in household energy, with over 85% of revenue coming from retail households and small businesses via more than 10,200 channel partners, distributors, dealers, and exclusive UTL shoppes across 25+ states.",
+          "key_numbers": "10,200+ channel partners; added >100 distributors & >1,000 dealers in H1 FY27; Odisha and Uttarakhand moved to fully covered categories [Page 3]",
+          "citation": "[Page 3]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "UTLSOLAR_Q2 FY27_concall_transcript_UTLSOLAR_Q2_FY27_concall",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Management noted that module price overcapacity hurts B2B commodity players, whereas Fujiyama's modules feed captive systems and proprietary retail channels, insulating company economics.",
+          "key_numbers": "None disclosed",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "UTLSOLAR_Q2 FY27_concall_transcript_UTLSOLAR_Q2_FY27_concall",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "HEADLINE",
+          "period_type": "QUARTERLY",
+          "summary": "Q2 FY27 EBITDA was ₹223 Cr (up 116% YoY) with an EBITDA margin of 17.1%, moderating from 18.9% in Q1 FY27 due to Ratlam fixed overhead absorption lags, seasonal rooftop softness, and higher marketing/freight costs.",
+          "key_numbers": "Q2 FY27 EBITDA ₹223 Cr; EBITDA margin 17.1% [Page 3, 5, 8]",
+          "citation": "[Page 3, 5, 8]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "UTLSOLAR_Q2 FY27_concall_transcript_UTLSOLAR_Q2_FY27_concall",
+          "category": "5. Subsidies & Credits",
+          "metric_basis": "ACTUAL",
+          "period_type": "H1",
+          "summary": "PM Surya Ghar Muft Bijli Yojana has crossed 60 lakh households, 19 GW installed, and over ₹36,000 Cr of subsidy released as of October 31, 2026. Over 50% of Fujiyama's H1 revenue is derived from on-grid and DCR subsidy-linked markets.",
+          "key_numbers": "60 lakh+ households covered; >50% revenue from on-grid/DCR subsidy markets [Page 6, 11]",
+          "citation": "[Page 6, 11]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "UTLSOLAR_Q2 FY27_concall_transcript_UTLSOLAR_Q2_FY27_concall",
+          "category": "6. Seasonality (H1/H2)",
+          "metric_basis": "ACTUAL",
+          "period_type": "H1",
+          "summary": "H1 FY27 revenue reached ₹2,652 Cr, virtually matching the entire FY26 revenue of ₹2,655 Cr, reflecting strong H1 momentum and normal seasonal softness in Q2 for rooftop solar.",
+          "key_numbers": "H1 FY27 Revenue ₹2,652 Cr [Page 3]",
+          "citation": "[Page 3]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "UTLSOLAR_Q2 FY27_concall_transcript_UTLSOLAR_Q2_FY27_concall",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Total debt stood at ₹851 Cr against cash of ₹52 Cr (net debt ₹800 Cr, net debt-to-equity of 0.55x), driven by working capital expansion and Ratlam capex. Management noted an ongoing board-level evaluation of a QIP for debt repayment.",
+          "key_numbers": "Total debt ₹851 Cr; Cash ₹52 Cr; Net debt ₹800 Cr; Net D/E 0.55x [Page 8, 13]",
+          "citation": "[Page 8, 13]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "UTLSOLAR_Q2 FY27_concall_transcript_UTLSOLAR_Q2_FY27_concall",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "QUARTERLY",
+          "summary": "Current manufacturing capacities include 1 GW solar cells, 3.5 GW solar panels, 4 GW power electronics, and 545 MWh Li-ion batteries. Ratlam 2 GW power electronics and panels were commissioned in August; 3 GWh Li-ion at Ratlam and 1 GW tubular battery at Hathras are coming online next quarter, while 1.2 GW TOPCon cell at Ratlam is on track for Q1 FY28.",
+          "key_numbers": "Cell: 1 GW (expanding to 2.2 GW); Panels: 3.5 GW; Power Electronics: 4 GW; Li-ion: 545 MWh (expanding to 3.5 GWh) [Page 4]",
+          "citation": "[Page 4]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "UTLSOLAR_Q2 FY27_concall_transcript_UTLSOLAR_Q2_FY27_concall",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "PM Surya Ghar 2.0 under government consideration proposes support for battery storage, generation-linked incentives, and shared rooftop solar, aligning directly with Fujiyama's integrated hybrid and BESS portfolio.",
+          "key_numbers": "PM Surya Ghar 2.0 under discussion [Page 6]",
+          "citation": "[Page 6]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "UTLSOLAR_Q2 FY27_concall_transcript_UTLSOLAR_Q2_FY27_concall",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management deferred any full-year revenue growth guidance revision (previously guided at 70% YoY) until Q3 results, awaiting clarity on PM Surya Ghar 2.0 and ALMM List-II enforcement. Sustainable EBITDA margin is guided at 18%-19%.",
+          "key_numbers": "EBITDA margin guidance: 18%-19%; Revenue growth guidance deferred to Q3 [Page 5, 8, 9]",
+          "citation": "[Page 5, 8, 9]"
+        },
+        {
+          "logged_at": "2027-01-02 01:38 IST",
+          "quarter": "Q2 FY27",
+          "doc_id": "UTLSOLAR_Q2 FY27_concall_transcript_UTLSOLAR_Q2_FY27_concall",
+          "category": "12. Analyst Q&A Concerns",
+          "metric_basis": "QUALITATIVE",
+          "period_type": "QUARTERLY",
+          "summary": "Analysts questioned the margin dip in Q2, the sharp increase in other expenses and absolute inventory/debt levels, and sustainability of B2C margins compared to B2B peers.",
+          "key_numbers": "Other expenses up due to Ratlam overheads and marketing; Inventory up to ₹1,230 Cr [Page 5, 8, 11, 12]",
+          "citation": "[Page 5, 8, 11, 12]"
+        }
+      ],
+      "ingested_docs": [
+        {
+          "doc_id": "UTLSOLAR_Q3 FY26_concall_transcript_UTLSOLAR_Q3_FY26_concall",
+          "title": "UTLSOLAR_Q3_FY26_concall_transcript.pdf",
+          "period": "Q3 FY26",
+          "doc_type": "concall_transcript",
+          "pages": 17,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:37 IST"
+        },
+        {
+          "doc_id": "UTLSOLAR_Q4 FY26_concall_transcript_UTLSOLAR_Q4_FY26_concall",
+          "title": "UTLSOLAR_Q4_FY26_concall_transcript.pdf",
+          "period": "Q4 FY26",
+          "doc_type": "concall_transcript",
+          "pages": 22,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:37 IST"
+        },
+        {
+          "doc_id": "UTLSOLAR_Q1 FY27_concall_transcript_UTLSOLAR_Q1_FY27_concall",
+          "title": "UTLSOLAR_Q1_FY27_concall_transcript.pdf",
+          "period": "Q1 FY27",
+          "doc_type": "concall_transcript",
+          "pages": 21,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:38 IST"
+        },
+        {
+          "doc_id": "UTLSOLAR_Q2 FY27_concall_transcript_UTLSOLAR_Q2_FY27_concall",
+          "title": "UTLSOLAR_Q2_FY27_concall_transcript.pdf",
+          "period": "Q2 FY27",
+          "doc_type": "concall_transcript",
+          "pages": 15,
+          "ar_pages_filtered": null,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 01:38 IST"
+        }
+      ],
+      "last_updated_ist": "2027-01-02 01:38 IST"
     }
   },
   "stance_change_log": [],
