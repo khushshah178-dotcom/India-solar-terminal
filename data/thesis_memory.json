@@ -184,6 +184,15 @@
           "new_stance": "Constructive",
           "reason": "Waaree delivered stellar FY26 results with revenue surging 83.7% YoY to ₹26,536.77 Cr and PAT doubling to ₹3,884.15 Cr, backed by aggressive execution across domestic and US manufacturing capacities.",
           "catalyst_or_risk": "Execution speed of large-scale integrated cell/wafer/module facilities and navigation of US trade/tariff policies."
+        },
+        {
+          "date": "2027-01-02 00:21 IST",
+          "period": "FY26",
+          "doc_type": "annual_report",
+          "old_stance": "Constructive",
+          "new_stance": "Constructive",
+          "reason": "Waaree delivered record FY26 financials with revenue of ₹26,537 Cr and Operating EBITDA of ₹5,909 Cr (+117% YoY), while aggressively executing its Waaree 2.0 multi-vertical integration strategy across ingots, cells, BESS, and T&D.",
+          "catalyst_or_risk": "Execution of the 10 GW ingot-wafer and 20 GWh BESS projects, resolution of US EAPA trade investigations, and timely commissioning of guided capacities."
         }
       ],
       "guidance_ledger": [
@@ -291,6 +300,16 @@
           "actual_value": null,
           "status": "OPEN",
           "citation": "[Prior Memory]"
+        },
+        {
+          "logged_at": "2027-01-02 00:21 IST",
+          "period": "FY26",
+          "metric": "FY27 Operating EBITDA",
+          "period_target": "FY27",
+          "guided_value": "₹7,000 Cr to ₹7,700 Cr",
+          "actual_value": null,
+          "status": "OPEN",
+          "citation": "[Page 21, 37]"
         }
       ],
       "topic_tracker": [
@@ -1503,6 +1522,83 @@
           "summary": "Regulatory disclosures confirm robust governance with statutory auditor S R B C & CO LLP issuing unmodified audit reports on the consolidated financial statements.",
           "key_numbers": "Auditor: S R B C & CO LLP (Unmodified opinion)",
           "citation": "[Page 1]"
+        },
+        {
+          "logged_at": "2027-01-02 00:21 IST",
+          "quarter": "FY26",
+          "doc_id": "WAAREEENER_FY26_annual_report_WAAREEENER_FY26_annual_r",
+          "category": "1. Moat, Edge & Retail",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Retail revenue reached ₹5,515.25 Crores (contributing 20.78% of FY26 revenue), growing 84% YoY across a network of 700+ franchises, 2,500+ Authorised Selling Partners (ASPs), and 5,000+ MNRE-registered integrators.",
+          "key_numbers": "₹5,515.25 Cr retail revenue (+84% YoY); 700+ franchises; 2,500+ ASPs",
+          "citation": "[Page 66]"
+        },
+        {
+          "logged_at": "2027-01-02 00:21 IST",
+          "quarter": "FY26",
+          "doc_id": "WAAREEENER_FY26_annual_report_WAAREEENER_FY26_annual_r",
+          "category": "2. Order Book & Trade Shocks",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Total order book stood at approximately ₹61,500 Crores as of July 28, 2026, with 60% comprising overseas orders. Meanwhile, US CBP formally commenced an EAPA investigation regarding historical module component origins, leading to a provision of ₹294.78 Crores.",
+          "key_numbers": "₹61,500 Cr Order Book; 60% Overseas; ₹294.78 Cr EAPA provision",
+          "citation": "[Page 6, 68]"
+        },
+        {
+          "logged_at": "2027-01-02 00:21 IST",
+          "quarter": "FY26",
+          "doc_id": "WAAREEENER_FY26_annual_report_WAAREEENER_FY26_annual_r",
+          "category": "4. Headline vs Underlying EBITDA",
+          "metric_basis": "HEADLINE",
+          "period_type": "ANNUAL",
+          "summary": "Consolidated operating EBITDA came in at ₹5,908.64 Crores, representing a 117.10% YoY increase and an operating EBITDA margin of 22.27% (Total EBITDA reached ₹6,617 Cr inclusive of other items).",
+          "key_numbers": "₹5,908.64 Cr Operating EBITDA; 22.27% Operating EBITDA margin",
+          "citation": "[Page 6, 20]"
+        },
+        {
+          "logged_at": "2027-01-02 00:21 IST",
+          "quarter": "FY26",
+          "doc_id": "WAAREEENER_FY26_annual_report_WAAREEENER_FY26_annual_r",
+          "category": "8. Capex & Funding",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Total committed capex under Waaree 2.0 stands at over ₹30,000 Crores, covering organic scale-ups across BESS (~₹10,000 Cr), solar value chain (₹12,000+ Cr), glass (~₹3,900 Cr), and RE power infrastructure (~₹3,250 Cr) alongside ~₹2,000 Cr in strategic acquisitions.",
+          "key_numbers": "₹30,000+ Cr committed strategic capex; Debt-to-Equity at 0.21x",
+          "citation": "[Page 6, 13, 21]"
+        },
+        {
+          "logged_at": "2027-01-02 00:21 IST",
+          "quarter": "FY26",
+          "doc_id": "WAAREEENER_FY26_annual_report_WAAREEENER_FY26_annual_r",
+          "category": "9. Capacity, Cell/Wafer & BESS",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Solar module manufacturing capacity reached ~25.8 GW (production of 12.6 GW), solar cell capacity at 5.4 GW (expanding to 15.4 GW at Unn), 10 GW ingot-wafer facility under construction in Nagpur, and BESS container capacity operational at 5.15 GWh targeting 20 GWh.",
+          "key_numbers": "~25.8 GW modules; 5.4 GW cells; 10 GW ingot-wafer UC; 5.15 GWh BESS live",
+          "citation": "[Page 6, 32, 33]"
+        },
+        {
+          "logged_at": "2027-01-02 00:21 IST",
+          "quarter": "FY26",
+          "doc_id": "WAAREEENER_FY26_annual_report_WAAREEENER_FY26_annual_r",
+          "category": "10. New Demand Vectors",
+          "metric_basis": "ACTUAL",
+          "period_type": "ANNUAL",
+          "summary": "Waaree expanded aggressively into adjacencies, acquiring stakes in Kotsons (transformers, 9,530 MVA), Racemosa Energy (smart meters), APSPL (T&D, 108k MTPA), and commissioning inverter (3.05 GW) and green hydrogen electrolyser (1 GW at Dungri) facilities.",
+          "key_numbers": "3.05 GW inverters; 9,530 MVA transformers; 1 GW electrolyser plant",
+          "citation": "[Page 6, 13]"
+        },
+        {
+          "logged_at": "2027-01-02 00:21 IST",
+          "quarter": "FY26",
+          "doc_id": "WAAREEENER_FY26_annual_report_WAAREEENER_FY26_annual_r",
+          "category": "11. FY Guidance & Execution",
+          "metric_basis": "GUIDANCE",
+          "period_type": "ANNUAL",
+          "summary": "Management guided FY27 Operating EBITDA to be in the range of ₹7,000 Crores to ₹7,700 Crores, driven by commissioning and ramp-ups across BESS, cells, inverters, and modules.",
+          "key_numbers": "₹7,000 Cr to ₹7,700 Cr FY27 Operating EBITDA guidance",
+          "citation": "[Page 21, 37]"
         }
       ],
       "ingested_docs": [
@@ -1695,9 +1791,19 @@
           "ar_pages_filtered": null,
           "scanned_pdf_direct_mode": false,
           "ingested_at_ist": "2027-01-01 13:21 IST"
+        },
+        {
+          "doc_id": "WAAREEENER_FY26_annual_report_WAAREEENER_FY26_annual_r",
+          "title": "WAAREEENER_FY26_annual_report.pdf",
+          "period": "FY26",
+          "doc_type": "annual_report",
+          "pages": 258,
+          "ar_pages_filtered": 48,
+          "scanned_pdf_direct_mode": false,
+          "ingested_at_ist": "2027-01-02 00:21 IST"
         }
       ],
-      "last_updated_ist": "2027-01-01 13:21 IST"
+      "last_updated_ist": "2027-01-02 00:21 IST"
     },
     "PREMIERENE": {
       "company_name": "Premier Energies Ltd",
