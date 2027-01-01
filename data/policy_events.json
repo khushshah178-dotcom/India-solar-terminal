@@ -51,12 +51,6 @@
         "note": "₹75,021 Cr approved for 1 Cr rooftop solar households."
       },
       {
-        "date": "2026-12-10",
-        "event": "Portal Registrations First Closed",
-        "date_type": "Pause",
-        "note": "Fresh registrations first halted overnight near 1 Cr active cap (briefly reopened 12 Dec and filled within hours)."
-      },
-      {
         "date": "2026-12-18",
         "event": "MNRE Official Pause Press Release",
         "date_type": "Announcement",
@@ -137,7 +131,7 @@
     ]
   },
   {
-    "date": "2025-02-02",
+    "date": "2025-02-01",
     "end_date": "Ongoing",
     "end_note": "Permanent tariff (no sunset announced)",
     "region": "India",
@@ -178,10 +172,10 @@
     "source_url": "https://energy-solutions.co/policy-intelligence/trade-and-tariffs/india-basic-customs-duty-bcd",
     "timeline": [
       {
-        "date": "2025-02-02",
-        "event": "Effective",
+        "date": "2025-02-01",
+        "event": "Union Budget Announcement (eff. 2 Feb 2025)",
         "note": "BCD+AIDC restructured; nil SWS applied on modules & cells.",
-        "date_type": "Enforced"
+        "date_type": "Announcement"
       },
       {
         "date": "2025-09-22",
@@ -192,7 +186,7 @@
     ]
   },
   {
-    "date": "2019-03-08",
+    "date": "2019-02-19",
     "end_date": "2026-03-31",
     "end_note": "Watch renewal / Phase-II updates in Live News",
     "region": "India",
@@ -234,10 +228,10 @@
     "source_url": "https://mnre.gov.in/offerings/schemes-and-services/details/pradhan-mantri-kisan-urja-suraksha-evam-utthaan-mahabhiyaan-pm-kusum-kzM2IjMtQWa",
     "timeline": [
       {
-        "date": "2019-03-08",
-        "event": "Launched",
+        "date": "2019-02-19",
+        "event": "Cabinet Approval (CCEA) — Launched",
         "note": "Approved for Components A, B & C decentralized solar & agri-pumps.",
-        "date_type": "Launch"
+        "date_type": "Announcement"
       },
       {
         "date": "2026-03-31",

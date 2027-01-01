@@ -371,7 +371,8 @@
     "ticker_yf": "CLEANMAX.NS",
     "exchange": "NSE",
     "bucket": "Renewable IPP",
-    "in_house_mfg": "N/A (Pure C&I IPP)"
+    "in_house_mfg": "N/A (Pure C&I IPP)",
+    "symbol": "CLEANMAX"
   },
   {
     "id": "UTLSOLAR",
@@ -379,7 +380,8 @@
     "ticker_yf": "UTLSOLAR.NS",
     "exchange": "NSE",
     "bucket": "Module & Ancillary",
-    "listing_date": "2025-11-20"
+    "listing_date": "2025-11-20",
+    "symbol": "UTLSOLAR"
   },
   {
     "id": "OSWALPUMPS",
@@ -388,7 +390,8 @@
     "exchange": "NSE",
     "bucket": "Pumps & BOS",
     "listing_date": "2025-06-20",
-    "in_house_mfg": "Yes — Pumps & Motors"
+    "in_house_mfg": "Yes — Pumps & Motors",
+    "symbol": "OSWALPUMPS"
   },
   {
     "id": "GKENERGY",
@@ -397,21 +400,24 @@
     "exchange": "NSE",
     "bucket": "Pumps & BOS",
     "listing_date": "2025-09-26",
-    "in_house_mfg": "Unverified (Pump EPC / Supply)"
+    "in_house_mfg": "Unverified (Pump EPC / Supply)",
+    "symbol": "GKENERGY"
   },
   {
     "id": "SWELECTES",
     "name": "Swelect Energy Systems Ltd",
     "ticker_yf": "SWELECTES.NS",
     "exchange": "NSE",
-    "bucket": "Module & Ancillary"
+    "bucket": "Module & Ancillary",
+    "symbol": "SWELECTES"
   },
   {
     "id": "ZODIAC",
     "name": "Zodiac Energy Ltd",
     "ticker_yf": "ZODIAC.NS",
     "exchange": "NSE",
-    "bucket": "Solar EPC & O&M"
+    "bucket": "Solar EPC & O&M",
+    "symbol": "ZODIAC"
   },
   {
     "id": "RELIANCE",
@@ -419,7 +425,8 @@
     "ticker_yf": "RELIANCE.NS",
     "exchange": "NSE",
     "bucket": "Diversified Giants",
-    "in_house_mfg": "Yes — Integrated Giga-Complex (Ramping)"
+    "in_house_mfg": "Yes — Integrated Giga-Complex (Ramping)",
+    "symbol": "RELIANCE"
   },
   {
     "id": "TATAPOWER",
@@ -427,7 +434,8 @@
     "ticker_yf": "TATAPOWER.NS",
     "exchange": "NSE",
     "bucket": "Diversified Giants",
-    "in_house_mfg": "Yes — TP Solar (4.3 GW Cell+Module)"
+    "in_house_mfg": "Yes — TP Solar (4.3 GW Cell+Module)",
+    "symbol": "TATAPOWER"
   },
   {
     "id": "JSWENERGY",
@@ -435,7 +443,8 @@
     "ticker_yf": "JSWENERGY.NS",
     "exchange": "NSE",
     "bucket": "Diversified Giants",
-    "in_house_mfg": "N/A (IPP / Hydro / Thermal)"
+    "in_house_mfg": "N/A (IPP / Hydro / Thermal)",
+    "symbol": "JSWENERGY"
   },
   {
     "id": "NTPC",
@@ -443,6 +452,7 @@
     "ticker_yf": "NTPC.NS",
     "exchange": "NSE",
     "bucket": "Diversified Giants",
-    "in_house_mfg": "N/A (Utility / Generation)"
+    "in_house_mfg": "N/A (Utility / Generation)",
+    "symbol": "NTPC"
   }
 ]
