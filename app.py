@@ -74,7 +74,23 @@ from ui_v19_panels import (
     render_deep_extractor_upload_box,
     transcribe_voice_if_provided,
 )
-APP_VERSION = "v1.9.5"
+APP_VERSION = "v1.9.5.1"
+
+_M_TO_CR = normalize_inr_millions_text
+
+_DIR_FMT = format_direction_pill
+
+def _v195_policy_status(ev: dict) -> str:
+    st_raw = str(ev.get("status") or "ACTIVE")
+    end_s = str(ev.get("end_date") or ev.get("next_cutoff") or "").strip()
+    if len(end_s) == 10 and end_s[4] == "-" and end_s[7] == "-":
+        try:
+            if end_s < datetime.now(IST).strftime("%Y-%m-%d") and "CUTOFF" not in st_raw.upper():
+                return "⚠ Cutoff Passed — Verify"
+        except Exception:
+            pass
+    return st_raw
+
 from solar_analytics_v192 import (
     get_data_completeness_badges,
     normalize_period_label,
@@ -2113,7 +2129,7 @@ with tabs[4]:
                     try:
                         res = ingest_company_document(
                             api_key=api_key, company_id=sel_co_id, company_name=comp_by_id[sel_co_id]["name"],
-                            period=period_str, doc_type=sel_doc_type, title=pdf_name, pdf_bytes=pdf_bytes, model_name=gemini_model,
+                            period=normalize_period_label(period_str), doc_type=sel_doc_type, title=pdf_name, pdf_bytes=pdf_bytes, model_name=gemini_model,
                         )
                         if sel_q == "Q4":
                             try:
@@ -2317,6 +2333,7 @@ with tabs[4]:
         st.markdown("### Stance Change Log (Append-Only Audit Trail)")
         src_caption("**Source:** `data/thesis_memory.json` · Collapsible cards — zero text cutoff, highlighted only when stance shifts")
         scl = sort_rows_by_period_desc(co_mem.get("stance_change_log", []), key="period")
+        scl = [r for r in scl if not is_non_earnings_boilerplate(str(r.get('summary') or r.get('note') or ''))]
         if scl:
             for idx_s, sc_row in enumerate(scl):
                 old_st = str(sc_row.get("old_stance", "")).strip()

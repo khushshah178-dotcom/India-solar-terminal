@@ -248,16 +248,6 @@ def render_qoq_financial_charts(fins: list[dict[str, Any]], company_id: str) -> 
 
     raw_df = pd.DataFrame(fins).copy()
     num_cols = [c for c in ["revenue_cr", "op_ebitda_cr", "pat_cr", "ebitda_margin_pct", "rm_pct_sales", "other_income_cr", "da_cr", "finance_cost_cr"] if c in raw_df.columns]
-    if "doc_type" in df.columns:
-        df["doc_type"] = df["doc_type"].astype(str).replace({"reg33_result": "Reg 33", "concall_transcript": "Concall", "annual_report": "Annual Report", "investor_presentation": "IR Pres"})
-    if "identity_status" in df.columns:
-        def _clean_status(row):
-            st_val = str(row.get("identity_status") or "").upper()
-            core_ok = all(pd.notna(row.get(k)) for k in ("revenue_cr", "op_ebitda_cr", "pat_cr") if k in row.index)
-            if not core_ok and pd.notna(row.get("revenue_cr")):
-                return "PARTIAL"
-            return st_val or "—"
-        df["identity_status"] = df.apply(_clean_status, axis=1)
     for c in num_cols:
         raw_df[c] = pd.to_numeric(raw_df[c], errors="coerce")
 
@@ -269,6 +259,17 @@ def render_qoq_financial_charts(fins: list[dict[str, Any]], company_id: str) -> 
     if df.empty:
         st.warning(f"All {len(empty_df)} saved period(s) for **{company_id}** are empty/unextracted (`EMPTY / RETRY`). Re-run via **Run Deep Extractor** below.")
         return
+
+    if "doc_type" in df.columns:
+        df["doc_type"] = df["doc_type"].astype(str).replace({"reg33_result": "Reg 33", "concall_transcript": "Concall", "annual_report": "Annual Report", "investor_presentation": "IR Pres"})
+    if "identity_status" in df.columns:
+        def _clean_status(row):
+            st_val = str(row.get("identity_status") or "").upper()
+            core_ok = all(pd.notna(row.get(k)) for k in ("revenue_cr", "op_ebitda_cr", "pat_cr") if k in row.index)
+            if not core_ok and pd.notna(row.get("revenue_cr")):
+                return "PARTIAL"
+            return st_val or "—"
+        df["identity_status"] = df.apply(_clean_status, axis=1)
 
     # Deduplicate (period, basis): prefer CONSOLIDATED & latest highest-revenue populated record
     df["_is_consol"] = df.get("basis", pd.Series("", index=df.index)).astype(str).str.upper().str.contains("CONSOL").astype(int)
