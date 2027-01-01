@@ -113,137 +113,194 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap');
+
     html, body, [class*="css"] {
-        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         color: #0f172a;
     }
-    .stApp { background-color: #f8fafc; }
-    section[data-testid="stSidebar"] { background-color: #ffffff; border-right: 1px solid #e2e8f0; }
-    .block-container { padding-top: 1.0rem; padding-bottom: 2rem; max-width: 1480px; }
-    .tabular { font-variant-numeric: tabular-nums; }
+    .stApp { background-color: #f4f6f9; }
+    section[data-testid="stSidebar"] {
+        background-color: #ffffff;
+        border-right: 1px solid #e2e8f0;
+    }
+    .block-container {
+        padding-top: 2.9rem !important;
+        padding-bottom: 2.5rem !important;
+        max-width: 1480px;
+    }
+    .tabular { font-variant-numeric: tabular-nums; font-family: 'JetBrains Mono', 'Inter', monospace; }
 
-    /* Hide hover anchor link icons next to headings */
-    [data-testid="stHeaderActionElements"] { display: none !important; }
-    h1 a, h2 a, h3 a, h4 a { display: none !important; }
+    /* Brand Header Bar */
+    .term-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #0f172a;
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .term-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 21px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #0f172a;
+        line-height: 1.2;
+    }
+    .term-subtitle {
+        font-size: 11.5px;
+        color: #64748b;
+        margin-top: 4px;
+        font-weight: 500;
+    }
+    .term-meta {
+        font-size: 11px;
+        font-weight: 600;
+        color: #475569;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        padding: 5px 10px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+    @keyframes pulseDot {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.45; transform: scale(0.92); }
+    }
+    .live-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #16a34a;
+        display: inline-block;
+        animation: pulseDot 2.2s ease-in-out infinite;
+        flex-shrink: 0;
+    }
 
+    /* Unified Pill Tab Bar (kills Streamlit's default blue underline) */
+    div[data-baseweb="tab-list"] {
+        gap: 5px;
+        background: #e9edf3;
+        padding: 5px;
+        border-radius: 11px;
+        border: 1px solid #dde3ec;
+        margin-bottom: 14px;
+    }
+    div[data-baseweb="tab-highlight"] { display: none !important; }
+    div[data-baseweb="tab-border"] { display: none !important; }
+    button[data-baseweb="tab"] {
+        border-radius: 8px !important;
+        padding: 6px 12px !important;
+        font-size: 12.5px !important;
+        font-weight: 600 !important;
+        color: #475569 !important;
+        background: transparent !important;
+        border: none !important;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+    button[data-baseweb="tab"]:hover {
+        background: rgba(255, 255, 255, 0.7) !important;
+        color: #0f172a !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+    }
+
+    /* Multiselect Tags — unified slate */
     span[data-baseweb="tag"] {
-        border: 1px solid #7dd3fc !important;
-        color: #0c4a6e !important;
+        background-color: #e2e8f0 !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        font-size: 11.5px !important;
         font-weight: 600 !important;
     }
-    span[data-baseweb="tag"] span { color: #0c4a6e !important; }
+    span[data-baseweb="tag"] span { color: #0f172a !important; }
 
-    .kpi-card {
+    /* Cards & Expanders */
+    .kpi-card, .hz-card, .panel-card {
         background: #ffffff;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #e2e8f0;
         border-radius: 10px;
-        padding: 11px 14px;
-        margin-bottom: 6px;
-        box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    .kpi-label { font-size: 11px; color: #475569; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
-    .kpi-val { font-size: 22px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; line-height: 1.15; }
-    .kpi-sub { font-size: 11px; margin-top: 3px; font-variant-numeric: tabular-nums; color: #475569; }
+    .kpi-card { padding: 12px 15px; margin-bottom: 8px; }
+    .hz-card { padding: 10px 8px; text-align: center; }
+    .panel-card { padding: 14px 16px; margin-bottom: 10px; color: #0f172a !important; }
+    .kpi-card:hover, .hz-card:hover, .panel-card:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+        transform: translateY(-1px);
+    }
+    .panel-card h4, .panel-card strong, .panel-card b { color: #0f172a !important; }
 
-    .hz-card {
-        background: #ffffff;
-        border: 1px solid #cbd5e1;
-        border-radius: 9px;
-        padding: 9px 7px;
-        text-align: center;
-        box-shadow: 0 1px 2px rgba(15,23,42,0.03);
-        height: 100%;
-    }
-    .hz-lbl { font-size: 11px; color: #475569; font-weight: 700; letter-spacing: 0.35px; text-transform: uppercase; }
-    .hz-val { font-size: 15.5px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 3px 0; }
+    .kpi-label { font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+    .kpi-val { font-size: 22px; color: #0f172a; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .kpi-sub { font-size: 11px; margin-top: 3px; font-variant-numeric: tabular-nums; color: #475569; }
+    .hz-lbl { font-size: 11px; color: #64748b; font-weight: 700; letter-spacing: 0.35px; text-transform: uppercase; }
+    .hz-val { font-size: 15.5px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 3px 0; color: #0f172a; }
     .hz-sub { font-size: 11px; color: #64748b; font-variant-numeric: tabular-nums; line-height: 1.3; }
 
     .pos { color: #15803d; font-weight: 600; }
     .neg { color: #dc2626; font-weight: 600; }
     .amb { color: #b45309; font-weight: 600; }
-    .mut { color: #475569; }
+    .mut { color: #64748b; }
 
+    /* Quiet Source Captions (no dashed clutter) */
     .src-cap {
         font-size: 11.5px;
-        color: #475569;
-        margin: 2px 0 8px 0;
-        padding: 3px 0;
-        border-bottom: 1px dashed #cbd5e1;
+        color: #64748b;
+        margin: 0 0 12px 0;
+        padding: 0;
+        line-height: 1.4;
     }
-    .src-cap b { color: #0f172a; }
-    .src-cap code { background: #e2e8f0; color: #0f172a; padding: 1px 4px; border-radius: 4px; font-size: 11px; }
-    .src-cap a { color: #0284c7; font-weight: 600; text-decoration: none; }
-    .src-cap a:hover { text-decoration: underline; }
+    .src-cap b { color: #334155; }
+    .src-cap code { background: #e2e8f0; color: #0f172a; padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+    .src-cap a { color: #0f172a; font-weight: 600; text-decoration: underline; text-decoration-color: #cbd5e1; }
 
-    .panel-card {
+    /* Clean Expanders & Inputs */
+    div[data-testid="stExpander"] {
         background: #ffffff;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #e2e8f0;
         border-radius: 10px;
-        padding: 12px 15px;
-        margin-bottom: 9px;
-        color: #0f172a !important;
-        box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+        margin-bottom: 10px;
     }
-    .panel-card h4, .panel-card strong, .panel-card b { color: #0f172a !important; }
-    .panel-card p, .panel-card div { color: #334155 !important; }
-    .panel-card a { color: #0284c7; font-weight: 600; text-decoration: none; }
-    .panel-card a:hover { text-decoration: underline; }
+    div[data-testid="stMetric"] {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 10px 14px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
 
+    /* Pills */
     .pill {
         display: inline-block;
-        padding: 2px 8px;
+        padding: 2px 9px;
         border-radius: 999px;
         font-size: 11px;
         font-weight: 700;
-        margin-right: 4px;
+        letter-spacing: 0.25px;
         vertical-align: middle;
     }
+    .pill-live { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .pill-blue { background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; }
     .pill-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .pill-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
     .pill-amber { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-    .pill-blue { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
-    .pill-slate { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .pill-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
     .pill-outlay { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; font-size: 11px; }
-
-    [data-testid="stElementToolbar"] { display: none !important; }
-
-    div[data-testid="stDownloadButton"] > button {
-        background-color: #0284c7 !important;
-        color: #ffffff !important;
-        border: none !important;
-        font-weight: 600 !important;
-        border-radius: 8px !important;
-    }
-    div[data-testid="stDownloadButton"] > button:hover {
-        background-color: #0369a1 !important;
-    }
-
-    button[data-baseweb="tab"] { font-size: 13px !important; font-weight: 600 !important; padding: 8px 12px !important; color: #334155 !important; }
-    
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-html, body, [class*="css"] { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important; }
-.stApp { background: #f8fafc !important; }
-.mono, td, .stMetricValue, [data-testid="stMetricValue"] { font-family: 'JetBrains Mono', monospace !important; font-variant-numeric: tabular-nums; }
-@keyframes fadeUpSoft { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.25); } }
-.pulse-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; animation: pulseDot 1.8s infinite; vertical-align: middle; }
-.pulse-green { background: #10b981; }
-.pulse-amber { background: #f59e0b; }
-.panel-card { background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 12px !important; box-shadow: 0 1px 3px rgba(15,23,42,0.04) !important; transition: transform 0.16s ease, box-shadow 0.16s ease; animation: fadeUpSoft 0.25s ease; }
-.panel-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,23,42,0.07) !important; }
-/* Tone down loud bright-blue default multiselect chips into sleek slate pills */
-span[data-baseweb="tag"] { background-color: #e2e8f0 !important; color: #0f172a !important; border-radius: 6px !important; border: 1px solid #cbd5e1 !important; font-weight: 500 !important; }
-span[data-baseweb="tag"] svg { fill: #475569 !important; }
-/* Sleek pill tab bar */
-button[data-baseweb="tab"] { font-size: 13px !important; font-weight: 600 !important; padding: 6px 12px !important; border-radius: 8px !important; color: #475569 !important; }
-button[data-baseweb="tab"][aria-selected="true"] { background: #0f172a !important; color: #f8fafc !important; }
-div[data-baseweb="tab-highlight"] { display: none !important; }
-.kpi-strip { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 14px 0; }
-.kpi-chip { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 14px; font-size: 12px; color: #475569; box-shadow: 0 1px 2px rgba(15,23,42,0.03); }
-.kpi-chip b { color: #0f172a; font-family: 'JetBrains Mono', monospace; font-size: 13px; margin-left: 4px; }
-
-</style>
+    </style>
     """,
     unsafe_allow_html=True,
 )
@@ -629,8 +686,25 @@ with st.sidebar:
         f"DB Philosophy: **Append-Only** (never deletes past facts; saves to SQLite + JSON logs)."
     )
 
-# --- Header ---
-st.markdown("## India Solar Intelligence Terminal <span class='pill pill-blue'>v1.9.2 LIVE</span>", unsafe_allow_html=True)
+# --- Header (v1.9.3 Brand Bar) ---
+st.markdown(
+    """
+    <div class="term-header">
+        <div class="term-header-left">
+            <div class="term-title">
+                <span class="live-dot"></span>
+                India Solar Intelligence Terminal
+                <span class="pill pill-live">v1.9.3 LIVE</span>
+            </div>
+            <div class="term-subtitle">32-Stock Coverage · NSE / BSE · ₹ Cr · Audited AR &gt; Reg 33 &gt; IR Pres &gt; Concall</div>
+        </div>
+        <div class="term-header-right">
+            <span class="term-meta">Institutional Equity Desk</span>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 tabs = st.tabs([
     "Overview",
@@ -2212,7 +2286,7 @@ with tabs[4]:
         else:
             st.info("Guidance commitments will accumulate here quarter by quarter.")
 
-            _t5_cid = st.session_state.get('t5_selected_co') or (companies[0]['id'] if companies else 'WAAREEENER')
+        _t5_cid = st.session_state.get('t5_selected_co') or (companies[0]['id'] if companies else 'WAAREEENER')
         render_deep_extractor_upload_box(_t5_cid, get_api_key(), gemini_model, allowed_types=['concall_transcript', 'investor_presentation'], key_prefix='t5_deep')
         render_pre_earnings_tearsheet(_t5_cid)
         render_concall_3mode_panel(_t5_cid)
