@@ -195,7 +195,8 @@ SUN_TO_GRID_HTML = """<!DOCTYPE html>
     </g>
   </svg>
 
-  <div id="detailBox" class="detail-box"></div>
+  <div id="detailBox" class="detail-box"><div style="font-size:11px;color:#fbbf24;margin-top:6px;">⚠ Starter placeholder data — illustrative ₹/W cost stack, not live market quotes.</div>
+</div>
 </div>
 
 <script>

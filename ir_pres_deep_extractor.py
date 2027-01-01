@@ -104,7 +104,7 @@ def run_ir_pres_deep_extraction(
     company_id: str,
     period: str,
     pdf_bytes: bytes,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
     prev_slide_topics: list[str] | None = None,
 ) -> dict[str, Any]:
     """Run slide triage -> pypdf mini-PDF slice -> Gemini Vision extraction."""

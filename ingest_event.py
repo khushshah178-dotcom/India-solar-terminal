@@ -194,7 +194,7 @@ def ingest_company_document(
     doc_type: str,
     title: str,
     pdf_bytes: bytes,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
 ) -> dict[str, Any]:
     pages = extract_pdf_pages(pdf_bytes)
     doc_id = f"{company_id}_{period}_{doc_type}_{re.sub(r'[^a-zA-Z0-9]+', '_', title)[:24]}"
@@ -578,7 +578,7 @@ def ingest_research_paper(
     publisher: str,
     publish_date: str,
     pdf_bytes: bytes,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
 ) -> dict[str, Any]:
     """
     Indexes a research report into SQLite FTS5, cross-checks EVERY GW forecast
@@ -804,7 +804,7 @@ def answer_concall_question_v16(
     company_id: str,
     question: str,
     quarter_filter: str = "ALL",
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
 ) -> str:
     """Grounded Q&A analyst over saved FTS5 full-page transcripts + deep notes + promises with Quarter Filter."""
     scope = None if company_id == "ALL" else company_id
@@ -880,7 +880,7 @@ Rules:
 def reconcile_guidance_vs_actuals(
     api_key: str,
     company_id: str,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
 ) -> int:
     """
     Scans already-ingested topic_entries & deep_notes for company_id and resolves
@@ -940,7 +940,7 @@ def generate_company_living_memo(
     api_key: str,
     company_id: str,
     company_name: str,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
 ) -> str:
     """Tab 6: Synthesizes ALL ingested quarters + live prices/spot + promises into a living buy-side memo."""
     term_ctx = build_terminal_context(company_id=company_id)
@@ -980,7 +980,7 @@ Structure into 5 razor-sharp markdown sections (cite `[Quarter | Page X]` inline
 def generate_sector_pulse_memo(
     api_key: str,
     period_filter: str,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
 ) -> str:
     """Tab 6 Sector Earnings Pulse: synthesizes ALL ingested companies in a quarter/FY to spot themes & outliers."""
     summary = get_sector_period_summary(period_filter)
@@ -1047,7 +1047,7 @@ def split_body_and_followups(text: str) -> tuple[str, list[str]]:
 def reconcile_promises_with_evidence(
     api_key: str,
     company_id: str,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
 ) -> dict[str, Any]:
     """Compare OPEN / ON_TRACK promises against newer saved filings and update statuses with proof."""
     from memory_store import get_management_promises, get_filing_deep_notes, update_promise_status
@@ -1122,7 +1122,7 @@ def run_delta_pass(
     doc_id: str,
     company_id: str,
     period: str,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
 ) -> dict[str, Any]:
     """
     Targeted 'Find Missed Details' pass over cached FTS5 pages.
@@ -1198,7 +1198,7 @@ def generate_cross_tab_diagnosis_note(
     api_key: str,
     company_id: str,
     period: str,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
 ) -> str:
     """Synthesizes Financials + Concall Narrative + Peer Median + Live Context into one structured diagnosis."""
     from memory_store import build_cross_tab_diagnosis

@@ -655,13 +655,33 @@ def normalize_to_cr(val: Any, units_original: str = "INR Cr") -> float | None:
 
 def run_accounting_identity_check(row: dict[str, Any], tol_pct: float = 2.0) -> tuple[str, str]:
     """
-    0%-AI ±2% accounting identity & basis verification gate.
-    Returns (status: 'PASS'|'WARN', note).
+    0%-AI ±2% accounting identity, period-isolation & basis verification gate.
+    Returns (status: 'PASS'|'WARN'|'PARTIAL', note).
     """
     issues: list[str] = []
     basis = str(row.get("basis", "CONSOLIDATED")).upper()
     if "STANDALONE" in basis:
         issues.append("Standalone-only basis (verify if Consolidated exists)")
+
+    # v1.9.6: Period duration guard (reject 6M/9M/12M inside quarterly rows)
+    p_type = str(row.get("period_type") or "").upper()
+    p_months = row.get("period_months")
+    if p_type == "QUARTERLY" and p_months is not None:
+        try:
+            pm = int(float(p_months))
+            if pm != 3:
+                issues.append(f"Period duration mismatch: {pm}M row inside QUARTERLY slot (must be 3M)")
+        except Exception:
+            pass
+
+    # v1.9.6: Empty & partial extraction guards
+    rev_chk = _to_float(row.get("revenue_cr"))
+    ebitda_chk = _to_float(row.get("op_ebitda_cr"))
+    pat_chk = _to_float(row.get("pat_cr"))
+    if rev_chk is None and ebitda_chk is None and pat_chk is None:
+        return "PARTIAL", "Empty extraction (no Revenue, EBITDA, or PAT) — needs re-run"
+    if rev_chk is not None and ebitda_chk is None and pat_chk is None:
+        return "PARTIAL", "Partial extraction (Revenue only; missing EBITDA & PAT) — needs re-run"
 
     assets = _to_float(row.get("total_assets_cr"))
     eq_liab = _to_float(row.get("total_eq_liab_cr"))
@@ -757,10 +777,28 @@ def save_financials_extracted(
     nd_ebitda = round(net_debt / ebitda, 2) if ebitda and ebitda > 0 and net_debt is not None else None
     cfo_ebitda = round(cfo / ebitda * 100.0, 1) if ebitda and ebitda > 0 and cfo is not None else None
 
+    # v1.9.6: Normalize period label & enforce quarterly period guard
+    try:
+        from solar_analytics_v192 import normalize_period_label as _npl
+        period = _npl(period) or str(period or "").strip()
+    except Exception:
+        period = str(period or "").strip()
+
+    _pm_raw = data.get("period_months")
+    if _pm_raw is None:
+        _pm_raw = 12 if period_type == "ANNUAL" else 3
+    try:
+        _pm_int = int(float(_pm_raw))
+    except Exception:
+        _pm_int = 12 if period_type == "ANNUAL" else 3
+
     row = {
         "basis": str(data.get("basis") or "CONSOLIDATED").strip().upper(),
+        "period_type": period_type,
+        "period_months": _pm_int,
         "revenue_cr": rev,
         "op_ebitda_cr": ebitda,
+        "pat_cr": pat,
         "other_income_cr": other_inc,
         "total_assets_cr": assets,
         "total_eq_liab_cr": eq_liab,
@@ -768,7 +806,14 @@ def save_financials_extracted(
         "capex_cr": capex,
         "fcf_cr": fcf,
     }
+    # v1.9.6: Refuse to save empty STANDALONE rows
+    if "STANDALONE" in row["basis"] and rev is None and ebitda is None and pat is None and assets is None:
+        return "PARTIAL", "Skipped empty STANDALONE row (no financial figures extracted)."
     id_status, id_note = run_accounting_identity_check(row)
+    # v1.9.6: Never slot 6M/9M/12M duration inside a QUARTERLY period_type
+    if period_type == "QUARTERLY" and _pm_int != 3:
+        period_type = f"OTHER_{_pm_int}M"
+        id_status = "WARN"
 
     conn = get_conn()
     now_iso = datetime.utcnow().isoformat(timespec="seconds") + "Z"
@@ -1427,3 +1472,202 @@ def get_ir_pres_deep(company_id: str) -> list[dict[str, Any]]:
         return out
     finally:
         conn.close()
+
+
+# ==============================================================================
+# v1.9.6: Upfront Duplicate Blocker, Reconcile DB -> Inbox & Re-Run Queue
+# ==============================================================================
+
+def _norm_period_safe(raw: str | None) -> str:
+    try:
+        from solar_analytics_v192 import normalize_period_label
+        return normalize_period_label(raw) or str(raw or "").strip().upper()
+    except Exception:
+        return str(raw or "").strip().upper()
+
+
+def check_doc_duplicate(
+    company_id: str,
+    period: str,
+    doc_type: str,
+    doc_hash: str | None = None,
+) -> dict[str, Any] | None:
+    """
+    v1.9.6: Checks BOTH synced and unsynced rows in solar_memory.db.
+    Returns matching doc dict if duplicate (by SHA-256 hash or normalized company+period+doc_type), else None.
+    """
+    if doc_hash:
+        h_hit = find_document_by_hash(doc_hash)
+        if h_hit:
+            return {"reason": "sha256", **h_hit}
+    cid = str(company_id or "").strip().upper()
+    per = _norm_period_safe(period)
+    dt = str(doc_type or "").strip().lower()
+    if not cid or not per or not dt:
+        return None
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            "SELECT doc_id, company_id, period, doc_type, title, ingested_at FROM documents WHERE UPPER(company_id) = ? AND LOWER(doc_type) = ?",
+            (cid, dt),
+        ).fetchall()
+    finally:
+        conn.close()
+    for r in rows:
+        r_per = _norm_period_safe(r["period"])
+        if r_per == per:
+            return {
+                "reason": "period_match",
+                "doc_id": r["doc_id"],
+                "company_id": r["company_id"],
+                "period": r["period"],
+                "doc_type": r["doc_type"],
+                "title": r["title"],
+                "ingested_at": r["ingested_at"],
+            }
+    return None
+
+
+def get_partial_or_empty_reg33_docs() -> list[dict[str, Any]]:
+    """v1.9.6: Returns Reg 33 / financial rows that are empty, partial, or duration-mismatched (Needs Re-Run)."""
+    ensure_v18_schema()
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            """
+            SELECT doc_id, company_id, period, period_type, doc_type, basis,
+                   revenue_cr, op_ebitda_cr, pat_cr, identity_status, identity_note, logged_at
+            FROM financials_extracted
+            WHERE identity_status = 'PARTIAL'
+               OR (revenue_cr IS NULL AND op_ebitda_cr IS NULL AND pat_cr IS NULL)
+               OR (revenue_cr IS NOT NULL AND op_ebitda_cr IS NULL AND pat_cr IS NULL)
+               OR period_type LIKE 'OTHER_%'
+            ORDER BY logged_at DESC
+            """
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+def reconcile_db_to_inbox(data_dir: Path | None = None) -> dict[str, Any]:
+    """
+    v1.9.6: Deterministic 0%-AI Reconcile DB -> Inbox scanner.
+    Compares latest solar_memory.db records against data/capacity_gw.json & data/forensics.json,
+    and retroactively stages any missing or newer metrics into data/pending_updates.json
+    (skipping anything already PENDING / APPROVED / REJECTED with the same key).
+    """
+    import json
+    import uuid
+    from datetime import timedelta, timezone
+
+    d_dir = Path(data_dir) if data_dir is not None else (Path(__file__).resolve().parent / "data")
+    pending_path = d_dir / "pending_updates.json"
+    cap_path = d_dir / "capacity_gw.json"
+    for_path = d_dir / "forensics.json"
+
+    def _rj(path: Path, default: Any) -> Any:
+        try:
+            return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+        except Exception:
+            return default
+
+    pending = _rj(pending_path, {"schema_version": "1.4", "proposed_updates": [], "contradictions": [], "suggested_charts": []})
+    existing = pending.get("proposed_updates", [])
+    existing_keys = {
+        (
+            str(x.get("target_file") or ""),
+            str(x.get("entity_id") or "").upper(),
+            str(x.get("field") or ""),
+            str(x.get("proposed_value") or ""),
+        )
+        for x in existing
+    }
+
+    forensics_db = _rj(for_path, {})
+    for_rows = forensics_db.get("companies", {}) if isinstance(forensics_db, dict) and "companies" in forensics_db else (forensics_db if isinstance(forensics_db, dict) else {})
+    cap_db = _rj(cap_path, {})
+    cap_rows = cap_db.get("companies", []) if isinstance(cap_db, dict) else []
+    cap_by_id = {str(r.get("id") or r.get("company_id") or "").upper(): r for r in cap_rows if isinstance(r, dict)}
+
+    now_ist = (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).strftime("%Y-%m-%d %H:%M IST")
+    new_props: list[dict[str, Any]] = []
+
+    fin_rows = get_financials_extracted()
+    # Group latest valid row per company (sorted by period string desc fallback)
+    def _sort_key(r: dict[str, Any]) -> tuple[int, int]:
+        try:
+            from period_utils import parse_period_sort_key
+            return parse_period_sort_key(str(r.get("period") or ""))
+        except Exception:
+            return (0, 0)
+
+    latest_by_co: dict[str, dict[str, Any]] = {}
+    for r in fin_rows:
+        cid = str(r.get("company_id") or "").upper()
+        if not cid or str(r.get("identity_status") or "").upper() == "PARTIAL":
+            continue
+        if cid not in latest_by_co or _sort_key(r) > _sort_key(latest_by_co[cid]):
+            latest_by_co[cid] = r
+
+    for cid, r in latest_by_co.items():
+        per = str(r.get("period") or "")
+        # Stage CFO/EBITDA forensic check if present & different from forensics.json
+        cfo_e = r.get("cfo_ebitda_pct")
+        if cfo_e is not None:
+            cur_val = None
+            if isinstance(for_rows.get(cid), dict):
+                cur_val = for_rows[cid].get("cfo_to_ebitda")
+            key = ("forensics.json", cid, "cfo_to_ebitda", str(round(float(cfo_e), 1)))
+            if key not in existing_keys and (cur_val is None or str(cur_val) != str(round(float(cfo_e), 1))):
+                new_props.append({
+                    "id": f"rec_for_{cid}_{uuid.uuid4().hex[:6]}",
+                    "created_at_ist": now_ist,
+                    "quarter": per,
+                    "origin_tab": "Tab 5",
+                    "item_type": "FORENSICS_UPDATE",
+                    "priority": "MEDIUM",
+                    "status": "PENDING",
+                    "target_file": "forensics.json",
+                    "entity_id": cid,
+                    "field": "cfo_to_ebitda",
+                    "current_value": cur_val if cur_val is not None else "Unverified",
+                    "proposed_value": round(float(cfo_e), 1),
+                    "citation": f"[{cid} | {per} | DB Reconcile]",
+                    "note": "Retroactively staged from solar_memory.db (0% AI reconcile).",
+                })
+                existing_keys.add(key)
+
+        # Stage order_book_cr if present in DB & missing/different in capacity_gw.json
+        ob = r.get("order_book_cr")
+        if ob is not None and cid in cap_by_id:
+            cur_ob = cap_by_id[cid].get("order_book_cr")
+            key = ("capacity_gw.json", cid, "order_book_cr", str(round(float(ob), 1)))
+            if key not in existing_keys and (cur_ob is None or abs(float(cur_ob or 0) - float(ob)) > 1.0):
+                new_props.append({
+                    "id": f"rec_cap_{cid}_{uuid.uuid4().hex[:6]}",
+                    "created_at_ist": now_ist,
+                    "quarter": per,
+                    "origin_tab": "Tab 7",
+                    "item_type": "CAPACITY_UPDATE",
+                    "priority": "HIGH",
+                    "status": "PENDING",
+                    "target_file": "capacity_gw.json",
+                    "entity_id": cid,
+                    "field": "order_book_cr",
+                    "current_value": cur_ob if cur_ob is not None else "Missing",
+                    "proposed_value": round(float(ob), 1),
+                    "citation": f"[{cid} | {per} | DB Reconcile]",
+                    "note": "Order book delta found in solar_memory.db vs capacity_gw.json.",
+                })
+                existing_keys.add(key)
+
+    if new_props:
+        pending.setdefault("proposed_updates", []).extend(new_props)
+        pending_path.write_text(json.dumps(pending, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    return {
+        "scanned_companies": len(latest_by_co),
+        "staged_count": len(new_props),
+        "total_pending": sum(1 for x in pending.get("proposed_updates", []) if x.get("status") == "PENDING"),
+    }

@@ -510,7 +510,7 @@ def render_ar_deep_tab_section(company_id: str, api_key: str, model_name: str) -
 
 def render_saved_data_manager() -> None:
     """Tab 9: Searchable View & Remove Saved Data Manager (checkboxes + confirm)."""
-    st.markdown("#### View & Remove Saved Data (Full Control)")
+    st.markdown("#### 9. View & Remove Saved Data (Full Control)")
     st.caption("Nothing is ever deleted automatically. Filter, tick specific item(s), and confirm to remove them cleanly from SQLite + linked research claims.")
     docs = list_documents()
     if not docs:
@@ -836,7 +836,7 @@ def render_peer_comps_strip(companies: list[dict[str, Any]]) -> None:
 def render_deep_extractor_upload_box(
     company_id: str,
     api_key: str,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
     allowed_types: list[str] | None = None,
     key_prefix: str = "deep_up",
 ) -> None:
@@ -901,3 +901,69 @@ def render_section_header(title: str, subtitle: str = "") -> None:
 def render_empty_state(message: str) -> None:
     """Calm institutional empty-state card replacing flat blue st.info boxes."""
     st.markdown(f'<div class="empty-card">{message}</div>', unsafe_allow_html=True)
+
+
+def render_post_ipo_filing_matrix(company_id: str, prices_db: dict[str, Any], as_of_fy: int = 27, as_of_q: int = 2) -> None:
+    """v1.9.6: 0%-AI Post-IPO Filing Matrix showing Reg 33 / Concall / IR Pres / AR presence per quarter."""
+    from datetime import date
+    from memory_store import list_documents_by_company
+    try:
+        from solar_analytics_v192 import normalize_period_label
+    except Exception:
+        normalize_period_label = lambda s: str(s or "").strip().upper()
+
+    rows = prices_db.get("companies", {}).get(company_id, [])
+    first_dt_str = ""
+    if isinstance(rows, dict):
+        first_dt_str = str(rows.get("first_date") or "")
+    elif isinstance(rows, list) and rows:
+        first_dt_str = str(rows[0].get("date") or "")
+
+    start_fy, start_q = 24, 1
+    if first_dt_str and len(first_dt_str) >= 7:
+        try:
+            y, m = int(first_dt_str[:4]), int(first_dt_str[5:7])
+            # Indian FY: Apr-Jun=Q1 FY(y+1), Jul-Sep=Q2 FY(y+1), Oct-Dec=Q3 FY(y+1), Jan-Mar=Q4 FY(y)
+            if m >= 4:
+                start_fy = (y + 1) % 100
+                start_q = 1 if m <= 6 else (2 if m <= 9 else 3)
+            else:
+                start_fy = y % 100
+                start_q = 4
+        except Exception:
+            pass
+
+    docs = list_documents_by_company(company_id)
+    have: dict[tuple[str, str], bool] = {}
+    for d in docs:
+        per = normalize_period_label(d.get("period"))
+        dt = str(d.get("doc_type") or "").lower()
+        have[(per, dt)] = True
+
+    quarters = []
+    for fy in range(as_of_fy, max(start_fy, 23) - 1, -1):
+        for q in (4, 3, 2, 1):
+            if (fy, q) > (as_of_fy, as_of_q):
+                continue
+            if (fy, q) < (start_fy, start_q):
+                continue
+            quarters.append((fy, q))
+
+    if not quarters:
+        return
+
+    tbl_rows = []
+    for fy, q in quarters:
+        p_lbl = f"Q{q} FY{fy}"
+        fy_lbl = f"FY{fy}"
+        tbl_rows.append({
+            "Period": p_lbl,
+            "Reg 33": "✅" if have.get((p_lbl, "reg33_result")) else "—",
+            "Concall": "✅" if have.get((p_lbl, "concall_transcript")) else "—",
+            "IR Pres": "✅" if have.get((p_lbl, "investor_presentation")) else "—",
+            "Annual Report": "✅" if (have.get((fy_lbl, "annual_report")) or have.get((p_lbl, "annual_report"))) else "—",
+        })
+
+    with st.expander(f"📋 Post-IPO Filing Matrix — {company_id} (Since {first_dt_str[:10] if first_dt_str else 'FY24'} · 0% AI)", expanded=False):
+        st.caption("Green check = saved in `solar_memory.db` (synced or unsynced). Upload Reg 33 / AR in **Tab 6**, Concalls / IR PPT in **Tab 5**.")
+        st.dataframe(pd.DataFrame(tbl_rows), use_container_width=True, hide_index=True)

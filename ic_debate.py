@@ -17,7 +17,7 @@ from ingest_event import build_terminal_context
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 
 def _load_json(name: str, default: Any) -> Any:

@@ -64,7 +64,7 @@ def run_reg33_deep_extraction(
     company_id: str,
     period: str,
     pdf_bytes: bytes,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
     prev_period_cr: dict[str, Any] | None = None,
     ttm_revenue_cr: float | None = None,
     ttm_ebitda_cr: float | None = None,

@@ -52,7 +52,7 @@ def run_concall_deep_extraction(
     company_id: str,
     period: str,
     pdf_bytes: bytes,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
     prev_cards: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Run strict 15-topic concall extraction + pure-Python forensics."""

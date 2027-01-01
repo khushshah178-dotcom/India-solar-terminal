@@ -74,7 +74,7 @@ from ui_v19_panels import (
     render_deep_extractor_upload_box,
     transcribe_voice_if_provided,
 )
-APP_VERSION = "v1.9.5.1"
+APP_VERSION = "v1.9.6.1"
 
 def _v195_policy_status(ev: dict) -> str:
     st_raw = str(ev.get("status") or "ACTIVE")
@@ -93,6 +93,10 @@ from solar_analytics_v192 import (
     normalize_inr_millions_text,
     is_non_earnings_boilerplate,
     format_direction_pill,
+    normalize_direction,
+    canonical_promise_category,
+    is_uninformative_guidance,
+    flag_overdue_promise,
     render_ev_gw_and_sensitivity_panel,
     render_conversion_spread_panel,
     render_overcapacity_clock_upgrade,
@@ -578,7 +582,7 @@ def render_topic_matrix(company_id: str | None = None, key_prefix: str = "tm") -
             q_sub = cat_sub[cat_sub["quarter"] == q]
             if not q_sub.empty:
                 found_any = True
-                for _, item in q_sub.head(3).iterrows():
+                for _, item in q_sub.head(5).iterrows():
                     kn = str(item.get("key_numbers", "")).strip()
                     sm = str(item.get("summary", "")).strip()
                     cit = str(item.get("citation", "")).strip()
@@ -683,12 +687,12 @@ with st.sidebar:
             st.success(_sr["message"])
         else:
             st.warning(_sr["message"])
-    st.caption("v1.9 · 32-Stock Universe · Institutional AI Desk")
+    st.caption(f"{APP_VERSION} · {len(companies)}-Stock Universe · Institutional AI Desk")
 
     gemini_model = st.selectbox(
         "Gemini Model",
         options=["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro"],
-        index=1,
+        index=0,
         help="Use gemini-3.5-flash-lite for fast high-quota PDF ingestion; 2.5-pro for deep cross-company & IC debates.",
     )
     st.text_input(
@@ -697,12 +701,12 @@ with st.sidebar:
         key="gemini_api_key_input",
         placeholder="Uses Streamlit Secrets if blank",
     )
-    _default_layers = [l for l in all_layers if "diversified" not in l.lower()]
+    _default_layers = list(all_layers)
     selected_layers = st.multiselect(
         "Filter Value Chain Layers",
         options=all_layers,
         default=_default_layers,
-        help="Diversified Giants (Reliance, Tata Power, JSW Energy, NTPC) are unchecked by default so they don't skew pure-play Solar Sub-Index math.",
+        help="All layers including Diversified Giants are selected by default. Uncheck Diversified Giants to isolate pure-play Solar math.",
     )
     pending_count = sum(1 for x in pending_db.get("proposed_updates", []) if x.get("status") == "PENDING")
     contra_count = sum(1 for x in pending_db.get("contradictions", []) if x.get("status") == "PENDING")
@@ -731,10 +735,10 @@ st.markdown(
                 India Solar Intelligence Terminal
                 <span class="pill pill-live">{APP_VERSION} LIVE</span>
             </div>
-            <div class="term-subtitle">32-Stock Coverage · NSE / BSE · ₹ Cr · Audited AR &gt; Reg 33 &gt; IR Pres &gt; Concall</div>
+            <div class="term-subtitle">{len(companies)}-Stock Coverage · NSE / BSE · ₹ Cr · Audited AR &gt; Reg 33 &gt; IR Pres &gt; Concall</div>
         </div>
         <div class="term-header-right">
-            <span class="term-meta">Prices: {last_trade_date} · {_hdr_doc_cnt} Docs ({_hdr_co_cnt}/32 Cos)</span>
+            <span class="term-meta">Prices: {last_trade_date} · {_hdr_doc_cnt} Docs ({_hdr_co_cnt}/{len(companies)} Cos)</span>
         </div>
     </div>
     """,
@@ -1433,6 +1437,7 @@ with tabs[2]:
     with right_p:
         st.markdown("### Company-Preset FY28E Projected EBITDA Simulator")
         src_caption("**Deterministic Model:** Auto-fills GW capacity & FY26 util % from `capacity_gw.json` · *Ceteris Paribus* scenario")
+        st.warning("⚠ Starter placeholder data — input prices & FX seed values are illustrative placeholders until live feed is wired.")
         sim_cos = [r for r in capacity_db.get("manufacturing", []) if isinstance(r.get("module_gw_live"), (int, float)) and r["module_gw_live"] > 0]
         preset_id = st.selectbox(
             "Select Manufacturer Preset",
@@ -1897,6 +1902,7 @@ with tabs[3]:
 
     # BLOCK 4: India Overcapacity vs. Demand Bridge
     st.markdown("### India Overcapacity vs. Demand Bridge (GW/yr)")
+    st.warning("⚠ Starter placeholder data — planning template baseline (not live audited industry actuals). Last verified: Dec 2026.")
     render_overcapacity_clock_upgrade()
     src_caption("**Source:** Editable planning template (`data/demand_supply_bridge.json`) — automatically cross-checked when you upload a research report in **Tab 8 (CIO Lab)**!")
     years = bridge_db.get("years", [])
@@ -1974,6 +1980,13 @@ with tabs[4]:
         return None
 
     # --- ASK THE CONCALL ANALYST (MOVED TO TOP FOR FAST WORKFLOW!) ---
+    # v1.9.6: Post-IPO Filing Matrix (0% AI) + Qualitative vs Quantitative tab split note
+    try:
+        from ui_v19_panels import render_post_ipo_filing_matrix
+        render_post_ipo_filing_matrix(sel_co_id, prices_db)
+    except Exception:
+        pass
+    st.caption("**Tab 5 = Qualitative** (Concalls · IR PPT · Guidance · 15-Topic Matrix) — use **Tab 6 (`AR & Reg 33`)** for Quantitative Reg 33 & 4-Pass AR.")
     # --- COLLAPSED INGEST WORKBENCH (SINGLE PDF + MULTI-COMPANY BATCH) ---
     with st.expander(f"⚡ Ingest {DOC_TYPE_LABELS[sel_doc_type]} (Single PDF, NSE Auto-Fetch, or Multi-Company × Multi-FY Batch)", expanded=False):
         st.caption(f"Deep AI Pipeline · Smart AR Page Filter · Auto-reconciles FY guidance & promises after Q4 ingests.")
@@ -2007,10 +2020,11 @@ with tabs[4]:
 
         st.markdown("##### Multi-Company × Multi-FY Batch Ingest (Resume-Safe)")
         st.caption("Processes **1 PDF at a time** (zero quality drop) with 4s pacing & incremental save after every PDF. Keep ≤ 20 PDFs per run.")
-        mb1, mb2, mb3 = st.columns([2, 1, 1])
+        mb1, mb2, mb3, mb4 = st.columns([1.8, 1, 0.9, 1.1])
         batch_cos = mb1.multiselect("Companies", options=[c["id"] for c in companies if not str(c.get("ticker_yf","")).endswith(".BO")], default=[sel_co_id], key="mb_cos")
         batch_fys = mb2.multiselect("Financial Years", options=["FY27", "FY26", "FY25", "FY24"], default=[sel_fy], key="mb_fys")
         rerun_existing = mb3.checkbox("Re-run existing", value=False, key="mb_rerun")
+        batch_deep_15 = mb4.checkbox("Run 15-Topic Deep", value=False, key="mb_deep15", help="Slower & uses more API quota. Leave OFF for large batches.")
         if st.button("⚡ Run Multi-Company Batch Ingest", key="mb_run_btn"):
             api_key = get_api_key()
             if not api_key:
@@ -2024,7 +2038,10 @@ with tabs[4]:
                     tasks = [(cid, fy, q) for cid in batch_cos for fy in sorted(batch_fys) for q in ["Q1", "Q2", "Q3", "Q4"]]
                 if len(tasks) > 28:
                     st.warning(f"Large batch ({len(tasks)} quarters selected). Unreleased/pre-IPO quarters will skip automatically.")
-                prog = st.progress(0, text="Starting batch ingest...")
+                from nse_fetcher import get_shared_nse_session, clear_nse_cache
+                clear_nse_cache()
+                _batch_sess = get_shared_nse_session()
+                prog = st.progress(0, text="Starting batch ingest (1 shared NSE session)...")
                 logs = []
                 for idx_t, (cid, fy, q) in enumerate(tasks):
                     p_lbl = fy if q == "FY" else f"{q} {fy}"
@@ -2039,16 +2056,29 @@ with tabs[4]:
                         prog.progress((idx_t + 1) / len(tasks), text=f"Pre-IPO {cid} {p_lbl}")
                         continue
                     prog.progress(idx_t / len(tasks), text=f"Fetching NSE filing: {cid} {p_lbl}...")
-                    fls, ferr = fetch_nse_announcements(comp_by_id[cid]["ticker_yf"], sel_doc_type, quarter=q, fy=fy)
+                    fls, ferr = fetch_nse_announcements(comp_by_id[cid]["ticker_yf"], sel_doc_type, quarter=q, fy=fy, session=_batch_sess, use_cache=True)
                     chosen = next((x for x in (fls or []) if x.get("exact_match")), None)
-                    if ferr or not chosen:
+                    if ferr:
+                        logs.append(f"⛔ **{cid} {p_lbl}**: NSE error ({ferr}).")
+                        prog.progress((idx_t + 1) / len(tasks), text=f"NSE error {cid} {p_lbl}")
+                        continue
+                    if not chosen:
                         logs.append(f"⏭ **{cid} {p_lbl}**: Not filed yet / no exact NSE match — skipped.")
                         prog.progress((idx_t + 1) / len(tasks), text=f"Skipped {cid} {p_lbl}")
                         continue
-                    b, derr = download_nse_pdf(chosen["pdf_url"])
+                    b, derr = download_nse_pdf(chosen["pdf_url"], session=_batch_sess)
                     if derr or not b:
                         logs.append(f"⚠️ **{cid} {p_lbl}**: Download failed ({derr}).")
                         continue
+                    if not rerun_existing:
+                        import hashlib as _hl
+                        from memory_store import check_doc_duplicate as _cdd
+                        _dh = _hl.sha256(b).hexdigest()
+                        _dup = _cdd(cid, p_lbl, sel_doc_type, doc_hash=_dh)
+                        if _dup:
+                            logs.append(f"⏭ **{cid} {p_lbl}**: Already in DB ({_dup['reason']}: {_dup.get('period','')}) — skipped.")
+                            prog.progress((idx_t + 1) / len(tasks), text=f"Duplicate {cid} {p_lbl}")
+                            continue
                     _vg = validate_pdf_document(b, doc_type=sel_doc_type, title=chosen.get("subject", ""), expected_fy=fy)
                     if not _vg["ok"]:
                         logs.append(f"⛔ **{cid} {p_lbl}**: {_vg['error']}")
@@ -2305,7 +2335,10 @@ with tabs[4]:
                         st.rerun()
                     except Exception as ex:
                         st.error(f"Reconciliation failed: {ex}")
-        gl = sort_rows_by_period_desc(co_mem.get("guidance_ledger", []), key="period")
+        gl = [
+            g for g in sort_rows_by_period_desc(co_mem.get("guidance_ledger", []), key="period")
+            if not is_uninformative_guidance(g.get("target") or g.get("guidance") or g.get("value") or g.get("commentary"))
+        ]
         if gl:
             if dedup_gl:
                 seen_k = set()
@@ -2528,6 +2561,9 @@ with tabs[6]:
         dd_mem = thesis_db.get("companies", {}).get(dd_id, {})
         dd_for = forensics_db.get("companies", {}).get(dd_id, {})
         dd_proms_all = sort_rows_by_period_desc(get_management_promises(company_id=dd_id), key="quarter_w4")
+        for _pr in dd_proms_all:
+            _pr["category"] = canonical_promise_category(_pr.get("category"))
+            _pr["status"] = flag_overdue_promise(_pr.get("status"), _pr.get("deadline") or _pr.get("target_date") or _pr.get("timeline"))
         _p_tot = len(dd_proms_all)
         _p_del = sum(1 for x in dd_proms_all if str(x.get("status","")).upper() == "DELIVERED")
         _p_ot = sum(1 for x in dd_proms_all if str(x.get("status","")).upper() == "ON_TRACK")
@@ -2771,7 +2807,7 @@ with tabs[7]:
 # ==============================================================================
 with tabs[8]:
     st.markdown("### Data Inbox & Signals (Unified Human-in-the-Loop Gatekeeper)")
-    src_caption("**Zero-Deletion Governance:** All signals from Tabs 3, 4, 5 & 7 land here first. Approve to commit live to `capacity_gw.json`, `policy_events.json` or `demand_supply_bridge.json`!")
+    src_caption("**Zero-Deletion Governance:** All signals from Tabs 3, 4, 5, 6 & 7 land here first. Approve to commit live to `capacity_gw.json`, `policy_events.json`, `demand_supply_bridge.json`, `forensics.json`, or `solar_memory.db`!")
 
     props = pending_db.get("proposed_updates", [])
     contras = pending_db.get("contradictions", [])
@@ -2779,7 +2815,7 @@ with tabs[8]:
 
     fc1, fc2, fc3 = st.columns([1.2, 1.4, 1.1])
     f_origin = fc1.multiselect("Origin Tab", options=["Tab 3", "Tab 4", "Tab 5", "Tab 7"], default=["Tab 3", "Tab 4", "Tab 5", "Tab 7"], key="inb_orig")
-    f_type = fc2.multiselect("Signal Type", options=["CAPACITY_UPDATE", "PRICE_DISCLOSURE", "POLICY_SIGNAL", "CONTRADICTION", "CHART_IDEA"], default=["CAPACITY_UPDATE", "PRICE_DISCLOSURE", "POLICY_SIGNAL", "CONTRADICTION", "CHART_IDEA"], key="inb_type")
+    f_type = fc2.multiselect("Signal Type", options=["CAPACITY_UPDATE", "PRICE_DISCLOSURE", "FORENSICS_UPDATE", "POLICY_SIGNAL", "CONTRADICTION", "CHART_IDEA"], default=["CAPACITY_UPDATE", "PRICE_DISCLOSURE", "FORENSICS_UPDATE", "POLICY_SIGNAL", "CONTRADICTION", "CHART_IDEA"], key="inb_type")
     f_prio = fc3.multiselect("Priority", options=["HIGH", "MEDIUM", "LOW"], default=["HIGH", "MEDIUM", "LOW"], key="inb_prio")
 
     def matches_filter(item: dict, default_type: str, default_origin: str = "Tab 5", default_prio: str = "MEDIUM") -> bool:
@@ -2792,7 +2828,27 @@ with tabs[8]:
     # Smart Triage Bar (v1.6) — Auto-apply safe fill-ins & archive provably older-quarter duplicates
     st.markdown("#### ⚡ Smart Triage (Safe Rule-Based Automation)")
     st.caption("Never lets an older Indian FY quarter overwrite a newer one. Unparseable period labels are never auto-archived.")
-    tr1, tr2, _ = st.columns([1.4, 1.6, 1.2])
+    tr1, tr2, tr3 = st.columns([1.3, 1.4, 1.5])
+    if tr3.button("🔄 Reconcile DB → Inbox (0% AI)", key="triage_reconcile_db", help="Scans everything already saved in solar_memory.db and retroactively stages newer/mismatched metrics into the Data Inbox."):
+        try:
+            from memory_store import reconcile_db_to_inbox
+            _rec_res = reconcile_db_to_inbox()
+            if _rec_res["staged_count"] > 0:
+                st.success(f"Scanned {_rec_res['scanned_companies']} companies — staged **{_rec_res['staged_count']}** new Inbox items! (Total pending: {_rec_res['total_pending']})")
+                st.rerun()
+            else:
+                st.info(f"Scanned {_rec_res['scanned_companies']} companies — Inbox is already up to date with `solar_memory.db` (0 new items).")
+        except Exception as _rx:
+            st.error(f"Reconcile error: {_rx}")
+    try:
+        from memory_store import get_partial_or_empty_reg33_docs
+        _rerun_rows = get_partial_or_empty_reg33_docs()
+        if _rerun_rows:
+            with st.expander(f"⚠️ Needs Re-Run Queue ({len(_rerun_rows)} partial / empty / duration-mismatched rows)", expanded=False):
+                st.caption("These saved rows failed strict v1.9.6 Reg 33 guards (empty figures, revenue-only, or non-3M duration inside quarterly slot).")
+                st.dataframe(pd.DataFrame(_rerun_rows)[["company_id", "period", "period_type", "basis", "revenue_cr", "op_ebitda_cr", "pat_cr", "identity_status", "identity_note"]], use_container_width=True, hide_index=True)
+    except Exception:
+        pass
     if tr1.button("⚡ Auto-Apply Safe Fill-Ins", key="triage_fill_btn", help="Fills only Unverified / None fields with cited [Page X] values from pending updates."):
         applied_n = 0
         cap_live = load_json("capacity_gw.json", {"manufacturing": [], "ipp": []})

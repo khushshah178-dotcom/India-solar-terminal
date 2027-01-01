@@ -76,6 +76,16 @@ DOC_EXCLUDES = {
 }
 
 
+_RAW_ANNC_CACHE: dict[str, tuple[list[dict[str, Any]], int | None, str | None]] = {}
+_RAW_AR_CACHE: dict[str, list[dict[str, Any]]] = {}
+
+
+def clear_nse_cache() -> None:
+    """Clear per-company NSE announcement cache between batch runs."""
+    _RAW_ANNC_CACHE.clear()
+    _RAW_AR_CACHE.clear()
+
+
 def _make_session() -> requests.Session:
     s = requests.Session()
     s.headers.update(HEADERS)
@@ -84,6 +94,11 @@ def _make_session() -> requests.Session:
     except Exception:
         pass
     return s
+
+
+def get_shared_nse_session() -> requests.Session:
+    """Create a single warmed requests.Session for batch loops."""
+    return _make_session()
 
 
 def _parse_nse_date(dt_str: str) -> datetime | None:
@@ -339,6 +354,8 @@ def fetch_nse_announcements(
     limit: int = 12,
     quarter: str | None = None,
     fy: str | None = None,
+    session: requests.Session | None = None,
+    use_cache: bool = True,
 ) -> tuple[list[dict[str, Any]], str | None]:
     """
     Returns (list_of_filings, error_message).
@@ -350,11 +367,17 @@ def fetch_nse_announcements(
     if symbol.endswith(".BO") or clean_sym == "INA":
         return [], "Insolation Energy (INA.BO) is BSE-only. NSE auto-fetch isn't available — please upload the PDF manually below."
 
-    session = _make_session()
+    sess = session if session is not None else _make_session()
 
     # Dedicated Annual Reports endpoint first
     if doc_type == "annual_report":
-        ar_rows = _fetch_ar_endpoint(session, clean_sym, fy)
+        ar_cache_key = f"{clean_sym}:{fy or ''}"
+        if use_cache and ar_cache_key in _RAW_AR_CACHE:
+            ar_rows = _RAW_AR_CACHE[ar_cache_key]
+        else:
+            ar_rows = _fetch_ar_endpoint(sess, clean_sym, fy)
+            if use_cache and ar_rows:
+                _RAW_AR_CACHE[ar_cache_key] = ar_rows
         if ar_rows:
             ar_exact = [x for x in ar_rows if x.get("exact_match")]
             ar_other = [x for x in ar_rows if not x.get("exact_match")]
@@ -362,23 +385,31 @@ def fetch_nse_announcements(
 
     items: list[dict[str, Any]] = []
     last_status = None
-    for idx_type in ("equities", "sme"):
-        try:
-            resp = session.get(
-                NSE_ANNC_API,
-                params={"index": idx_type, "symbol": clean_sym},
-                timeout=12,
-            )
-            last_status = resp.status_code
-            if resp.status_code != 200:
-                continue
-            cand = resp.json()
-            if isinstance(cand, list) and cand:
-                items = cand
-                break
-        except Exception as exc:
-            if idx_type == "sme" and not items:
-                return [], f"Could not reach NSE right now ({type(exc).__name__}). Use manual PDF upload below."
+    fetch_err: str | None = None
+    if use_cache and clean_sym in _RAW_ANNC_CACHE:
+        items, last_status, fetch_err = _RAW_ANNC_CACHE[clean_sym]
+    else:
+        for idx_type in ("equities", "sme"):
+            try:
+                resp = sess.get(
+                    NSE_ANNC_API,
+                    params={"index": idx_type, "symbol": clean_sym},
+                    timeout=12,
+                )
+                last_status = resp.status_code
+                if resp.status_code != 200:
+                    continue
+                cand = resp.json()
+                if isinstance(cand, list) and cand:
+                    items = cand
+                    break
+            except Exception as exc:
+                if idx_type == "sme" and not items:
+                    fetch_err = f"Could not reach NSE right now ({type(exc).__name__}). Use manual PDF upload below."
+        if use_cache:
+            _RAW_ANNC_CACHE[clean_sym] = (items, last_status, fetch_err)
+    if fetch_err and not items:
+        return [], fetch_err
 
     if not items:
         if last_status and last_status != 200:
@@ -411,6 +442,19 @@ def fetch_nse_announcements(
 
         dt_obj = _parse_nse_date(dt_str)
         is_exact = _matches_fy_quarter(dt_obj, quarter, fy, doc_type=doc_type)
+        # Safe title fallback if filing landed slightly outside the standard 3-month window
+        if not is_exact and doc_type != "annual_report" and quarter and fy:
+            q_clean = quarter.upper().strip()
+            fy_clean = str(fy).upper().replace("FY", "").strip()
+            if q_clean in ("Q1", "Q2", "Q3", "Q4") and len(fy_clean) == 2 and fy_clean.isdigit():
+                q_pats = (
+                    f"{q_clean.lower()} fy{fy_clean}",
+                    f"{q_clean.lower()}fy{fy_clean}",
+                    f"{q_clean.lower()} fy 20{fy_clean}",
+                    f"{q_clean.lower()}-fy{fy_clean}",
+                )
+                if any(qp in blob for qp in q_pats):
+                    is_exact = True
         # Also allow FY text match on AR announcement title
         if doc_type == "annual_report" and not is_exact and fy:
             fy_num = str(fy).upper().replace("FY", "").strip()
@@ -437,10 +481,10 @@ def fetch_nse_announcements(
     return results, None
 
 
-def download_nse_pdf(pdf_url: str) -> tuple[bytes | None, str | None]:
-    session = _make_session()
+def download_nse_pdf(pdf_url: str, session: requests.Session | None = None) -> tuple[bytes | None, str | None]:
+    sess = session if session is not None else _make_session()
     try:
-        r = session.get(pdf_url, timeout=25)
+        r = sess.get(pdf_url, timeout=25)
         if r.status_code != 200 or len(r.content) < 500:
             return None, f"Failed to download PDF (HTTP {r.status_code}). Open the link in your browser and upload manually."
         return r.content, None

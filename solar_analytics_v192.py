@@ -446,20 +446,178 @@ def canonical_topic_label(cat: str | None) -> str:
     return _re.sub(r"\s+", " ", s).strip()
 
 
-def format_direction_pill(raw: str | None) -> str:
-    """Compress verbose direction strings into crisp institutional pills."""
+def normalize_direction(raw: str | None) -> str:
+    """v1.9.6.1: Normalize any verbose direction string to plain UP / FLAT / DOWN / —.
+    Checks leading prefix FIRST so 'FLAT (MIXED... VOLUME UP...)' stays FLAT."""
     s = str(raw or "").strip().upper()
-    if not s or s in ("—", "-", "NONE", "NR", "NA"):
+    if not s or s in ("—", "-", "NONE", "NR", "NA", "N/A", "NULL"):
         return "—"
-    if s.startswith("FLAT/UP") or s.startswith("FLAT / UP"):
-        return "🟡↗ FLAT/UP"
-    if s.startswith("UP"):
+    # Strip any leading emoji/symbol noise before checking prefix
+    s_lead = _re.sub(r"^[^A-Z]+", "", s)
+    if s_lead.startswith("FLAT") or s_lead.startswith("STABLE") or s_lead.startswith("NEUTRAL") or s_lead.startswith("INLINE") or s_lead.startswith("IN-LINE"):
+        return "FLAT"
+    if s_lead.startswith("DOWN") or s_lead.startswith("NEG") or s_lead.startswith("BEAR") or s_lead.startswith("WEAK"):
+        return "DOWN"
+    if s_lead.startswith("UP") or s_lead.startswith("POS") or s_lead.startswith("BULL") or s_lead.startswith("STRONG"):
+        return "UP"
+    # Fallback keyword scan (word-boundary safe)
+    has_down = bool(_re.search(r"\b(DOWN|DECLIN\w*|DROP\w*|DIP\w*|FALL\w*|COMPRESS\w*|LOWER|CUT\w*|MISS\w*|PRESSURE|WEAK\w*)\b", s))
+    has_up = bool(_re.search(r"\b(UP|POSITIVE|BULL\w*|IMPROV\w*|EXPAND\w*|GROW\w*|INCREASE\w*|HIGHER|BEAT\w*|RAISE\w*)\b", s))
+    if has_up and not has_down:
+        return "UP"
+    if has_down and not has_up:
+        return "DOWN"
+    return "FLAT"
+
+
+def format_direction_pill(raw: str | None) -> str:
+    """Compress verbose direction strings into crisp plain UP / FLAT / DOWN pills."""
+    d = normalize_direction(raw)
+    if d == "UP":
         return "🟢 UP"
-    if s.startswith("DOWN"):
+    if d == "DOWN":
         return "🔴 DOWN"
-    if s.startswith("FLAT"):
+    if d == "FLAT":
         return "🟡 FLAT"
-    return s[:18]
+    return "—"
+
+
+CANONICAL_PROMISE_CATEGORIES = (
+    "Capacity",
+    "Margin",
+    "Revenue",
+    "Order Book",
+    "Debt / Capex",
+    "Policy / Export",
+    "Product / Tech",
+    "Governance",
+    "M&A",
+    "Other",
+)
+
+
+def canonical_promise_category(raw: str | None) -> str:
+    """v1.9.6.1: Lock free-text promise categories into clean canonical enums (incl. Governance & M&A)."""
+    s = str(raw or "").strip().lower()
+    if not s:
+        return "Other"
+    if any(k in s for k in ("ceo", "cfo", "kmp", "board", "director", "resign", "governance", "audit", "promoter", "management change")):
+        return "Governance"
+    if any(k in s for k in ("m&a", "acquir", "acquisition", "merger", "buyout", "joint venture", "jv ", "stake", "divest")):
+        return "M&A"
+    if any(k in s for k in ("margin", "ebitda", "pat", "profit", "gross")):
+        return "Margin"
+    if any(k in s for k in ("capacity", "gw", "mw", "cell", "module", "wafer", "ingot", "cod", "commission")):
+        return "Capacity"
+    if any(k in s for k in ("revenue", "sales", "top line", "topline", "growth", "turnover")):
+        return "Revenue"
+    if any(k in s for k in ("order", "backlog", "pipeline", "bid")):
+        return "Order Book"
+    if any(k in s for k in ("debt", "capex", "leverage", "cash", "working capital")):
+        return "Debt / Capex"
+    if any(k in s for k in ("export", "us ", "45x", "almm", "policy", "pli", "tariff")):
+        return "Policy / Export"
+    if any(k in s for k in ("topcon", "hjt", "bess", "tech", "efficiency", "product", "glass")):
+        return "Product / Tech"
+    return "Other"
+
+
+def is_uninformative_guidance(text: str | None) -> bool:
+    """v1.9.6.1: Filter out placeholder 'Not explicitly guided' rows from Guidance Ledger."""
+    s = str(text or "").strip().lower()
+    if not s or s in ("—", "-", "n/a", "na", "none", "null", "nr", "nil"):
+        return True
+    bad_phrases = (
+        "not explicitly guided",
+        "no explicit guidance",
+        "not guided",
+        "not disclosed",
+        "no specific guidance",
+        "not quantified",
+        "not provided in",
+        "no quantitative guidance",
+    )
+    return any(p in s for p in bad_phrases)
+
+
+def _current_indian_fy_q() -> tuple[int, int]:
+    """Return (fy_yy, q_num) for today's date in Indian FY convention."""
+    from datetime import date
+    today = date.today()
+    if today.month >= 4:
+        fy = (today.year + 1) % 100
+        q = 1 if today.month <= 6 else (2 if today.month <= 9 else 3)
+    else:
+        fy = today.year % 100
+        q = 4
+    return fy, q
+
+
+def flag_overdue_promise(
+    status: str | None,
+    deadline_text: str | None,
+    as_of_fy: int | None = None,
+    as_of_q: int | None = None,
+) -> str:
+    """v1.9.6.1: Flag past-deadline OPEN/PENDING promises as OVERDUE / VERIFY.
+    Supports Q# FY##, FY## (with proper raw \\b word boundaries), and calendar dates ('May 16, 2026', 'June 2026', '2026-05-16')."""
+    from datetime import date
+    st = str(status or "OPEN").strip().upper()
+    if st not in ("OPEN", "PENDING", "IN_PROGRESS", "ON_TRACK", "DELAYED"):
+        return st
+
+    dl = str(deadline_text or "").strip().upper()
+    if not dl:
+        return st
+
+    cur_fy, cur_q = _current_indian_fy_q()
+    if as_of_fy is None:
+        as_of_fy = cur_fy
+    if as_of_q is None:
+        as_of_q = cur_q
+
+    # 1. Quarterly Indian FY deadline (e.g. 'Q1 FY26')
+    m = _re.search(r"Q([1-4])\s*FY\s*2?(\d{2})", dl)
+    if m:
+        dq, dfy = int(m.group(1)), int(m.group(2))
+        if (dfy, dq) < (as_of_fy, as_of_q):
+            return "OVERDUE / VERIFY"
+        return st
+
+    # 2. Full FY deadline (e.g. 'FY26', 'FY 2026') — raw word boundaries
+    m_fy = _re.search(r"\bFY\s*2?(\d{2})\b", dl)
+    if m_fy and int(m_fy.group(1)) < as_of_fy:
+        return "OVERDUE / VERIFY"
+
+    # 3. Calendar date deadlines (e.g. 'May 16, 2026', 'June 2026', '2026-05-16')
+    today = date.today()
+    _months = {
+        "JAN": 1, "JANUARY": 1, "FEB": 2, "FEBRUARY": 2, "MAR": 3, "MARCH": 3,
+        "APR": 4, "APRIL": 4, "MAY": 5, "JUN": 6, "JUNE": 6,
+        "JUL": 7, "JULY": 7, "AUG": 8, "AUGUST": 8, "SEP": 9, "SEPT": 9, "SEPTEMBER": 9,
+        "OCT": 10, "OCTOBER": 10, "NOV": 11, "NOVEMBER": 11, "DEC": 12, "DECEMBER": 12,
+    }
+    m_iso = _re.search(r"\b(20\d{2})-(\d{2})-(\d{2})\b", dl)
+    if m_iso:
+        try:
+            d_obj = date(int(m_iso.group(1)), int(m_iso.group(2)), int(m_iso.group(3)))
+            if d_obj < today:
+                return "OVERDUE / VERIFY"
+        except ValueError:
+            pass
+    m_mdy = _re.search(r"\b(JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|JUN(?:E)?|JUL(?:Y)?|AUG(?:UST)?|SEP(?:T|TEMBER)?|OCT(?:OBER)?|NOV(?:EMBER)?|DEC(?:EMBER)?)\s+(\d{1,2})?,?\s*(20\d{2})\b", dl)
+    if m_mdy:
+        mo = _months.get(m_mdy.group(1), 0)
+        dy = int(m_mdy.group(2)) if m_mdy.group(2) else 28
+        yr = int(m_mdy.group(3))
+        if mo:
+            try:
+                dy = min(dy, 28) if mo == 2 else min(dy, 30 if mo in (4, 6, 9, 11) else 31)
+                if date(yr, mo, dy) < today:
+                    return "OVERDUE / VERIFY"
+            except ValueError:
+                pass
+    return st
 
 
 def get_data_completeness_badges(company_id: str) -> dict[str, bool]:
