@@ -1,5 +1,5 @@
 {
-  "updated_at_ist": "2027-01-01 16:50 IST",
+  "updated_at_ist": "2027-01-01 17:04 IST",
   "last_date": "2027-01-01",
   "alert_count": 6,
   "alerts": [
@@ -7,19 +7,19 @@
       "severity": "MEDIUM",
       "type": "RELATIVE_STRENGTH",
       "entity": "SOLAR_INDEX",
-      "message": "Solar Index is underperforming Nifty 500 by 6.78% over the last 1 month."
+      "message": "Solar Index is underperforming Nifty 500 by 6.53% over the last 1 month."
     },
     {
       "severity": "HIGH",
       "type": "SECTOR_DRAWDOWN",
       "entity": "SOLAR_INDEX",
-      "message": "Custom India Solar Index (EW) is -31.0% below its 52-week high."
+      "message": "Custom India Solar Index (EW) is -30.9% below its 52-week high."
     },
     {
       "severity": "HIGH",
       "type": "SECTOR_BREADTH",
       "entity": "SOLAR_INDEX",
-      "message": "Weak breadth: only 3/33 (9.1%) stocks with \u226550 trading days are above their 50-DMA."
+      "message": "Weak breadth: only 3/32 (9.4%) stocks with \u226550 trading days are above their 50-DMA."
     },
     {
       "severity": "HIGH",
