@@ -737,6 +737,12 @@ def save_financials_extracted(
         gp = round(rev - rm, 2)
     other_inc = n("other_income")
     ebitda = n("op_ebitda")
+    if ebitda is None:
+        try:
+            from v197_engine import backfill_ebitda_deterministic as _bf_eb
+            ebitda = _bf_eb({"pbt": n("pbt"), "pat": n("pat"), "tax": n("tax"), "da": n("da"), "finance_cost": n("finance_cost"), "other_income": n("other_income")})
+        except Exception:
+            pass
     da = n("da")
     fin_cost = n("finance_cost")
     pbt = n("pbt")
@@ -810,6 +816,17 @@ def save_financials_extracted(
     if "STANDALONE" in row["basis"] and rev is None and ebitda is None and pat is None and assets is None:
         return "PARTIAL", "Skipped empty STANDALONE row (no financial figures extracted)."
     id_status, id_note = run_accounting_identity_check(row)
+    try:
+        from v197_engine import run_four_digit_checks as _r4d
+        _qa_st, _qa_nt = _r4d(row)
+        if _qa_st == "NEEDS_RERUN":
+            id_status = "PARTIAL"
+            id_note = _qa_nt
+        elif _qa_st == "NEEDS_CHECK" and id_status == "PASS":
+            id_status = "WARN"
+            id_note = _qa_nt
+    except Exception:
+        pass
     # v1.9.6: Never slot 6M/9M/12M duration inside a QUARTERLY period_type
     if period_type == "QUARTERLY" and _pm_int != 3:
         period_type = f"OTHER_{_pm_int}M"
@@ -1607,8 +1624,8 @@ def reconcile_db_to_inbox(data_dir: Path | None = None) -> dict[str, Any]:
     # Group latest valid row per company (sorted by period string desc fallback)
     def _sort_key(r: dict[str, Any]) -> tuple[int, int]:
         try:
-            from period_utils import parse_period_sort_key
-            return parse_period_sort_key(str(r.get("period") or ""))
+            from period_utils import parse_period_rank
+            return parse_period_rank(str(r.get("period") or ""))
         except Exception:
             return (0, 0)
 

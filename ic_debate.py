@@ -61,7 +61,7 @@ def _call_gemini(prompt: str, api_key: str, model: str = DEFAULT_MODEL) -> str:
     return resp.text or ""
 
 
-def run_ic_debate(topic: str, company_id: str = "ALL", api_key: str | None = None, model: str = DEFAULT_MODEL) -> dict[str, str]:
+def run_ic_debate(topic: str, company_id: str = "ALL", api_key: str | None = None, model: str = DEFAULT_MODEL, peer_context: str = "") -> dict[str, str]:
     """Runs a 3-role Investment Committee debate: Bull Analyst -> Bear/Forensic Analyst -> CIO Synthesizer."""
     api_key = api_key or os.getenv("GEMINI_API_KEY", "")
     if not api_key:
@@ -70,6 +70,7 @@ def run_ic_debate(topic: str, company_id: str = "ALL", api_key: str | None = Non
 
     pack = _build_evidence_pack(topic, company_id=company_id, max_chunks=10)
     pack_str = json.dumps(pack, indent=2, ensure_ascii=False)[:85000]
+    peer_block = f"\nDETERMINISTIC PEER LENS SNAPSHOT (use hard numbers below; cite [PASS] only):\n{peer_context}\n" if peer_context else ""
 
     bull_prompt = f"""
 You are the BULL / GROWTH ANALYST on an Indian Solar Investment Committee.
@@ -77,7 +78,7 @@ Build the strongest evidence-backed bull case for: "{topic}".
 Focus on order book visibility, DCR/ALMM moat, integration ramp, policy tailwinds, and valuation support.
 Cite every point strictly from the Evidence Pack. Keep it crisp (4-6 bullets, max 220 words).
 
-EVIDENCE PACK:
+{peer_block}EVIDENCE PACK:
 {pack_str}
 """
     bull_memo = _call_gemini(bull_prompt, api_key=api_key, model=model)
@@ -88,7 +89,7 @@ Attack the thesis for: "{topic}".
 Focus on overcapacity glut risk, margin compression, export/tariff exposure, working capital/CWIP/pledge red flags, and contradicted research paper claims.
 Cite every point strictly from the Evidence Pack. Keep it crisp (4-6 bullets, max 220 words).
 
-EVIDENCE PACK:
+{peer_block}EVIDENCE PACK:
 {pack_str}
 """
     bear_memo = _call_gemini(bear_prompt, api_key=api_key, model=model)
@@ -109,7 +110,7 @@ BULL MEMO:
 BEAR MEMO:
 {bear_memo}
 
-EVIDENCE PACK:
+{peer_block}EVIDENCE PACK:
 {pack_str[:30000]}
 """
     cio_memo = _call_gemini(cio_prompt, api_key=api_key, model=model)

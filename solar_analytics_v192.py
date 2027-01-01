@@ -162,6 +162,7 @@ def render_ev_gw_and_sensitivity_panel(companies: list[dict[str, Any]]) -> None:
 def render_conversion_spread_panel() -> None:
     """Tab 3: Spot Module − Cell conversion spread from data/input_prices.csv."""
     st.markdown("#### Spot Conversion Spread: Module − Cell (`input_prices.csv`)")
+    st.warning("⚠ Starter placeholder data — hand-entered seed prices (not live market quotes). Last verified: Dec 2026.")
     df = compute_module_cell_spreads()
     if df.empty:
         st.caption("Add rows to `data/input_prices.csv` to plot Module − Cell spreads.")

@@ -280,6 +280,10 @@ def render_qoq_financial_charts(fins: list[dict[str, Any]], company_id: str) -> 
     else:
         df = df.drop_duplicates(subset=["period"], keep="last")
     df = df.sort_values("_rank").reset_index(drop=True)
+    # v1.9.7: Never mix 3M quarterly & 12M annual rows in the same QoQ KPI/chart!
+    _q_only = df[df["period"].astype(str).str.upper().str.startswith("Q")].copy()
+    if not _q_only.empty:
+        df = _q_only.reset_index(drop=True)
 
     # Quarter vs FY Sanity Guard (catches FY totals accidentally saved inside Q1-Q4 slot!)
     fy_rows = df[df["period"].astype(str).str.upper().str.startswith("FY")]
@@ -313,6 +317,8 @@ def render_qoq_financial_charts(fins: list[dict[str, Any]], company_id: str) -> 
     k2.metric("Core EBITDA (₹ Cr)", _fmt(latest.get("op_ebitda_cr")), _delta(latest.get("ebitda_margin_pct"), prev.get("ebitda_margin_pct") if prev is not None else None, is_bps=True))
     k3.metric("PAT (₹ Cr)", _fmt(latest.get("pat_cr")), _delta(latest.get("pat_cr"), prev.get("pat_cr") if prev is not None else None))
     k4.metric("EBITDA %", _fmt(latest.get("ebitda_margin_pct"), "%"), latest.get("identity_status") or "—")
+    _prov_p = "3M" if str(latest.get("period", "")).upper().startswith("Q") else "12M"
+    st.caption(f"Provenance: `₹ Cr · {str(latest.get('basis','CONSOL'))[:6]} · {_prov_p} · {latest.get('citation','') or 'Source PDF'}`")
 
     # Python auto-insight bullets (clean HTML <b> tags — NO raw ** asterisks!)
     insights = []
@@ -933,12 +939,14 @@ def render_post_ipo_filing_matrix(company_id: str, prices_db: dict[str, Any], as
         except Exception:
             pass
 
-    docs = list_documents_by_company(company_id)
     have: dict[tuple[str, str], bool] = {}
-    for d in docs:
-        per = normalize_period_label(d.get("period"))
-        dt = str(d.get("doc_type") or "").lower()
-        have[(per, dt)] = True
+    try:
+        from v197_engine import get_all_company_filings
+        for d in get_all_company_filings(company_id):
+            have[(normalize_period_label(d.get("period")), str(d.get("doc_type") or "").lower())] = True
+    except Exception:
+        for d in list_documents_by_company(company_id):
+            have[(normalize_period_label(d.get("period")), str(d.get("doc_type") or "").lower())] = True
     try:
         from memory_store import list_ar_deep, get_ir_pres_deep
         for ar_r in list_ar_deep(company_id):

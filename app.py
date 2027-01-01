@@ -74,7 +74,7 @@ from ui_v19_panels import (
     render_deep_extractor_upload_box,
     transcribe_voice_if_provided,
 )
-APP_VERSION = "v1.9.6.1"
+APP_VERSION = "v1.9.7"
 
 def _v195_policy_status(ev: dict) -> str:
     st_raw = str(ev.get("status") or "ACTIVE")
@@ -247,7 +247,7 @@ st.markdown(
         font-size: 11.5px !important;
         font-weight: 600 !important;
     }
-    span[data-baseweb="tag"] span { color: #0f172a !important; }
+    span[data-baseweb="tag"] span { color: #e2e8f0 !important; }
 
     /* Cards & Expanders */
     .kpi-card, .hz-card, .panel-card {
@@ -329,7 +329,7 @@ st.markdown(
     .sec-sub { font-size: 11.5px; color: #64748b; margin-top: 2px; }
     .empty-card { background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 10px; padding: 14px 16px; font-size: 12.5px; color: #475569; margin: 8px 0; }
     /* v1.95-slate-tags */
-span[data-baseweb="tag"] { background-color: #e2e8f0 !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; }
+span[data-baseweb="tag"] { background-color: #1e293b !important; color: #e2e8f0 !important; border: 1px solid #334155 !important; }
 span[data-baseweb="tag"] svg { fill: #475569 !important; }
 </style>
     """,
@@ -649,6 +649,14 @@ forensics_db = load_json("forensics.json", {"companies": {}, "metrics_definition
 thesis_db = load_json("thesis_memory.json", {"companies": {}})
 claims_db = load_json("research_claims.json", {"claims": []})
 pending_db = load_json("pending_updates.json", {"proposed_updates": [], "contradictions": [], "suggested_charts": []})
+if not st.session_state.get("v197_init_done"):
+    try:
+        from v197_engine import ensure_v197_schema as _ev197, sync_legacy_to_v197_tables as _sv197
+        _ev197()
+        _sv197()
+    except Exception:
+        pass
+    st.session_state["v197_init_done"] = True
 changelog = load_json("changelog.json", [])
 history_rows = load_jsonl("capacity_history.jsonl")
 
@@ -684,7 +692,9 @@ with st.sidebar:
         _sr = sync_data_files_to_github()
         if _sr["ok"]:
             st.session_state["unsynced_changes"] = 0
+            st.session_state["v195_dirty_sync"] = False
             st.success(_sr["message"])
+            st.rerun()
         else:
             st.warning(_sr["message"])
     st.caption(f"{APP_VERSION} · {len(companies)}-Stock Universe · Institutional AI Desk")
@@ -762,6 +772,17 @@ tabs = st.tabs([
 # ==============================================================================
 with tabs[0]:
     src_caption("**Click any node** for animated mini-diagrams, cost stacks, *Inverter vs. Transformer* comparison & listed Indian tickers · Try the **Day / Night** button!")
+    try:
+        from v197_engine import get_capex_summary_by_asset as _gcsa
+        _cap_sum = _gcsa()
+        if _cap_sum:
+            _cap_bits = [
+                f"**{_at}**: {_m.get('live', 0):.1f} live · {_m.get('uc', 0):.1f} UC ({_m.get('n_cos', 0)} cos)"
+                for _at, _m in sorted(_cap_sum.items())
+            ]
+            st.caption("🏭 Live `capex_projects` counts: " + "  |  ".join(_cap_bits))
+    except Exception:
+        pass
     components.html(SUN_TO_GRID_HTML, height=580, scrolling=False)
 
     mfg_rows = capacity_db.get("manufacturing", [])
@@ -1146,8 +1167,8 @@ with tabs[1]:
 
         valid_today = [s for s in stocks_raw if s.get("ret_1d") is not None]
         if valid_today:
-            best = sorted(valid_today, key=lambda x: x["ret_1d"], reverse=True)[:3]
-            worst = sorted(valid_today, key=lambda x: x["ret_1d"])[:3]
+            best = sorted(valid_today, key=lambda x: x["ret_1d"], reverse=True)[:5]
+            worst = sorted(valid_today, key=lambda x: x["ret_1d"])[:5]
             wc1, wc2 = st.columns(2)
             with wc1:
                 st.caption(f"Top Gainers (1D · {last_trade_date})")
@@ -1295,6 +1316,7 @@ with tabs[2]:
             "[IMARC Group (Dec 2026)](https://www.imarcgroup.com/polysilicon-price-trend) · "
             "**Editable History:** `data/input_prices.csv` (**Append-Only**)"
         )
+        st.warning("⚠ Starter placeholder data — hand-entered seed prices & FX values. Last verified: Dec 2026.")
         curr_mode = st.radio(
             "Display Currency (updates KPIs, Both Charts & Table)",
             options=["INR (₹)", "USD ($)", "Both (₹ & $)"],
@@ -1848,9 +1870,12 @@ with tabs[3]:
         _st_cols = st.columns(3)
         for _idx_s, _sq in enumerate(_pol_starters):
             if _st_cols[_idx_s].button(_sq[:36] + ("…" if len(_sq) > 36 else ""), key=f"pol_st_{ev_choice[:8]}_{_idx_s}", help=_sq):
-                st.session_state["pol_followup_q"] = _sq
+                st.session_state["_pol_pending_fq"] = _sq
                 st.session_state["pol_autorun"] = True
+                st.rerun()
 
+        if st.session_state.get("_pol_pending_fq"):
+            st.session_state["pol_followup_q"] = st.session_state.pop("_pol_pending_fq")
         pol_followup = st.text_input("Optional follow-up question", placeholder="e.g. How does this impact DCR module spreads vs exports?", key="pol_followup_q")
         _pol_voice = transcribe_voice_if_provided(get_api_key(), gemini_model, "pol_voice_in", "🎙️ Speak policy question")
         if _pol_voice and not locals().get("pol_q"):
@@ -1888,6 +1913,13 @@ with tabs[3]:
                     except Exception as ex:
                         st.error(f"Policy AI failed: {ex}")
 
+        try:
+            from v197_engine import get_policy_exposure_tags as _gpet
+            _pben, _prisk = _gpet(ev_obj, companies)
+            if _pben or _prisk:
+                st.caption(f"**Tag-Based Exposure:** 🟢 Beneficiaries: {', '.join(_pben) or 'Unverified'} &nbsp;|&nbsp; 🔴 At-Risk: {', '.join(_prisk) or 'Unverified'}")
+        except Exception:
+            pass
         if st.session_state.get("pol_last_md"):
             with st.container(border=True):
                 st.markdown(st.session_state["pol_last_md"])
@@ -1896,7 +1928,7 @@ with tabs[3]:
                 st.caption("Suggested follow-up questions:")
                 for _fi, _fq in enumerate(_fups):
                     if st.button(f"↳ {_fq}", key=f"pol_fup_{_fi}"):
-                        st.session_state["pol_followup_q"] = _fq
+                        st.session_state["_pol_pending_fq"] = _fq
                         st.session_state["pol_autorun"] = True
                         st.rerun()
 
@@ -1984,6 +2016,8 @@ with tabs[4]:
     try:
         from ui_v19_panels import render_post_ipo_filing_matrix
         render_post_ipo_filing_matrix(sel_co_id, prices_db)
+        from v197_engine import render_wave_runner_panel as _rwrp
+        _rwrp(companies, prices_db, get_api_key(), gemini_model, key_prefix="t5_wr")
     except Exception:
         pass
     st.caption("**Tab 5 = Qualitative** (Concalls · IR PPT · Guidance · 15-Topic Matrix) — use **Tab 6 (`AR & Reg 33`)** for Quantitative Reg 33 & 4-Pass AR.")
@@ -2024,7 +2058,7 @@ with tabs[4]:
         batch_cos = mb1.multiselect("Companies", options=[c["id"] for c in companies if not str(c.get("ticker_yf","")).endswith(".BO")], default=[sel_co_id], key="mb_cos")
         batch_fys = mb2.multiselect("Financial Years", options=["FY27", "FY26", "FY25", "FY24"], default=[sel_fy], key="mb_fys")
         rerun_existing = mb3.checkbox("Re-run existing", value=False, key="mb_rerun")
-        batch_deep_15 = mb4.checkbox("Run 15-Topic Deep", value=False, key="mb_deep15", help="Slower & uses more API quota. Leave OFF for large batches.")
+        batch_deep_15 = mb4.checkbox("Run 15-Topic Deep", value=True, key="mb_deep15", help="ON by default for full extraction depth (~3x API calls/PDF). Keep batches ≤ 8–10 PDFs.")
         if st.button("⚡ Run Multi-Company Batch Ingest", key="mb_run_btn"):
             api_key = get_api_key()
             if not api_key:
@@ -2094,6 +2128,13 @@ with tabs[4]:
                                 pdf_bytes=b, model_name=gemini_model,
                             )
                             logs.append(f"✅ **{cid} {p_lbl}**: {res['pages']}p · {res['topics_logged']} topics · {res['staged_proposals']} staged.")
+                            if batch_deep_15 and sel_doc_type == "concall_transcript":
+                                try:
+                                    from concall_deep_extractor import run_concall_deep_extraction as _rcde
+                                    _rcde(api_key=api_key, company_id=cid, period=p_lbl, pdf_bytes=b, doc_id=res.get("doc_id", ""), model_name=gemini_model)
+                                    logs.append(f"🧠 **{cid} {p_lbl}**: 15-Topic Deep complete.")
+                                except Exception as _d_ex:
+                                    logs.append(f"ℹ️ **{cid} {p_lbl}**: 15-Topic Deep note ({_d_ex}).")
                             if q == "Q4":
                                 try:
                                     reconcile_guidance_vs_actuals(api_key, cid, model_name=gemini_model)
@@ -2203,6 +2244,8 @@ with tabs[4]:
     qa_scope = qac1.radio("Search Scope", [sel_co_id, "ALL"], horizontal=True, key="qa_scope_t5")
     avail_qtrs = get_available_quarters(None if qa_scope == "ALL" else qa_scope)
     qa_qtr = qac2.selectbox("Quarter Filter", options=["ALL"] + avail_qtrs, index=0, key="qa_qtr_t5")
+    if "_qa_pending_t5" in st.session_state:
+        st.session_state["qa_input_t5"] = st.session_state.pop("_qa_pending_t5")
     qa_q = st.text_input("Ask any question across P&L, balance sheet, margins, tariffs, capex, or management promises", placeholder="e.g. Why did prices or margin fall in this quarter?", key="qa_input_t5")
     run_qa = st.button("Ask Analyst Bot", key="qa_btn_t5", type="primary") or st.session_state.pop("qa_autorun_t5", False)
     if run_qa:
@@ -2229,7 +2272,7 @@ with tabs[4]:
             st.markdown(st.session_state["qa_last_md_t5"])
         for _qi, _qf in enumerate(st.session_state.get("qa_last_fups_t5", [])):
             if st.button(f"↳ {_qf}", key=f"qa_fup_t5_{_qi}"):
-                st.session_state["qa_input_t5"] = _qf
+                st.session_state["_qa_pending_t5"] = _qf
                 st.session_state["qa_autorun_t5"] = True
                 st.rerun()
 
@@ -2337,7 +2380,7 @@ with tabs[4]:
                         st.error(f"Reconciliation failed: {ex}")
         gl = [
             g for g in sort_rows_by_period_desc(co_mem.get("guidance_ledger", []), key="period")
-            if not is_uninformative_guidance(g.get("target") or g.get("guidance") or g.get("value") or g.get("commentary"))
+            if not is_uninformative_guidance(g.get("guided_value") or g.get("target") or g.get("guidance") or g.get("value") or g.get("commentary"))
         ]
         if gl:
             if dedup_gl:
@@ -2364,16 +2407,22 @@ with tabs[4]:
         scl = sort_rows_by_period_desc(co_mem.get("stance_change_log", []), key="period")
         scl = [r for r in scl if not is_non_earnings_boilerplate(str(r.get('summary') or r.get('note') or ''))]
         if scl:
-            for idx_s, sc_row in enumerate(scl):
-                old_st = str(sc_row.get("old_stance", "")).strip()
-                new_st = str(sc_row.get("new_stance", "")).strip()
-                changed = old_st and new_st and old_st != new_st
-                badge = f"{old_st} → {new_st}" if changed else f"{new_st or old_st} (unchanged)"
-                hdr = f"{sc_row.get('period','')} · {sc_row.get('doc_type','')} · {badge}"
-                with st.expander(hdr, expanded=(idx_s == 0 or bool(changed))):
-                    st.markdown(f"**Reason:** {sc_row.get('reason') or '—'}")
-                    if sc_row.get("catalyst_or_risk"):
-                        st.markdown(f"**Key Catalyst / Risk:** {sc_row.get('catalyst_or_risk')}")
+            def _render_sc_card(_sc_row, _exp=False):
+                _old = str(_sc_row.get("old_stance", "")).strip()
+                _new = str(_sc_row.get("new_stance", "")).strip()
+                _chg = _old and _new and _old != _new
+                _bdg = f"{_old} → {_new}" if _chg else f"{_new or _old} (unchanged)"
+                _hdr = f"{_sc_row.get('period','')} · {_sc_row.get('doc_type','')} · {_bdg}"
+                with st.expander(_hdr, expanded=(_exp or bool(_chg))):
+                    st.markdown(f"**Reason:** {_sc_row.get('reason') or '—'}")
+                    if _sc_row.get("catalyst_or_risk"):
+                        st.markdown(f"**Key Catalyst / Risk:** {_sc_row.get('catalyst_or_risk')}")
+            for _i_s, _r_s in enumerate(scl[:2]):
+                _render_sc_card(_r_s, _exp=(_i_s == 0))
+            if len(scl) > 2:
+                with st.expander(f"Show older entries ({len(scl) - 2})", expanded=False):
+                    for _r_s in scl[2:]:
+                        _render_sc_card(_r_s, _exp=False)
         else:
             st.info(f"No stance updates logged yet for {sel_co_id}. Upload or auto-fetch a PDF above.")
 
@@ -2438,6 +2487,11 @@ with tabs[5]:
     render_reg33_ir_deep_section(_f_co_id)
 
 with tabs[6]:
+    try:
+        from v197_engine import render_peer_lens_bar as _rplb
+        _rplb(companies, get_api_key(), gemini_model)
+    except Exception:
+        pass
     t6_mode = st.radio("Mode", ["Sector Earnings Pulse", "Company Deep-Dive"], horizontal=True, key="t6_mode")
 
     if t6_mode == "Sector Earnings Pulse":
@@ -2563,6 +2617,8 @@ with tabs[6]:
         dd_proms_all = sort_rows_by_period_desc(get_management_promises(company_id=dd_id), key="quarter_w4")
         for _pr in dd_proms_all:
             _pr["category"] = canonical_promise_category(_pr.get("category"))
+            if _pr.get("actual_value") is not None:
+                _pr["status"] = reconcile_promise_status_deterministic(_pr.get("promise") or _pr.get("target") or "", _pr.get("actual_value"), str(_pr.get("status") or "OPEN"))
             _pr["status"] = flag_overdue_promise(_pr.get("status"), _pr.get("deadline") or _pr.get("target_date") or _pr.get("timeline"))
         _p_tot = len(dd_proms_all)
         _p_del = sum(1 for x in dd_proms_all if str(x.get("status","")).upper() == "DELIVERED")
@@ -2781,11 +2837,18 @@ with tabs[7]:
             else:
                 with st.spinner("Running 3-agent Investment Committee debate..."):
                     try:
+                        _peer_ctx = ""
+                        try:
+                            from v197_engine import build_cio_peer_context as _bcpc
+                            _peer_ctx = _bcpc(ic_co, "Q2 FY27", companies)
+                        except Exception:
+                            _peer_ctx = ""
                         debate = run_ic_debate(
                             topic=f"{comp_by_id[ic_co]['name']} ({ic_co}): {ic_q}",
                             company_id=ic_co,
                             api_key=api_key,
                             model=gemini_model,
+                            peer_context=_peer_ctx,
                         )
                         for role, colr, body in [
                             ("🟢 BULL ANALYST", "#16a34a", debate.get("bull", "")),
@@ -2829,6 +2892,19 @@ with tabs[8]:
     st.markdown("#### ⚡ Smart Triage (Safe Rule-Based Automation)")
     st.caption("Never lets an older Indian FY quarter overwrite a newer one. Unparseable period labels are never auto-archived.")
     tr1, tr2, tr3 = st.columns([1.3, 1.4, 1.5])
+    if st.button("✅ Bulk-Approve Low-Risk Cited Notes (skips Capacity/Price/Contradictions)", key="t9_bulk_lowrisk"):
+        _blk_n = 0
+        for _p in pending_db.get("proposed_updates", []):
+            if _p.get("status") == "PENDING" and _p.get("item_type") not in ("CAPACITY_UPDATE", "PRICE_DISCLOSURE", "CONTRADICTION") and str(_p.get("citation") or "").strip():
+                _p["status"] = "APPROVED"
+                _blk_n += 1
+        if _blk_n:
+            save_json("pending_updates.json", pending_db)
+            append_changelog("BULK_APPROVE_LOW_RISK", "pending_updates.json", "BATCH", f"Bulk-approved {_blk_n} low-risk cited notes (skipped Capacity/Price/Contradictions).")
+            st.success(f"Bulk-approved **{_blk_n}** low-risk cited notes. Click **Sync** to save permanently.")
+            st.rerun()
+        else:
+            st.info("No pending low-risk cited notes to bulk-approve.")
     if tr3.button("🔄 Reconcile DB → Inbox (0% AI)", key="triage_reconcile_db", help="Scans everything already saved in solar_memory.db and retroactively stages newer/mismatched metrics into the Data Inbox."):
         try:
             from memory_store import reconcile_db_to_inbox
@@ -3063,7 +3139,9 @@ with tabs[8]:
             _res_gh = sync_data_files_to_github()
             if _res_gh["ok"]:
                 st.session_state["unsynced_changes"] = 0
+                st.session_state["v195_dirty_sync"] = False
                 st.success(_res_gh["message"])
+                st.rerun()
             else:
                 st.warning(_res_gh["message"])
         st.checkbox("Auto-sync after every approve (OFF by default)", value=False, key="t8_autosync_opt")
