@@ -124,6 +124,8 @@ def append_capacity_history(
 
 
 def extract_pdf_pages(pdf_bytes: bytes) -> list[tuple[int, str]]:
+    if not pdf_bytes or not pdf_bytes.lstrip()[:5].startswith(b"%PDF"):
+        return []
     pages: list[tuple[int, str]] = []
     pypdf_ok = False
     try:
@@ -417,11 +419,12 @@ Return STRICT JSON with this exact schema:
         if total_chars < 300:
             _set_qf(doc_id, "SCANNED")
         if doc_type in ("annual_report", "reg33_result") and isinstance(fin_obj, dict):
-            _id_stat, _id_note = _save_fin(doc_id=doc_id, company_id=company_id, period=period, doc_type=doc_type, data=fin_obj)
-            if fin_obj.get("revenue") is None:
+            _has_core = any(fin_obj.get(k) is not None for k in ("revenue", "op_ebitda", "pat"))
+            if not _has_core:
                 _set_qf(doc_id, "EMPTY_FINANCIALS")
             else:
-                _set_qf(doc_id, "OK")
+                _id_stat, _id_note = _save_fin(doc_id=doc_id, company_id=company_id, period=period, doc_type=doc_type, data=fin_obj)
+                _set_qf(doc_id, "OK" if fin_obj.get("revenue") is not None else "PARTIAL")
         elif total_chars >= 300:
             _set_qf(doc_id, "OK")
     except Exception as _fin_exc:

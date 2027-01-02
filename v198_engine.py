@@ -748,25 +748,33 @@ def render_data_hub_tab(
     for c in companies:
         cid = str(c.get("id", "")).upper()
         filings = get_all_company_filings(cid)
-        has_ar = any(f.get("doc_type") == "annual_report" for f in filings)
-        has_r33 = any(f.get("doc_type") == "reg33_result" for f in filings)
-        has_ppt = any(f.get("doc_type") in ("ir_pres", "investor_presentation") for f in filings)
-        has_cc = any(f.get("doc_type") == "concall_transcript" for f in filings)
+        from period_utils import parse_period_rank as _ppr
+        n_ar = len({f.get("period") for f in filings if f.get("doc_type") == "annual_report" and f.get("period")})
+        n_r33 = len({f.get("period") for f in filings if f.get("doc_type") == "reg33_result" and f.get("period")})
+        n_ppt = len({f.get("period") for f in filings if f.get("doc_type") in ("ir_pres", "investor_presentation") and f.get("period")})
+        n_cc = len({f.get("period") for f in filings if f.get("doc_type") == "concall_transcript" and f.get("period")})
+        has_ar, has_r33, has_ppt, has_cc = n_ar > 0, n_r33 > 0, n_ppt > 0, n_cc > 0
         total_docs += len(filings)
         if has_ar and has_r33 and has_ppt and has_cc:
             core_complete += 1
-        latest_q = max((str(f.get("period", "")) for f in filings), default="—")
+        _all_pers = [str(f.get("period", "")) for f in filings if f.get("period")]
+        latest_q = max(_all_pers, key=lambda p_s: _ppr(p_s), default="—")
+        _exp_q, _exp_fy = 8, 2
+        def _fmt_cnt(have_n: int, exp_n: int) -> str:
+            if have_n <= 0:
+                return "—"
+            return f"✓ {have_n}/{exp_n}" if have_n >= exp_n else f"{have_n}/{exp_n}"
         exp = overrides.get(cid, {})
         exp_ok = any(exp.get(k, "Unknown") != "Unknown" for k in ("us_export", "captive_cell", "dcr_mix"))
         n_flagged = sum(1 for q in qa_flagged_rows if q["company_id"] == cid)
-        status_lbl = "⚠ Needs Check" if n_flagged else ("✓ Core Complete" if (has_ar and has_r33 and has_ppt and has_cc) else ("Partial" if filings else "— Missing"))
+        status_lbl = "⚠ Needs Check" if n_flagged else ("✓ All 4 Types" if (has_ar and has_r33 and has_ppt and has_cc) else ("Partial" if filings else "— Missing"))
         cov_rows.append({
             "Company": cid,
             "Sub-Sector": c.get("bucket") or c.get("layer") or "—",
-            "AR": "✓" if has_ar else "—",
-            "Reg 33": "✓" if has_r33 else "—",
-            "IR PPT": "✓" if has_ppt else "—",
-            "Concall": "✓" if has_cc else "—",
+            "AR": _fmt_cnt(n_ar, _exp_fy),
+            "Reg 33": _fmt_cnt(n_r33, _exp_q),
+            "IR PPT": _fmt_cnt(n_ppt, _exp_q),
+            "Concall": _fmt_cnt(n_cc, _exp_q),
             "Latest Qtr": latest_q,
             "Exposure Tagged?": "✓" if exp_ok else "Unknown",
             "QA Flags": n_flagged,
@@ -777,7 +785,7 @@ def render_data_hub_tab(
 
     # Top KPI strip
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Core Complete (AR+R33+PPT+CC)", f"{core_complete} / {len(companies)}")
+    k1.metric("All 4 Docs Complete", f"{core_complete} / {len(companies)}")
     k2.metric("Total Verified Filings", str(total_docs))
     k3.metric("Needs Re-Run / QA Flagged", str(len(qa_flagged_rows)))
     unsynced_lbl = "Unsynced" if st.session_state.get("v195_dirty_sync") else "All Synced"
@@ -888,7 +896,7 @@ def render_data_hub_tab(
             format_func=lambda rid: next((f"#{r['id']} · {r['company_id']} {r['quarter']} ({r['qa_status']}: {r['qa_note'][:50]})" for r in qa_flagged_rows if r["id"] == rid), str(rid)),
             key="d_qa_pick",
         )
-        qa1, qa2 = st.columns(2)
+        qa1, qa2, qa3 = st.columns(3)
         if qa1.button("✓ Mark Verified (PASS)", key="d_qa_pass"):
             conn = get_conn()
             conn.execute("UPDATE financials_quarterly SET qa_status='PASS', qa_note='Manually verified in Tab 10' WHERE rowid=?", (q_pick,))
@@ -902,6 +910,18 @@ def render_data_hub_tab(
             conn.commit()
             conn.close()
             st.session_state["v195_dirty_sync"] = True
+            st.rerun()
+        if qa3.button("🧹 Clear All Empty Rows", key="d_qa_clear_empty"):
+            conn = get_conn()
+            c1 = conn.execute("DELETE FROM financials_quarterly WHERE revenue_cr IS NULL AND op_ebitda_cr IS NULL AND pat_cr IS NULL").rowcount
+            try:
+                c2 = conn.execute("DELETE FROM financials_extracted WHERE revenue_cr IS NULL AND op_ebitda_cr IS NULL AND pat_cr IS NULL").rowcount
+            except sqlite3.DatabaseError:
+                c2 = 0
+            conn.commit()
+            conn.close()
+            st.session_state["v195_dirty_sync"] = True
+            st.success(f"Deleted {c1} empty row(s) from financials_quarterly and {c2} from financials_extracted.")
             st.rerun()
 
     # 5. Sync, Backup & Data Hygiene

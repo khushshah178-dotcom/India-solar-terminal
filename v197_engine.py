@@ -615,7 +615,6 @@ def build_wave_schedule(
         tk = str(c.get("ticker_yf") or "").upper()
         if tk.endswith(".BO") or cid == "INA":
             skipped_bse.append(cid)
-            continue
         have_rows = get_all_company_filings(cid)
         have = {(r["period"], r["doc_type"]) for r in have_rows}
 
@@ -626,6 +625,13 @@ def build_wave_schedule(
             first_dt = str(p_entry.get("first_date") or "")
         elif isinstance(p_entry, list) and p_entry:
             first_dt = str(p_entry[0].get("date") or "")
+        if not first_dt:
+            _st_hit = next((_s for _s in prices_db.get("stocks", []) if str(_s.get("id", "")).upper() == cid), None)
+            if isinstance(_st_hit, dict):
+                first_dt = str(_st_hit.get("first_date") or _st_hit.get("listing_date") or "")
+                _hist = _st_hit.get("history") or _st_hit.get("series") or []
+                if not first_dt and isinstance(_hist, list) and _hist:
+                    first_dt = str(_hist[0].get("date") or "")
         start_fy, start_q = 25, 1
         if first_dt and len(first_dt) >= 7:
             try:

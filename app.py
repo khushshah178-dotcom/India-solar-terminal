@@ -74,7 +74,7 @@ from ui_v19_panels import (
     render_deep_extractor_upload_box,
     transcribe_voice_if_provided,
 )
-APP_VERSION = "v1.9.8"
+APP_VERSION = "v1.9.9"
 
 def _v195_policy_status(ev: dict) -> str:
     st_raw = str(ev.get("status") or "ACTIVE")
@@ -2630,7 +2630,7 @@ with tabs[6]:
                 for r in sc_rows[:12]:
                     st.markdown(f"**{r['company_id']} · {r['quarter']} ({r['sources']}):** {r['pnl_drivers'] or '—'}")
         else:
-            st.info("Ingest concalls in Tab 5 to populate the live Sector Earnings Pulse.")
+            st.info("Ingest concalls in Tab 10 (Data) to populate the live Sector Earnings Pulse.")
 
         if st.button("🧠 Synthesize Sector Theme & Outliers", key="t6_sec_ai_btn", type="primary"):
             api_key = get_api_key()
@@ -2818,7 +2818,7 @@ with tabs[6]:
                             unsafe_allow_html=True,
                         )
         else:
-            st.info(f"No management promises logged yet for {dd_id}. Ingest concalls in Tab 5 to populate deadlines & track delivery.")
+            st.info(f"No management promises logged yet for {dd_id}. Ingest concalls in Tab 10 (Data) to populate deadlines & track delivery.")
 
 
 # ==============================================================================
