@@ -716,6 +716,26 @@ def _first_trading_date_for_company(company_id: str, prices_db: dict[str, Any] |
     """Extracts earliest verified trading date (YYYY-MM-DD) from prices_db if available."""
     if not isinstance(prices_db, dict):
         return ""
+    _known_ipo = {
+        "ORIANA": "2023-08-11",
+        "BONDADA": "2023-08-30",
+        "ALPEXSOLAR": "2024-02-15",
+        "PREMIERENE": "2024-09-03",
+        "WAAREEENER": "2024-10-28",
+        "ACMESOLAR": "2024-11-13",
+        "NTPCGREEN": "2024-11-27",
+        "OSWALPUMPS": "2025-06-20",
+        "VIKRAMSOLR": "2025-08-26",
+        "SAATVIKGL": "2025-09-26",
+        "GKENERGY": "2025-09-26",
+        "SOLARWORLD": "2025-09-30",
+        "EMMVEE": "2025-11-18",
+        "UTLSOLAR": "2025-11-20",
+        "CLEANMAX": "2026-03-02",
+    }
+    _cid_u = str(company_id or "").upper().strip()
+    if _cid_u in _known_ipo:
+        return _known_ipo[_cid_u]
     rows = (prices_db.get("companies") or {}).get(company_id) or (prices_db.get("companies") or {}).get(company_id.upper())
     if isinstance(rows, dict):
         d = str(rows.get("first_date") or "").strip()
