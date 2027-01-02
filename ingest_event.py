@@ -124,14 +124,39 @@ def append_capacity_history(
 
 
 def extract_pdf_pages(pdf_bytes: bytes) -> list[tuple[int, str]]:
-    reader = PdfReader(BytesIO(pdf_bytes))
     pages: list[tuple[int, str]] = []
-    for i, page in enumerate(reader.pages, start=1):
+    pypdf_ok = False
+    try:
+        reader = PdfReader(BytesIO(pdf_bytes), strict=False)
+        for i, page in enumerate(reader.pages, start=1):
+            try:
+                txt = page.extract_text() or ""
+            except Exception:
+                txt = ""
+            pages.append((i, txt))
+        pypdf_ok = bool(pages)
+    except Exception:
+        pages = []
+        pypdf_ok = False
+
+    # Fallback to pypdfium2 when pypdf fails or returns almost no text
+    total_chars = sum(len((t or "").strip()) for _, t in pages)
+    if (not pypdf_ok) or (total_chars < 100):
         try:
-            txt = page.extract_text() or ""
+            import pypdfium2 as pdfium
+            pdf_doc = pdfium.PdfDocument(pdf_bytes)
+            fb_pages: list[tuple[int, str]] = []
+            for i in range(len(pdf_doc)):
+                try:
+                    tp = pdf_doc[i].get_textpage()
+                    txt = tp.get_text_range() or ""
+                except Exception:
+                    txt = ""
+                fb_pages.append((i + 1, txt))
+            if sum(len((t or "").strip()) for _, t in fb_pages) >= total_chars:
+                return fb_pages
         except Exception:
-            txt = ""
-        pages.append((i, txt))
+            pass
     return pages
 
 
@@ -154,7 +179,7 @@ def _select_relevant_ar_pages(pages: list[tuple[int, str]], max_pages: int = 48)
 
 
 def _extract_json_block(text: str) -> dict[str, Any]:
-    cleaned = text.strip()
+    cleaned = (text or "").strip()
     fence = re.search(r"```(?:json)?\s*(\{.*\})\s*```", cleaned, flags=re.DOTALL)
     if fence:
         cleaned = fence.group(1)
@@ -162,7 +187,14 @@ def _extract_json_block(text: str) -> dict[str, Any]:
         brace = re.search(r"(\{.*\})", cleaned, flags=re.DOTALL)
         if brace:
             cleaned = brace.group(1)
-    return json.loads(cleaned)
+    # Strip illegal ASCII control characters (keep tab/newline/CR)
+    cleaned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", cleaned)
+    try:
+        return json.loads(cleaned, strict=False)
+    except json.JSONDecodeError:
+        # Second pass: fix trailing commas before } or ]
+        repaired = re.sub(r",\s*([}\]])", r"\1", cleaned)
+        return json.loads(repaired, strict=False)
 
 
 def _get_company_capacity_row(company_id: str) -> dict[str, Any]:
