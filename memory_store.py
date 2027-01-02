@@ -255,6 +255,15 @@ def _safe_fts_query(query: str) -> str:
     return " OR ".join(f'"{t}"' for t in tokens[:10])
 
 
+def _fts_shard_paths() -> list[Path]:
+    """Returns main DB plus any FY-split solar_fts_*.db archive shards."""
+    paths = [DB_PATH]
+    data_dir = DB_PATH.parent
+    if data_dir.exists():
+        paths.extend(sorted(data_dir.glob("solar_fts_*.db")))
+    return paths
+
+
 def search_memory(
     query: str,
     doc_types: list[str] | None = None,
@@ -262,34 +271,45 @@ def search_memory(
     period: str | None = None,
     limit: int = 10,
 ) -> list[dict[str, Any]]:
-    """Searches indexed transcripts and solar research papers using FTS5 BM25 ranking."""
+    """Searches indexed transcripts and solar research papers across main DB + FY-split FTS shards."""
     fts_q = _safe_fts_query(query)
     if not fts_q:
         return []
-    conn = get_conn()
-    try:
-        where = ["chunks_fts MATCH ?"]
-        params: list[Any] = [fts_q]
-        if doc_types:
-            placeholders = ",".join("?" for _ in doc_types)
-            where.append(f"doc_type IN ({placeholders})")
-            params.extend(doc_types)
-        if company_id and company_id != "ALL":
-            where.append("company_id = ?")
-            params.append(company_id)
-        sql = f"""
-            SELECT doc_id, doc_type, company_id, period, title, page_num, content,
-                   bm25(chunks_fts) AS rank
-            FROM chunks_fts
-            WHERE {' AND '.join(where)}
-            ORDER BY rank
-            LIMIT ?
-        """
-        params.append(limit)
-        rows = conn.execute(sql, params).fetchall()
-        return [dict(r) for r in rows]
-    finally:
-        conn.close()
+    where = ["chunks_fts MATCH ?"]
+    base_params: list[Any] = [fts_q]
+    if doc_types:
+        placeholders = ",".join("?" for _ in doc_types)
+        where.append(f"doc_type IN ({placeholders})")
+        base_params.extend(doc_types)
+    if company_id and company_id != "ALL":
+        where.append("company_id = ?")
+        base_params.append(company_id)
+    if period and period != "ALL":
+        where.append("period = ?")
+        base_params.append(period)
+    sql = f"""
+        SELECT doc_id, doc_type, company_id, period, title, page_num, content,
+               bm25(chunks_fts) AS rank
+        FROM chunks_fts
+        WHERE {' AND '.join(where)}
+        ORDER BY rank
+        LIMIT ?
+    """
+    results: list[dict[str, Any]] = []
+    for db_p in _fts_shard_paths():
+        if not db_p.exists():
+            continue
+        conn = sqlite3.connect(str(db_p))
+        conn.row_factory = sqlite3.Row
+        try:
+            rows = conn.execute(sql, base_params + [limit]).fetchall()
+            results.extend(dict(r) for r in rows)
+        except sqlite3.DatabaseError:
+            pass
+        finally:
+            conn.close()
+    results.sort(key=lambda r: float(r.get("rank") or 0.0))
+    return results[:limit]
 
 
 def list_documents() -> list[dict[str, Any]]:
@@ -952,20 +972,26 @@ def find_document_by_hash(doc_hash: str) -> dict[str, Any] | None:
 
 
 def get_doc_full_text_pages(doc_id: str) -> list[tuple[int, str]]:
-    """Reconstructs cached pages from chunks_fts for Delta Pass (no re-uploading)."""
-    conn = get_conn()
-    try:
-        rows = conn.execute(
-            "SELECT page_num, content FROM chunks_fts WHERE doc_id = ? ORDER BY page_num ASC",
-            (doc_id,),
-        ).fetchall()
-        by_page: dict[int, list[str]] = {}
-        for r in rows:
-            p = int(r["page_num"] or 0)
-            by_page.setdefault(p, []).append(str(r["content"] or ""))
-        return [(p, " ".join(parts)) for p, parts in sorted(by_page.items())]
-    finally:
-        conn.close()
+    """Reconstructs cached pages from chunks_fts across main DB + FY-split FTS shards."""
+    by_page: dict[int, list[str]] = {}
+    for db_p in _fts_shard_paths():
+        if not db_p.exists():
+            continue
+        conn = sqlite3.connect(str(db_p))
+        conn.row_factory = sqlite3.Row
+        try:
+            rows = conn.execute(
+                "SELECT page_num, content FROM chunks_fts WHERE doc_id = ? ORDER BY page_num ASC",
+                (doc_id,),
+            ).fetchall()
+            for r in rows:
+                pg = int(r["page_num"] or 0)
+                by_page.setdefault(pg, []).append(str(r["content"] or ""))
+        except sqlite3.DatabaseError:
+            pass
+        finally:
+            conn.close()
+    return [(pg, " ".join(parts)) for pg, parts in sorted(by_page.items())]
 
 
 def delete_document_records(doc_id: str) -> dict[str, int]:
