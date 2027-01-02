@@ -812,9 +812,9 @@ def save_financials_extracted(
         "capex_cr": capex,
         "fcf_cr": fcf,
     }
-    # v1.9.6: Refuse to save empty STANDALONE rows
-    if "STANDALONE" in row["basis"] and rev is None and ebitda is None and pat is None and assets is None:
-        return "PARTIAL", "Skipped empty STANDALONE row (no financial figures extracted)."
+    # v1.9.9: Hard write-gate — refuse to save ANY empty row (CONSOLIDATED or STANDALONE)
+    if rev is None and ebitda is None and pat is None and pbt is None and assets is None:
+        return "PARTIAL", f"Skipped empty {row['basis']} row (no financial figures extracted)."
     id_status, id_note = run_accounting_identity_check(row)
     try:
         from v197_engine import run_four_digit_checks as _r4d
@@ -835,6 +835,36 @@ def save_financials_extracted(
     conn = get_conn()
     now_iso = datetime.utcnow().isoformat(timespec="seconds") + "Z"
     try:
+        # v1.9.9: Cross-period duration guard (blocks 12M FY numbers saved into Q4 slots, or 6M H1 into Q2)
+        if period_type == "QUARTERLY" and rev is not None and rev > 0:
+            p_up = str(period).upper().strip()
+            if p_up.startswith("Q4 ") and "FY" in p_up:
+                fy_label = p_up.replace("Q4 ", "").strip()
+                fy_row = conn.execute(
+                    "SELECT revenue_cr FROM financials_extracted WHERE company_id=? AND UPPER(period)=? AND period_type='ANNUAL' AND revenue_cr IS NOT NULL ORDER BY logged_at DESC LIMIT 1",
+                    (company_id, fy_label),
+                ).fetchone()
+                if fy_row and fy_row[0] and fy_row[0] > 0 and (rev / float(fy_row[0])) >= 0.85:
+                    period_type = "OTHER_12M"
+                    id_status = "WARN"
+                    id_note = f"Auto-blocked 12M-in-Q4: {rev:.2f} Cr is {rev/float(fy_row[0])*100:.1f}% of {fy_label} annual ({float(fy_row[0]):.2f} Cr)."
+            elif p_up.startswith("Q2 ") and "FY" in p_up:
+                q1_label = "Q1 " + p_up.split(" ", 1)[1].strip()
+                q1_row = conn.execute(
+                    "SELECT revenue_cr FROM financials_extracted WHERE company_id=? AND UPPER(period)=? AND period_type='QUARTERLY' AND revenue_cr IS NOT NULL ORDER BY logged_at DESC LIMIT 1",
+                    (company_id, q1_label),
+                ).fetchone()
+                if q1_row and q1_row[0] and q1_row[0] > 0 and 1.85 <= (rev / float(q1_row[0])) <= 2.35:
+                    id_status = "WARN"
+                    id_note = f"Check 6M-vs-3M: {p_up} ({rev:.2f} Cr) is {rev/float(q1_row[0]):.2f}x {q1_label} ({float(q1_row[0]):.2f} Cr)."
+
+        # v1.9.9: Clean up any prior row for the same (company_id, period, doc_type) before inserting
+        # so re-runs with a new doc_id never create duplicate rows for the same quarter.
+        if period_type == "QUARTERLY" or period_type == "ANNUAL":
+            conn.execute(
+                "DELETE FROM financials_extracted WHERE company_id=? AND UPPER(period)=UPPER(?) AND doc_type=? AND doc_id<>?",
+                (company_id, period, doc_type, doc_id),
+            )
         conn.execute(
             """
             INSERT OR REPLACE INTO financials_extracted (
