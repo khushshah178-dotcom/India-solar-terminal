@@ -701,6 +701,275 @@ def _build_db_backup_zip() -> bytes:
     return buf.getvalue()
 
 
+CORE_6_IDS = {"WAAREEENER", "PREMIERENE", "EMMVEE", "VIKRAMSOLR", "SAATVIKGL", "ALPEXSOLAR"}
+_DOC_TYPE_MAP = {
+    "reg33_result": "Reg 33",
+    "annual_report": "AR",
+    "ir_pres": "IR PPT",
+    "investor_presentation": "IR PPT",
+    "concall_transcript": "Concall",
+}
+_DOC_TYPES_ORDER = ("Reg 33", "IR PPT", "Concall", "AR")
+
+
+def _first_trading_date_for_company(company_id: str, prices_db: dict[str, Any] | None) -> str:
+    """Extracts earliest verified trading date (YYYY-MM-DD) from prices_db if available."""
+    if not isinstance(prices_db, dict):
+        return ""
+    rows = (prices_db.get("companies") or {}).get(company_id) or (prices_db.get("companies") or {}).get(company_id.upper())
+    if isinstance(rows, dict):
+        d = str(rows.get("first_date") or "").strip()
+        if d:
+            return d[:10]
+        hist = rows.get("history") or rows.get("prices") or []
+        if isinstance(hist, list) and hist:
+            d0 = str((hist[0] or {}).get("date") or "").strip()
+            return d0[:10]
+    elif isinstance(rows, list) and rows:
+        d0 = str((rows[0] or {}).get("date") or "").strip()
+        return d0[:10]
+    return ""
+
+
+def _date_to_indian_fy_q(date_str: str) -> tuple[int, int]:
+    """Maps YYYY-MM-DD to Indian FY (2-digit) and quarter (1..4). Defaults to (24, 1)."""
+    if date_str and len(date_str) >= 7:
+        try:
+            y, m = int(date_str[:4]), int(date_str[5:7])
+            # Apr-Jun=Q1 FY(y+1), Jul-Sep=Q2 FY(y+1), Oct-Dec=Q3 FY(y+1), Jan-Mar=Q4 FY(y)
+            if m >= 4:
+                return ((y + 1) % 100, 1 if m <= 6 else (2 if m <= 9 else 3))
+            return (y % 100, 4)
+        except Exception:
+            pass
+    return (24, 1)
+
+
+def _norm_period_std(raw: str | None) -> str:
+    """Normalizes period labels to canonical 'Q2 FY27' or 'FY26' format."""
+    import re
+    s = str(raw or "").strip().upper()
+    if not s:
+        return ""
+    m_q = re.search(r"Q\s*([1-4])\s*(?:FY|F\.Y\.?)?\s*'?(\d{2,4})", s)
+    if m_q:
+        q = int(m_q.group(1))
+        yr = int(m_q.group(2)) % 100
+        return f"Q{q} FY{yr:02d}"
+    m_fy2 = re.search(r"FY\s*(\d{2,4})\s*[-/]\s*(\d{2,4})", s)
+    if m_fy2:
+        yr = int(m_fy2.group(2)) % 100
+        return f"FY{yr:02d}"
+    m_fy = re.search(r"\bFY\s*'?(\d{2,4})\b", s)
+    if m_fy:
+        yr = int(m_fy.group(1)) % 100
+        return f"FY{yr:02d}"
+    return s
+
+
+def _fix_hint_for_slot(doc_label: str, status: str) -> str:
+    """Returns plain-English navigation instructions for fixing a missing/partial/rerun slot."""
+    if doc_label == "Reg 33":
+        if status == "MISSING":
+            return "Tab 6 → Upload Reg 33 PDF (or Tab 10 → Single PDF Upload / Wave Runner)"
+        if status == "PARTIAL":
+            return "Tab 6 → Upload Reg 33 PDF & tick Re-run existing (missing EBITDA/PAT or fields)"
+        return "Tab 10 → QA Gate below (review/delete) OR Tab 6 → Re-run Reg 33 PDF"
+    if doc_label == "AR":
+        if status == "MISSING":
+            return "Tab 6 → Upload Annual Report PDF (or Tab 10 → Single PDF Upload)"
+        return "Tab 6 → Re-upload AR PDF & run 4-Pass AR Deep Extraction"
+    if doc_label == "IR PPT":
+        if status == "MISSING":
+            return "Tab 5 → + Add / Fetch NSE (or Tab 10 → Single PDF Upload)"
+        return "Tab 5 → Re-upload IR PPT & tick Re-run existing"
+    if doc_label == "Concall":
+        if status == "MISSING":
+            return "Tab 5 → + Add / Fetch NSE (or Tab 10 → Single PDF Upload)"
+        return "Tab 5 → Re-upload Concall Transcript & tick Re-run existing"
+    return "Tab 10 → Single PDF Upload"
+
+
+def compute_company_post_ipo_audit(
+    company_id: str,
+    prices_db: dict[str, Any] | None = None,
+    as_of_fy: int = 27,
+    as_of_q: int = 2,
+    filings: list[dict[str, Any]] | None = None,
+    fq_map: dict[str, dict[str, Any]] | None = None,
+    fe_map: dict[tuple[str, str], dict[str, Any]] | None = None,
+    ar_periods: set[str] | None = None,
+    ir_periods: set[str] | None = None,
+) -> dict[str, Any]:
+    """
+    Pure, 0%-AI post-IPO audit engine for a single company across all 4 filing types
+    (Reg 33, IR PPT, Concall, Annual Report) from listing date through (as_of_fy, as_of_q).
+    Returns exact have/expected counts, quarter-by-quarter status grid, and actionable fix queue.
+    """
+    cid = str(company_id or "").strip().upper()
+    first_dt = _first_trading_date_for_company(cid, prices_db)
+    start_fy, start_q = _date_to_indian_fy_q(first_dt)
+
+    # Expected post-IPO quarters (newest first)
+    exp_quarters: list[tuple[int, int, str]] = []
+    for fy in range(as_of_fy, max(start_fy, 23) - 1, -1):
+        for q in (4, 3, 2, 1):
+            if (fy, q) > (as_of_fy, as_of_q):
+                continue
+            if (fy, q) < (start_fy, start_q):
+                continue
+            exp_quarters.append((fy, q, f"Q{q} FY{fy:02d}"))
+
+    # Expected completed FYs for Annual Reports (if as_of is Q2 FY27, completed FYs <= FY26)
+    max_completed_fy = as_of_fy if as_of_q == 4 else (as_of_fy - 1)
+    exp_fys: list[str] = [f"FY{fy:02d}" for fy in range(max_completed_fy, max(start_fy, 24) - 1, -1)]
+
+    # Gather presence from documents + deep tables
+    if filings is None:
+        try:
+            from v197_engine import get_all_company_filings
+            filings = get_all_company_filings(cid)
+        except Exception:
+            filings = []
+    present_map: dict[tuple[str, str], int] = {}
+    for d in (filings or []):
+        dt_raw = str(d.get("doc_type") or "").strip().lower()
+        dt_lbl = _DOC_TYPE_MAP.get(dt_raw)
+        p_std = _norm_period_std(d.get("period"))
+        if dt_lbl and p_std:
+            present_map[(p_std, dt_lbl)] = present_map.get((p_std, dt_lbl), 0) + 1
+
+    for ap in (ar_periods or set()):
+        p_std = _norm_period_std(ap)
+        if p_std:
+            present_map[(p_std, "AR")] = present_map.get((p_std, "AR"), 0) + 1
+    for ip in (ir_periods or set()):
+        p_std = _norm_period_std(ip)
+        if p_std:
+            present_map[(p_std, "IR PPT")] = present_map.get((p_std, "IR PPT"), 0) + 1
+
+    fq_map = fq_map or {}
+    fe_map = fe_map or {}
+
+    def _eval_slot(p_std: str, doc_lbl: str) -> tuple[str, str]:
+        has_doc = present_map.get((p_std, doc_lbl), 0) > 0
+        fq_row = fq_map.get(p_std) if doc_lbl == "Reg 33" else None
+        fe_row = fe_map.get((p_std, "reg33_result" if doc_lbl == "Reg 33" else ("annual_report" if doc_lbl == "AR" else "")))
+        if fq_row:
+            rev = fq_row.get("revenue_cr")
+            eb = fq_row.get("op_ebitda_cr")
+            pat = fq_row.get("pat_cr")
+            qa_st = str(fq_row.get("qa_status") or "").upper()
+            qa_note = str(fq_row.get("qa_note") or "").strip()
+            if rev is None and eb is None and pat is None:
+                return ("RERUN", "Empty financial row (Rev/EBITDA/PAT all blank)")
+            if qa_st == "NEEDS_RERUN":
+                return ("RERUN", qa_note or "Flagged NEEDS_RERUN by QA gate")
+            if fe_row and str(fe_row.get("period_type") or "").upper().startswith("OTHER_"):
+                return ("RERUN", f"Wrong duration stored ({fe_row.get('period_type')}) — needs standalone 3M")
+            if qa_st in ("NEEDS_CHECK", "WARN"):
+                return ("PARTIAL", qa_note or "Needs tie-out check")
+            if rev is not None and (eb is None or pat is None):
+                miss_f = [nm for nm, val in (("EBITDA", eb), ("PAT", pat)) if val is None]
+                return ("PARTIAL", f"Rev ₹{rev:,.1f} Cr saved; {', '.join(miss_f)} blank")
+            return ("OK", "Verified PASS")
+        if fe_row and doc_lbl in ("Reg 33", "AR"):
+            id_st = str(fe_row.get("identity_status") or "").upper()
+            id_note = str(fe_row.get("identity_note") or "").strip()
+            if id_st in ("FAIL", "NEEDS_RERUN"):
+                return ("RERUN", id_note or "Identity check failed")
+            if id_st in ("WARN", "PARTIAL"):
+                return ("PARTIAL", id_note or "Partial/warning on extraction")
+        if has_doc:
+            return ("OK", "Saved in solar_memory.db")
+        return ("MISSING", f"No {doc_lbl} PDF saved for {p_std}")
+
+    # Build quarter grid & action queue
+    grid_rows: list[dict[str, Any]] = []
+    actions: list[dict[str, Any]] = []
+    counts = {dt: {"exp": 0, "ok": 0, "partial": 0, "rerun": 0, "missing": 0, "missing_list": []} for dt in _DOC_TYPES_ORDER}
+
+    _badge = {"OK": "✅ OK", "PARTIAL": "⚠️ PARTIAL", "RERUN": "🔁 RERUN", "MISSING": "❌ MISSING", "NA": "— N/A"}
+
+    for fy, q, p_lbl in exp_quarters:
+        row_out: dict[str, Any] = {"Period": p_lbl}
+        for dt_lbl in ("Reg 33", "IR PPT", "Concall"):
+            st_code, reason = _eval_slot(p_lbl, dt_lbl)
+            row_out[dt_lbl] = _badge[st_code]
+            counts[dt_lbl]["exp"] += 1
+            counts[dt_lbl][st_code.lower()] += 1
+            if st_code == "MISSING":
+                counts[dt_lbl]["missing_list"].append(p_lbl)
+            if st_code != "OK":
+                actions.append({
+                    "Company": cid,
+                    "Period": p_lbl,
+                    "Doc Type": dt_lbl,
+                    "Status": _badge[st_code],
+                    "Why Flagged": reason,
+                    "Where to Fix It": _fix_hint_for_slot(dt_lbl, st_code),
+                    "_status_code": st_code,
+                    "_rank": fy * 10 + q,
+                })
+        # Show Annual Report status against the matching FY (completed FYs only)
+        fy_lbl = f"FY{fy:02d}"
+        if fy <= max_completed_fy:
+            ar_st, _ = _eval_slot(fy_lbl, "AR")
+            row_out["AR (FY)"] = f"{_badge[ar_st]} ({fy_lbl})" if q == 4 else f"↗ {fy_lbl}"
+        else:
+            row_out["AR (FY)"] = "— N/A"
+        grid_rows.append(row_out)
+
+    # Evaluate Annual Reports once per expected completed FY
+    for fy_lbl in exp_fys:
+        st_code, reason = _eval_slot(fy_lbl, "AR")
+        counts["AR"]["exp"] += 1
+        counts["AR"][st_code.lower()] += 1
+        if st_code == "MISSING":
+            counts["AR"]["missing_list"].append(fy_lbl)
+        if st_code != "OK":
+            try:
+                _fy_n = int(fy_lbl.replace("FY", ""))
+            except Exception:
+                _fy_n = 0
+            actions.append({
+                "Company": cid,
+                "Period": fy_lbl,
+                "Doc Type": "AR",
+                "Status": _badge[st_code],
+                "Why Flagged": reason,
+                "Where to Fix It": _fix_hint_for_slot("AR", st_code),
+                "_status_code": st_code,
+                "_rank": _fy_n * 10 + 5,
+            })
+
+    tot_exp = sum(counts[dt]["exp"] for dt in _DOC_TYPES_ORDER)
+    tot_ok = sum(counts[dt]["ok"] for dt in _DOC_TYPES_ORDER)
+    tot_partial = sum(counts[dt]["partial"] for dt in _DOC_TYPES_ORDER)
+    tot_rerun = sum(counts[dt]["rerun"] for dt in _DOC_TYPES_ORDER)
+    tot_missing = sum(counts[dt]["missing"] for dt in _DOC_TYPES_ORDER)
+    pct_ok = round((tot_ok / tot_exp) * 100.0, 1) if tot_exp > 0 else 0.0
+
+    # Sort actions newest first, with RERUN/PARTIAL surfaced at top inside same period
+    _prio = {"RERUN": 0, "PARTIAL": 1, "MISSING": 2}
+    actions.sort(key=lambda a: (_prio.get(a["_status_code"], 9), -a["_rank"], a["Doc Type"]))
+
+    return {
+        "company_id": cid,
+        "first_date": first_dt or "FY24+ (no price date)",
+        "start_label": f"Q{start_q} FY{start_fy:02d}",
+        "counts": counts,
+        "tot_exp": tot_exp,
+        "tot_ok": tot_ok,
+        "tot_partial": tot_partial,
+        "tot_rerun": tot_rerun,
+        "tot_missing": tot_missing,
+        "pct_ok": pct_ok,
+        "grid_rows": grid_rows,
+        "actions": actions,
+    }
+
+
 def render_data_hub_tab(
     companies: list[dict[str, Any]],
     prices_db: dict[str, Any],
@@ -709,113 +978,327 @@ def render_data_hub_tab(
     sync_cb: Any = None,
     reconcile_cb: Any = None,
 ) -> None:
-    """Renders Tab 10: Data — the single hub for Coverage, Ingestion, Manual Overrides, QA Gate & Backups."""
+    """Renders Tab 10: Data — Phase 1 (v2.1) Data Reliability & Post-IPO Action Center."""
     import pandas as pd
     import streamlit as st
     from v197_engine import get_all_company_filings, render_wave_runner_panel
-    from ui_v19_panels import render_post_ipo_filing_matrix
 
     ensure_v198_schema()
     overrides = get_exposure_overrides()
 
-    # Load live coverage stats (0% AI)
-    core_complete = 0
-    total_docs = 0
+    # Load live DB snapshots once (0% AI)
     qa_flagged_rows: list[dict[str, Any]] = []
-    cov_rows: list[dict[str, Any]] = []
+    fq_by_co: dict[str, dict[str, dict[str, Any]]] = {}
+    fe_by_co: dict[str, dict[tuple[str, str], dict[str, Any]]] = {}
+    ar_by_co: dict[str, set[str]] = {}
+    ir_by_co: dict[str, set[str]] = {}
+    audit_proof_rows: list[dict[str, Any]] = []
 
     try:
         conn = get_conn()
-        qa_db = conn.execute(
-            """
-            SELECT rowid, company_id, period, period_months, revenue_cr, op_ebitda_cr, pat_cr, qa_status, qa_note
-            FROM financials_quarterly
-            WHERE qa_status != 'PASS'
-            ORDER BY company_id, period DESC
-            """
-        ).fetchall()
-        for r in qa_db:
-            qa_flagged_rows.append({
-                "id": r[0], "company_id": r[1], "quarter": r[2], "months": r[3],
-                "rev_cr": r[4], "ebitda_cr": r[5], "pat_cr": r[6],
-                "qa_status": r[7], "qa_note": r[8] or "—",
-            })
+        for r in conn.execute(
+            "SELECT rowid, company_id, period, period_months, revenue_cr, op_ebitda_cr, pat_cr, qa_status, qa_note FROM financials_quarterly ORDER BY company_id, period DESC"
+        ).fetchall():
+            cid_r = str(r[1] or "").upper()
+            p_std = _norm_period_std(r[2])
+            fq_by_co.setdefault(cid_r, {})[p_std] = {
+                "id": r[0], "period": p_std, "months": r[3],
+                "revenue_cr": r[4], "op_ebitda_cr": r[5], "pat_cr": r[6],
+                "qa_status": r[7], "qa_note": r[8] or "",
+            }
+            if str(r[7] or "").upper() != "PASS":
+                qa_flagged_rows.append({
+                    "id": r[0], "company_id": cid_r, "quarter": p_std, "months": r[3],
+                    "rev_cr": r[4], "ebitda_cr": r[5], "pat_cr": r[6],
+                    "qa_status": r[7], "qa_note": r[8] or "—",
+                })
+        try:
+            for r in conn.execute(
+                "SELECT company_id, period, doc_type, period_type, identity_status, identity_note FROM financials_extracted"
+            ).fetchall():
+                cid_r = str(r[0] or "").upper()
+                p_std = _norm_period_std(r[1])
+                dt_r = str(r[2] or "").lower()
+                fe_by_co.setdefault(cid_r, {})[(p_std, dt_r)] = {
+                    "period_type": r[3], "identity_status": r[4], "identity_note": r[5] or "",
+                }
+        except sqlite3.DatabaseError:
+            pass
+        # Rulebook proof stats
+        try:
+            _fq_stats = conn.execute(
+                """
+                SELECT company_id,
+                    SUM(CASE WHEN qa_status='PASS' THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN qa_status IN ('NEEDS_CHECK','WARN') THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN qa_status='NEEDS_RERUN' THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN revenue_cr IS NULL AND op_ebitda_cr IS NULL AND pat_cr IS NULL THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN period_months != 3 THEN 1 ELSE 0 END)
+                FROM financials_quarterly GROUP BY company_id ORDER BY company_id
+                """
+            ).fetchall()
+            _dup_map: dict[str, int] = {}
+            try:
+                for dr in conn.execute(
+                    "SELECT company_id, COUNT(*) FROM (SELECT company_id, UPPER(period), doc_type FROM financials_extracted GROUP BY company_id, UPPER(period), doc_type HAVING COUNT(*) > 1) GROUP BY company_id"
+                ).fetchall():
+                    _dup_map[str(dr[0]).upper()] = int(dr[1])
+            except sqlite3.DatabaseError:
+                pass
+            for s in _fq_stats:
+                scid = str(s[0] or "").upper()
+                audit_proof_rows.append({
+                    "Company": scid,
+                    "PASS": int(s[1] or 0),
+                    "CHECK/WARN": int(s[2] or 0),
+                    "RERUN": int(s[3] or 0),
+                    "Empty Rows": int(s[4] or 0),
+                    "Non-3M Rows": int(s[5] or 0),
+                    "Dup Groups": _dup_map.get(scid, 0),
+                })
+        except sqlite3.DatabaseError:
+            pass
         conn.close()
     except sqlite3.DatabaseError:
         pass
 
-    core_8_ids = {"WAAREEENER", "PREMIERENE", "VIKRAMSOLR", "ALPEXSOLAR", "SOLEX", "BORORENEW", "SWELECTES", "WEBSOLENERGY"}
+    # Preload deep AR/IR periods (0% AI)
+    try:
+        from memory_store import list_ar_deep, get_ir_pres_deep
+        for c in companies:
+            cid_u = str(c.get("id", "")).upper()
+            try:
+                ar_by_co[cid_u] = {str(x.get("fy") or x.get("period") or "") for x in (list_ar_deep(cid_u) or []) if (x.get("fy") or x.get("period"))}
+            except Exception:
+                ar_by_co[cid_u] = set()
+            try:
+                ir_by_co[cid_u] = {str(x.get("period") or "") for x in (get_ir_pres_deep(cid_u) or []) if x.get("period")}
+            except Exception:
+                ir_by_co[cid_u] = set()
+    except Exception:
+        pass
+
+    # Run Post-IPO audit across universe
+    audits_by_co: dict[str, dict[str, Any]] = {}
+    cov_rows: list[dict[str, Any]] = []
     for c in companies:
         cid = str(c.get("id", "")).upper()
-        filings = get_all_company_filings(cid)
-        from period_utils import parse_period_rank as _ppr
-        n_ar = len({f.get("period") for f in filings if f.get("doc_type") == "annual_report" and f.get("period")})
-        n_r33 = len({f.get("period") for f in filings if f.get("doc_type") == "reg33_result" and f.get("period")})
-        n_ppt = len({f.get("period") for f in filings if f.get("doc_type") in ("ir_pres", "investor_presentation") and f.get("period")})
-        n_cc = len({f.get("period") for f in filings if f.get("doc_type") == "concall_transcript" and f.get("period")})
-        has_ar, has_r33, has_ppt, has_cc = n_ar > 0, n_r33 > 0, n_ppt > 0, n_cc > 0
-        total_docs += len(filings)
-        if has_ar and has_r33 and has_ppt and has_cc:
-            core_complete += 1
-        _all_pers = [str(f.get("period", "")) for f in filings if f.get("period")]
-        latest_q = max(_all_pers, key=lambda p_s: _ppr(p_s), default="—")
-        _exp_q, _exp_fy = 8, 2
-        def _fmt_cnt(have_n: int, exp_n: int) -> str:
-            if have_n <= 0:
-                return "—"
-            return f"✓ {have_n}/{exp_n}" if have_n >= exp_n else f"{have_n}/{exp_n}"
-        exp = overrides.get(cid, {})
-        exp_ok = any(exp.get(k, "Unknown") != "Unknown" for k in ("us_export", "captive_cell", "dcr_mix"))
-        n_flagged = sum(1 for q in qa_flagged_rows if q["company_id"] == cid)
-        status_lbl = "⚠ Needs Check" if n_flagged else ("✓ All 4 Types" if (has_ar and has_r33 and has_ppt and has_cc) else ("Partial" if filings else "— Missing"))
+        fl = get_all_company_filings(cid)
+        au = compute_company_post_ipo_audit(
+            cid, prices_db=prices_db, as_of_fy=27, as_of_q=2,
+            filings=fl, fq_map=fq_by_co.get(cid), fe_map=fe_by_co.get(cid),
+            ar_periods=ar_by_co.get(cid), ir_periods=ir_by_co.get(cid),
+        )
+        audits_by_co[cid] = au
+
+        def _cell(dt: str) -> str:
+            d = au["counts"][dt]
+            flag = d["partial"] + d["rerun"]
+            base = f"{d['ok']}/{d['exp']}"
+            if d["exp"] == 0:
+                return "— N/A"
+            if d["ok"] == d["exp"]:
+                return f"✅ {base}"
+            if flag > 0:
+                return f"⚠️ {base} ({flag} chk)"
+            if d["ok"] > 0:
+                return f"🟡 {base}"
+            return f"❌ {base}"
+
+        exp_tags = overrides.get(cid, {})
+        exp_ok = any(exp_tags.get(k, "Unknown") != "Unknown" for k in ("us_export", "captive_cell", "dcr_mix"))
+        n_issue = au["tot_partial"] + au["tot_rerun"]
+        if au["tot_exp"] > 0 and au["tot_ok"] == au["tot_exp"]:
+            st_lbl = "✅ Complete"
+        elif au["tot_rerun"] > 0:
+            st_lbl = f"🔁 {au['tot_rerun']} Rerun · {au['tot_missing']} Miss"
+        elif au["tot_partial"] > 0:
+            st_lbl = f"⚠️ {au['tot_partial']} Check · {au['tot_missing']} Miss"
+        elif au["tot_ok"] > 0:
+            st_lbl = f"🟡 {au['tot_missing']} Missing"
+        else:
+            st_lbl = "❌ Not Started"
+
+        miss_summary = " | ".join(
+            f"{dt}: {', '.join(au['counts'][dt]['missing_list'])}"
+            for dt in ("Reg 33", "IR PPT", "Concall", "AR")
+            if au["counts"][dt]["missing_list"]
+        ) or "None"
+
         cov_rows.append({
             "Company": cid,
             "Sub-Sector": c.get("bucket") or c.get("layer") or "—",
-            "AR": _fmt_cnt(n_ar, _exp_fy),
-            "Reg 33": _fmt_cnt(n_r33, _exp_q),
-            "IR PPT": _fmt_cnt(n_ppt, _exp_q),
-            "Concall": _fmt_cnt(n_cc, _exp_q),
-            "Missing Quarters": ", ".join(
-                [q_s for q_s in ("Q1 FY25", "Q2 FY25", "Q3 FY25", "Q4 FY25", "Q1 FY26", "Q2 FY26", "Q3 FY26", "Q4 FY26", "Q1 FY27", "Q2 FY27")
-                 if q_s not in {str(f.get("period", "")) for f in filings if f.get("doc_type") == "reg33_result"}]
-            )[-42:] or "None",
-            "Latest Qtr": latest_q,
-            "Exposure Tagged?": "✓" if exp_ok else "Unknown",
-            "QA Flags": n_flagged,
-            "Status": status_lbl,
-            "_is_core": cid in core_8_ids,
-            "_missing": not (has_ar and has_r33 and has_ppt and has_cc),
+            "Listed": au["start_label"],
+            "Reg 33": _cell("Reg 33"),
+            "IR PPT": _cell("IR PPT"),
+            "Concall": _cell("Concall"),
+            "AR": _cell("AR"),
+            "Done %": f"{au['pct_ok']:.0f}%",
+            "Status": st_lbl,
+            "Missing (Post-IPO)": miss_summary,
+            "Exposure": "✓" if exp_ok else "—",
+            "_is_core": cid in CORE_6_IDS,
+            "_has_gap": au["tot_missing"] > 0 or n_issue > 0,
+            "_has_issue": n_issue > 0,
         })
 
-    # Top KPI strip
-    k1, k2, k3, k4 = st.columns(4)
-    k1.metric("All 4 Docs Complete", f"{core_complete} / {len(companies)}")
-    k2.metric("Total Verified Filings", str(total_docs))
-    k3.metric("Needs Re-Run / QA Flagged", str(len(qa_flagged_rows)))
-    unsynced_lbl = "Unsynced" if st.session_state.get("v195_dirty_sync") else "All Synced"
-    k4.metric("Sync Status", unsynced_lbl)
+    # Top filter bar (applies to KPIs, Coverage Matrix, and Action Queue)
+    st.markdown("### 1. Master Post-IPO Coverage Matrix (All 4 Filing Types)")
+    fc1, fc2 = st.columns([2, 1])
+    cov_flt = fc1.radio(
+        "Scope",
+        ["Core 6", "All 34", "Has Gaps Only", "Needs Rerun / Check Only"],
+        horizontal=True,
+        key="d_cov_flt",
+    )
+    doc_flt = fc2.selectbox(
+        "Focus Doc Type",
+        ["All 4", "Reg 33", "IR PPT", "Concall", "AR"],
+        key="d_doc_flt",
+    )
 
-    # 1. Universe Coverage Matrix
-    st.markdown("### 1. Universe Coverage Matrix (34 × 4 Doc Types)")
-    cov_flt = st.radio("Filter Coverage", ["Core 8", "All 34", "Missing Only", "Needs Check Only"], horizontal=True, key="d_cov_flt")
     f_rows = cov_rows
-    if cov_flt == "Core 8":
+    if cov_flt == "Core 6":
         f_rows = [r for r in cov_rows if r["_is_core"]]
-    elif cov_flt == "Missing Only":
-        f_rows = [r for r in cov_rows if r["_missing"]]
-    elif cov_flt == "Needs Check Only":
-        f_rows = [r for r in cov_rows if r["QA Flags"] > 0]
+    elif cov_flt == "Has Gaps Only":
+        f_rows = [r for r in cov_rows if r["_has_gap"]]
+    elif cov_flt == "Needs Rerun / Check Only":
+        f_rows = [r for r in cov_rows if r["_has_issue"]]
+
+    scoped_ids = {r["Company"] for r in f_rows}
+    scoped_exp = sum(audits_by_co[cid]["tot_exp"] for cid in scoped_ids)
+    scoped_ok = sum(audits_by_co[cid]["tot_ok"] for cid in scoped_ids)
+    scoped_flag = sum(audits_by_co[cid]["tot_partial"] + audits_by_co[cid]["tot_rerun"] for cid in scoped_ids)
+    scoped_miss = sum(audits_by_co[cid]["tot_missing"] for cid in scoped_ids)
+    scoped_pct = round((scoped_ok / scoped_exp) * 100.0, 1) if scoped_exp > 0 else 0.0
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Post-IPO Slots (Scope)", f"{scoped_exp:,}", f"{len(scoped_ids)} companies")
+    k2.metric("✅ Verified OK", f"{scoped_ok:,}", f"{scoped_pct:.1f}% complete")
+    k3.metric("⚠️ Partial / Rerun", f"{scoped_flag:,}")
+    k4.metric("❌ Missing PDFs", f"{scoped_miss:,}")
+
     disp_cov = [{k: v for k, v in r.items() if not k.startswith("_")} for r in f_rows]
-    st.dataframe(pd.DataFrame(disp_cov), use_container_width=True, hide_index=True)
+    cov_df = pd.DataFrame(disp_cov)
+    st.dataframe(cov_df, use_container_width=True, hide_index=True)
+    if not cov_df.empty:
+        st.download_button(
+            "⬇ Export Coverage Matrix (.csv)",
+            data=cov_df.to_csv(index=False).encode("utf-8"),
+            file_name=f"post_ipo_coverage_{cov_flt.lower().replace(' ', '_')}.csv",
+            mime="text/csv",
+            key="d_cov_csv",
+        )
 
-    sel_cid = st.selectbox("Inspect Post-IPO Filing Matrix for Stock", [c["id"] for c in companies], key="d_mat_co")
-    render_post_ipo_filing_matrix(sel_cid, prices_db)
+    # 2. Selected Company Post-IPO Quarter Grid (No nested double expander!)
+    st.markdown("### 2. Selected Company Post-IPO Grid (Since Listing → Q2 FY27)")
+    co_options = [r["Company"] for r in f_rows] if f_rows else [c["id"] for c in companies]
+    sel_cid = st.selectbox("Inspect Stock", co_options, key="d_mat_co")
+    sel_au = audits_by_co[sel_cid]
+    st.caption(
+        f"**{sel_cid}** · First price date: `{sel_au['first_date']}` (expected from `{sel_au['start_label']}` → `Q2 FY27`) · "
+        f"**Reg 33:** `{sel_au['counts']['Reg 33']['ok']}/{sel_au['counts']['Reg 33']['exp']}` · "
+        f"**IR PPT:** `{sel_au['counts']['IR PPT']['ok']}/{sel_au['counts']['IR PPT']['exp']}` · "
+        f"**Concall:** `{sel_au['counts']['Concall']['ok']}/{sel_au['counts']['Concall']['exp']}` · "
+        f"**AR:** `{sel_au['counts']['AR']['ok']}/{sel_au['counts']['AR']['exp']}`"
+    )
+    if sel_au["grid_rows"]:
+        st.dataframe(pd.DataFrame(sel_au["grid_rows"]), use_container_width=True, hide_index=True)
+    else:
+        st.info(f"No post-IPO quarters found for {sel_cid}.")
 
-    # 2. Unified Ingestion Center
-    st.markdown("### 2. Unified Ingestion Center (Upload · Wave Runner)")
-    st.caption("All PDFs pass through SHA-256 dedup → Base + Deep extraction → 4-digit tie-out gate → SQLite. Max **10 PDFs/click**.")
-    render_wave_runner_panel(companies, prices_db, api_key, gemini_model, key_prefix="d_wave")
+    # 3. Fix This Next — Plain-English Action Queue
+    st.markdown("### 3. Fix This Next — Action Queue (Missing · Partial · Rerun)")
+    aq1, aq2 = st.columns([1.4, 1.6])
+    aq_scope = aq1.radio(
+        "Queue Scope",
+        [f"{sel_cid} Only", f"All in {cov_flt}"],
+        horizontal=True,
+        key="d_aq_scope",
+    )
+    aq_stat = aq2.radio(
+        "Issue Type",
+        ["All Issues", "RERUN / PARTIAL Only", "MISSING Only"],
+        horizontal=True,
+        key="d_aq_stat",
+    )
+    raw_actions: list[dict[str, Any]] = []
+    target_ids = [sel_cid] if aq_scope.startswith(sel_cid) else list(scoped_ids)
+    for tid in target_ids:
+        raw_actions.extend(audits_by_co[tid]["actions"])
+    if doc_flt != "All 4":
+        raw_actions = [a for a in raw_actions if a["Doc Type"] == doc_flt]
+    if aq_stat == "RERUN / PARTIAL Only":
+        raw_actions = [a for a in raw_actions if a["_status_code"] in ("RERUN", "PARTIAL")]
+    elif aq_stat == "MISSING Only":
+        raw_actions = [a for a in raw_actions if a["_status_code"] == "MISSING"]
 
+    if not raw_actions:
+        st.success("✅ Zero pending items for the selected filters!")
+    else:
+        aq_disp = [{k: v for k, v in a.items() if not k.startswith("_")} for a in raw_actions]
+        aq_df = pd.DataFrame(aq_disp)
+        st.caption(f"Showing **{len(aq_df)}** actionable item(s). Each row tells you exactly **why** it's flagged and **where to click**.")
+        st.dataframe(aq_df, use_container_width=True, hide_index=True)
+        st.download_button(
+            "⬇ Export Action Queue Checklist (.csv)",
+            data=aq_df.to_csv(index=False).encode("utf-8"),
+            file_name=f"fix_this_next_{sel_cid if aq_scope.startswith(sel_cid) else 'scope'}.csv",
+            mime="text/csv",
+            key="d_aq_csv",
+        )
+
+    # 4. QA Gate & Extraction Rulebook Proof
+    st.markdown("### 4. QA Gate, Quarantine & Rulebook Proof")
+    with st.expander(f"🛡 Quarantined Rows ({len(qa_flagged_rows)}) — Approve / Delete / Clear Empty", expanded=len(qa_flagged_rows) > 0):
+        st.caption("Nothing in this queue can enter Peer Lens, Auto Peer-Comps, or Sector medians.")
+        if not qa_flagged_rows:
+            st.success("✅ Zero quarantined rows in `financials_quarterly`.")
+        else:
+            st.dataframe(pd.DataFrame(qa_flagged_rows), use_container_width=True, hide_index=True)
+            q_pick = st.selectbox(
+                "Select Quarantined Row",
+                options=[r["id"] for r in qa_flagged_rows],
+                format_func=lambda rid: next((f"#{r['id']} · {r['company_id']} {r['quarter']} ({r['qa_status']}: {r['qa_note'][:50]})" for r in qa_flagged_rows if r["id"] == rid), str(rid)),
+                key="d_qa_pick",
+            )
+            qa1, qa2, qa3 = st.columns(3)
+            if qa1.button("✓ Mark Verified (PASS)", key="d_qa_pass"):
+                conn = get_conn()
+                conn.execute("UPDATE financials_quarterly SET qa_status='PASS', qa_note='Manually verified in Tab 10' WHERE rowid=?", (q_pick,))
+                conn.commit()
+                conn.close()
+                st.session_state["v195_dirty_sync"] = True
+                st.rerun()
+            if qa2.button("🗑 Delete Bad Row", key="d_qa_del"):
+                conn = get_conn()
+                conn.execute("DELETE FROM financials_quarterly WHERE rowid=?", (q_pick,))
+                conn.commit()
+                conn.close()
+                st.session_state["v195_dirty_sync"] = True
+                st.rerun()
+            if qa3.button("🧹 Clear All Empty Rows", key="d_qa_clear_empty"):
+                conn = get_conn()
+                c1 = conn.execute("DELETE FROM financials_quarterly WHERE revenue_cr IS NULL AND op_ebitda_cr IS NULL AND pat_cr IS NULL").rowcount
+                try:
+                    c2 = conn.execute("DELETE FROM financials_extracted WHERE revenue_cr IS NULL AND op_ebitda_cr IS NULL AND pat_cr IS NULL").rowcount
+                except sqlite3.DatabaseError:
+                    c2 = 0
+                conn.commit()
+                conn.close()
+                st.session_state["v195_dirty_sync"] = True
+                st.success(f"Deleted {c1} empty row(s) from financials_quarterly and {c2} from financials_extracted.")
+                st.rerun()
+
+    with st.expander("🧾 Extraction Rulebook & Audit Scorecard (PASS / Empty / Dup / Non-3M Proof)", expanded=False):
+        st.caption("Enforced rules: `CONSOLIDATED` · `3M` (never 6M/12M in quarterly) · `₹ Cr` · 4-digit tie-out · 0 empty/dup rows.")
+        if audit_proof_rows:
+            st.dataframe(pd.DataFrame(audit_proof_rows), use_container_width=True, hide_index=True)
+        else:
+            st.info("No rows in `financials_quarterly` yet.")
+
+    # 5. Unified Ingestion Center (Collapsed by default so coverage stays front & center)
+    st.markdown("### 5. Unified Ingestion Center (Upload · Wave Runner)")
     with st.expander("📤 Single PDF Upload (AR · Reg 33 · IR PPT · Concall · Research Paper)", expanded=False):
         uc1, uc2, uc3 = st.columns(3)
         u_co = uc1.selectbox("Company", [c["id"] for c in companies], key="d_up_co")
@@ -843,109 +1326,56 @@ def render_data_hub_tab(
                     except Exception as ex:
                         st.error(f"Ingest failed: {ex}")
 
-    # 3. Structured Manual Entry & Overrides (0% AI)
-    st.markdown("### 3. Structured Manual Entry & Overrides (0% AI)")
-    ec1, ec2 = st.columns(2)
-    with ec1:
-        st.markdown("**Company Exposure Tags** *(protects `data/companies.json` — stored in SQLite)*")
-        e_co = st.selectbox("Select Stock", [c["id"] for c in companies], key="d_exp_co")
-        cur_e = overrides.get(e_co, {})
-        ue = st.selectbox("US Export Exposure", CANONICAL_EXPOSURE_LEVELS, index=CANONICAL_EXPOSURE_LEVELS.index(cur_e.get("us_export", "Unknown")), key="d_exp_ue")
-        cc = st.selectbox("Captive Cell Share", CANONICAL_EXPOSURE_LEVELS, index=CANONICAL_EXPOSURE_LEVELS.index(cur_e.get("captive_cell", "Unknown")), key="d_exp_cc")
-        dm = st.selectbox("DCR Mix Exposure", CANONICAL_EXPOSURE_LEVELS, index=CANONICAL_EXPOSURE_LEVELS.index(cur_e.get("dcr_mix", "Unknown")), key="d_exp_dm")
-        esrc = st.text_input("Source + Date (required)", value=cur_e.get("source", ""), placeholder="e.g. FY26 AR p.42 (2026-08-15)", key="d_exp_src")
-        if st.button("Save Exposure Tags", key="d_exp_save"):
-            if not esrc.strip():
-                st.warning("Enter a Source + Date before saving.")
-            else:
-                save_exposure_override(e_co, ue, cc, dm, esrc)
+    with st.expander("🌊 85-Wave Batch Runner (Max 10 PDFs/click)", expanded=False):
+        render_wave_runner_panel(companies, prices_db, api_key, gemini_model, key_prefix="d_wave")
+
+    # 6. Structured Manual Entry & Overrides (0% AI)
+    with st.expander("🛠 Structured Manual Entry & Overrides (Exposure Tags · Variant View)", expanded=False):
+        ec1, ec2 = st.columns(2)
+        with ec1:
+            st.markdown("**Company Exposure Tags** *(protects `data/companies.json` — stored in SQLite)*")
+            e_co = st.selectbox("Select Stock", [c["id"] for c in companies], key="d_exp_co")
+            cur_e = overrides.get(e_co, {})
+            ue = st.selectbox("US Export Exposure", CANONICAL_EXPOSURE_LEVELS, index=CANONICAL_EXPOSURE_LEVELS.index(cur_e.get("us_export", "Unknown")), key="d_exp_ue")
+            cc = st.selectbox("Captive Cell Share", CANONICAL_EXPOSURE_LEVELS, index=CANONICAL_EXPOSURE_LEVELS.index(cur_e.get("captive_cell", "Unknown")), key="d_exp_cc")
+            dm = st.selectbox("DCR Mix Exposure", CANONICAL_EXPOSURE_LEVELS, index=CANONICAL_EXPOSURE_LEVELS.index(cur_e.get("dcr_mix", "Unknown")), key="d_exp_dm")
+            esrc = st.text_input("Source + Date (required)", value=cur_e.get("source", ""), placeholder="e.g. FY26 AR p.42 (2026-08-15)", key="d_exp_src")
+            if st.button("Save Exposure Tags", key="d_exp_save"):
+                if not esrc.strip():
+                    st.warning("Enter a Source + Date before saving.")
+                else:
+                    save_exposure_override(e_co, ue, cc, dm, esrc)
+                    st.session_state["v195_dirty_sync"] = True
+                    st.success(f"Saved exposure tags for {e_co}.")
+                    st.rerun()
+
+        with ec2:
+            st.markdown("**Variant View + Live Kill-Switch Card**")
+            v_co = st.selectbox("Stock for Variant Card", [c["id"] for c in companies], key="d_vv_co")
+            cur_v = get_variant_view(v_co) or {}
+            st_idx = CANONICAL_STANCES.index(cur_v["stance"]) if cur_v.get("stance") in CANONICAL_STANCES else 1
+            v_stance = st.selectbox("Stance", CANONICAL_STANCES, index=st_idx, key="d_vv_st")
+            v_cons = st.text_input("Consensus Expects (1 line)", value=cur_v.get("consensus_view", ""), key="d_vv_cons")
+            v_var = st.text_input("My Variant View (1 line)", value=cur_v.get("variant_view", ""), key="d_vv_var")
+            kc1, kc2, kc3, kc4 = st.columns(4)
+            km_idx = CANONICAL_KILL_METRICS.index(cur_v["kill_switch_metric"]) if cur_v.get("kill_switch_metric") in CANONICAL_KILL_METRICS else 0
+            v_km = kc1.selectbox("Metric", CANONICAL_KILL_METRICS, index=km_idx, key="d_vv_km")
+            ko_idx = CANONICAL_KILL_OPS.index(cur_v["kill_switch_op"]) if cur_v.get("kill_switch_op") in CANONICAL_KILL_OPS else 0
+            v_ko = kc2.selectbox("Op", CANONICAL_KILL_OPS, index=ko_idx, key="d_vv_ko")
+            v_thr = kc3.number_input("Threshold", value=float(cur_v["kill_switch_threshold"]) if cur_v.get("kill_switch_threshold") is not None else 15.0, step=0.5, key="d_vv_thr")
+            v_per = kc4.selectbox("Period", ["3M", "12M"], index=0 if cur_v.get("kill_switch_period", "3M") == "3M" else 1, key="d_vv_per")
+            v_note = st.text_input("Revision Note (logged if stance changes)", placeholder="e.g. Q2 FY27 cell margin slip", key="d_vv_note")
+            if st.button("Save Variant View & Kill-Switch", type="primary", key="d_vv_save"):
+                upsert_variant_view(v_co, v_stance, v_cons, v_var, v_km, v_ko, v_thr, v_per, v_note, prices_db=prices_db)
+                evaluate_kill_switches(prices_db=prices_db)
                 st.session_state["v195_dirty_sync"] = True
-                st.success(f"Saved exposure tags for {e_co}.")
+                st.success(f"Saved Variant View for {v_co}.")
                 st.rerun()
 
-    with ec2:
-        st.markdown("**Variant View + Live Kill-Switch Card**")
-        v_co = st.selectbox("Stock for Variant Card", [c["id"] for c in companies], key="d_vv_co")
-        cur_v = get_variant_view(v_co) or {}
-        st_idx = CANONICAL_STANCES.index(cur_v["stance"]) if cur_v.get("stance") in CANONICAL_STANCES else 1
-        v_stance = st.selectbox("Stance", CANONICAL_STANCES, index=st_idx, key="d_vv_st")
-        v_cons = st.text_input("Consensus Expects (1 line)", value=cur_v.get("consensus_view", ""), key="d_vv_cons")
-        v_var = st.text_input("My Variant View (1 line)", value=cur_v.get("variant_view", ""), key="d_vv_var")
-        kc1, kc2, kc3, kc4 = st.columns(4)
-        km_idx = CANONICAL_KILL_METRICS.index(cur_v["kill_switch_metric"]) if cur_v.get("kill_switch_metric") in CANONICAL_KILL_METRICS else 0
-        v_km = kc1.selectbox("Metric", CANONICAL_KILL_METRICS, index=km_idx, key="d_vv_km")
-        ko_idx = CANONICAL_KILL_OPS.index(cur_v["kill_switch_op"]) if cur_v.get("kill_switch_op") in CANONICAL_KILL_OPS else 0
-        v_ko = kc2.selectbox("Op", CANONICAL_KILL_OPS, index=ko_idx, key="d_vv_ko")
-        v_thr = kc3.number_input("Threshold", value=float(cur_v["kill_switch_threshold"]) if cur_v.get("kill_switch_threshold") is not None else 15.0, step=0.5, key="d_vv_thr")
-        v_per = kc4.selectbox("Period", ["3M", "12M"], index=0 if cur_v.get("kill_switch_period", "3M") == "3M" else 1, key="d_vv_per")
-        v_note = st.text_input("Revision Note (logged if stance changes)", placeholder="e.g. Q2 FY27 cell margin slip", key="d_vv_note")
-        if st.button("Save Variant View & Kill-Switch", type="primary", key="d_vv_save"):
-            upsert_variant_view(v_co, v_stance, v_cons, v_var, v_km, v_ko, v_thr, v_per, v_note, prices_db=prices_db)
-            evaluate_kill_switches(prices_db=prices_db)
-            st.session_state["v195_dirty_sync"] = True
-            st.success(f"Saved Variant View for {v_co}.")
-            st.rerun()
-
-    # 4. QA Gate & Needs Re-Run Queue
-    st.markdown("### 4. QA Gate & Needs Re-Run Queue (Hard Quarantine)")
-    st.caption("Nothing in this queue can enter Peer Lens, Auto Peer-Comps, or Sector medians.")
-    if not qa_flagged_rows:
-        st.success("✅ Zero quarantined rows in `financials_quarterly`.")
-    else:
-        st.dataframe(pd.DataFrame(qa_flagged_rows), use_container_width=True, hide_index=True)
-        q_pick = st.selectbox(
-            "Select Quarantined Row",
-            options=[r["id"] for r in qa_flagged_rows],
-            format_func=lambda rid: next((f"#{r['id']} · {r['company_id']} {r['quarter']} ({r['qa_status']}: {r['qa_note'][:50]})" for r in qa_flagged_rows if r["id"] == rid), str(rid)),
-            key="d_qa_pick",
-        )
-        qa1, qa2, qa3 = st.columns(3)
-        if qa1.button("✓ Mark Verified (PASS)", key="d_qa_pass"):
-            conn = get_conn()
-            conn.execute("UPDATE financials_quarterly SET qa_status='PASS', qa_note='Manually verified in Tab 10' WHERE rowid=?", (q_pick,))
-            conn.commit()
-            conn.close()
-            st.session_state["v195_dirty_sync"] = True
-            st.rerun()
-        if qa2.button("🗑 Delete Bad Row", key="d_qa_del"):
-            conn = get_conn()
-            conn.execute("DELETE FROM financials_quarterly WHERE rowid=?", (q_pick,))
-            conn.commit()
-            conn.close()
-            st.session_state["v195_dirty_sync"] = True
-            st.rerun()
-        if qa3.button("🧹 Clear All Empty Rows", key="d_qa_clear_empty"):
-            conn = get_conn()
-            c1 = conn.execute("DELETE FROM financials_quarterly WHERE revenue_cr IS NULL AND op_ebitda_cr IS NULL AND pat_cr IS NULL").rowcount
-            try:
-                c2 = conn.execute("DELETE FROM financials_extracted WHERE revenue_cr IS NULL AND op_ebitda_cr IS NULL AND pat_cr IS NULL").rowcount
-            except sqlite3.DatabaseError:
-                c2 = 0
-            conn.commit()
-            conn.close()
-            st.session_state["v195_dirty_sync"] = True
-            st.success(f"Deleted {c1} empty row(s) from financials_quarterly and {c2} from financials_extracted.")
-            st.rerun()
-
-    # 4b. Extraction Rulebook & Audit Scorecard (0% AI)
-    with st.expander("🧾 Extraction Rulebook & Audit Scorecard (PASS / Empty / Duplicate Proof)", expanded=False):
-        try:
-            _ac = get_conn()
-            _fq_stats = _ac.execute(
-                "SELECT company_id, SUM(CASE WHEN qa_status='PASS' THEN 1 ELSE 0 END), SUM(CASE WHEN qa_status='NEEDS_CHECK' THEN 1 ELSE 0 END), SUM(CASE WHEN qa_status='NEEDS_RERUN' THEN 1 ELSE 0 END) FROM financials_quarterly GROUP BY company_id ORDER BY company_id"
-            ).fetchall()
-            _empty_cnt = _ac.execute("SELECT COUNT(*) FROM financials_quarterly WHERE revenue_cr IS NULL AND op_ebitda_cr IS NULL AND pat_cr IS NULL").fetchone()[0]
-            _ac.close()
-            st.caption(f"Empty `None/None/None` rows in `financials_quarterly`: **{_empty_cnt}** (target: 0) · Mode: `CONSOLIDATED · 3M · ₹ Cr`")
-            if _fq_stats:
-                st.dataframe(pd.DataFrame(_fq_stats, columns=["Company", "PASS", "NEEDS_CHECK", "NEEDS_RERUN"]), use_container_width=True, hide_index=True)
-        except Exception as _ae:
-            st.caption(f"Audit scorecard unavailable: {_ae}")
-
-    # 5. Sync, Backup & Data Hygiene
-    st.markdown("### 5. Sync, Backup & Data Hygiene")
+    # 7. Sync, Backup & Data Hygiene
+    st.markdown("### 6. Sync, Backup & Data Hygiene")
     s1, s2, s3 = st.columns(3)
-    if s1.button("🔄 SYNC CHANGES TO GITHUB", type="primary", use_container_width=True, key="d_sync_btn"):
+    if s1.button("🔄 SYNC JSON TO GITHUB", type="primary", use_container_width=True, key="d_sync_btn"):
         if sync_cb:
             sync_cb()
     if s2.button("🔍 Reconcile DB → Inbox (0% AI)", use_container_width=True, key="d_rec_btn"):
@@ -962,4 +1392,4 @@ def render_data_hub_tab(
         )
     except Exception:
         pass
-    st.info("🛡 **Protected live files (never overwritten by code deploys):** `data/solar_memory.db`, `pending_updates.json`, `thesis_memory.json`, `capacity_gw.json`, `changelog.json`.")
+    st.info("🛡 **Protected live files (never overwritten by code deploys):** `data/solar_memory.db`, `pending_updates.json`, `thesis_memory.json`, `capacity_gw.json`, `changelog.json`. Push large `.db` updates via Git CLI / GitHub Desktop.")

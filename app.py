@@ -74,7 +74,7 @@ from ui_v19_panels import (
     render_deep_extractor_upload_box,
     transcribe_voice_if_provided,
 )
-APP_VERSION = "v2.0"
+APP_VERSION = "v2.1"
 
 def _v195_policy_status(ev: dict) -> str:
     st_raw = str(ev.get("status") or "ACTIVE")
