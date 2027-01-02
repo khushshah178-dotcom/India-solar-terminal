@@ -74,7 +74,7 @@ from ui_v19_panels import (
     render_deep_extractor_upload_box,
     transcribe_voice_if_provided,
 )
-APP_VERSION = "v1.9.7"
+APP_VERSION = "v1.9.8"
 
 def _v195_policy_status(ev: dict) -> str:
     st_raw = str(ev.get("status") or "ACTIVE")
@@ -657,6 +657,14 @@ if not st.session_state.get("v197_init_done"):
     except Exception:
         pass
     st.session_state["v197_init_done"] = True
+if not st.session_state.get("v198_init_done"):
+    try:
+        from v198_engine import ensure_v198_schema as _ev198, evaluate_kill_switches as _eks
+        _ev198()
+        st.session_state["v198_triggered_ks"] = _eks(prices_db=prices_db)
+    except Exception:
+        st.session_state["v198_triggered_ks"] = []
+    st.session_state["v198_init_done"] = True
 changelog = load_json("changelog.json", [])
 history_rows = load_jsonl("capacity_history.jsonl")
 
@@ -765,6 +773,7 @@ tabs = st.tabs([
     "Sector",
     "CIO Lab",
     "Inbox",
+    "Data",
 ])
 
 # ==============================================================================
@@ -1013,6 +1022,20 @@ with tabs[0]:
 # TAB 2: DESK BRIEF & MARKET PULSE (SINGLE 9-CARD ROW — ZERO DUPLICATES)
 # ==============================================================================
 with tabs[1]:
+    try:
+        _ks_hits = st.session_state.get("v198_triggered_ks") or []
+        if _ks_hits:
+            _ks_msgs = "  |  ".join(f"**{h['company_id']}**: `{h['metric']}={h['live_value']}` ({h['op']} {h['threshold']}, {h['period']})" for h in _ks_hits)
+            st.error("🚨 **Kill-Switch Triggered:** " + _ks_msgs)
+        from v198_engine import get_earnings_sequence_summary as _gess
+        _seq_sum = _gess("Q2 FY27", companies)
+        _rep_n = len(_seq_sum["reported"])
+        _pen_n = len(_seq_sum["pending_ids"])
+        _rt_n = len(_seq_sum["read_through"])
+        if _rep_n > 0:
+            st.caption(f"⏱ **Earnings Sequence (Q2 FY27):** {_rep_n} Reported · {_pen_n} Pending · {_rt_n} Read-Through Exposed Peers (see Tab 7 Peer Lens)")
+    except Exception:
+        pass
     sub_indices = prices_db.get("sub_indices", {})
     stocks_raw = prices_db.get("stocks", [])
     idx_series = prices_db.get("index_series", [])
@@ -1677,7 +1700,7 @@ with tabs[3]:
                     pcls = {"ACTIVE": "pill-green", "RESTARTING": "pill-blue", "UPCOMING": "pill-amber", "PAUSED": "pill-red", "WATCH": "pill-red"}.get(stt, "pill-slate")
                     badge = e.get("outlay_badge") or e.get("budget_outlay", "")
                     winners_html = " ".join(f"<span class='pill pill-green'>{t}</span>" for t in e.get("winners_tickers", [])[:5])
-                    pressured_html = " ".join(f"<span class='pill pill-red'>{t}</span>" for t in e.get("pressured_tickers", [])[:3])
+                    pressured_html = " ".join(f"<span class='pill pill-red'>{t}</span>" for t in e.get("pressured_tickers", [])[:5])
                     src_url = e.get("source_url", "")
                     src_html = f"<a href='{src_url}' target='_blank'>{e.get('source', 'Source')} ↗</a>" if src_url else e.get("source", "")
                     st.markdown(
@@ -1963,13 +1986,8 @@ with tabs[3]:
 # ==============================================================================
 with tabs[4]:
     render_coverage_snapshot(companies, key_prefix='t5_cov')
-    t5_mode = st.radio(
-        "Tab 5 Mode",
-        ["Concalls & Guidance", "Financials (Reg 33 & Annual Report)"],
-        horizontal=True,
-        key="t5_mode_v17",
-        help="Separate management commentary & guidance (Concalls/Presentations) from audited actuals (Reg 33 / Annual Reports).",
-    )
+    t5_mode = "Concalls & Guidance"
+    st.caption("ℹ️ **Tab 5 = Qualitative only** (Concalls · IR PPT · Guidance · Promises). Use **Tab 6 (`AR & Reg 33`)** for financials & **Tab 10 (`Data`)** for uploads, Wave Runner & coverage.")
     if t5_mode == "Concalls & Guidance":
         allowed_dt = ["concall_transcript", "investor_presentation"]
     else:
@@ -2247,6 +2265,19 @@ with tabs[4]:
     if "_qa_pending_t5" in st.session_state:
         st.session_state["qa_input_t5"] = st.session_state.pop("_qa_pending_t5")
     qa_q = st.text_input("Ask any question across P&L, balance sheet, margins, tariffs, capex, or management promises", placeholder="e.g. Why did prices or margin fall in this quarter?", key="qa_input_t5")
+    try:
+        from v197_engine import render_quick_question_chips as _rqqc
+        _rqqc(
+            "t5_chip",
+            [
+                "Why did EBITDA margin move this quarter?",
+                "What capex or commissioning delays were guided?",
+                "Any DCR mix or US tariff commentary?",
+            ],
+            "_qa_pending_t5",
+        )
+    except Exception:
+        pass
     run_qa = st.button("Ask Analyst Bot", key="qa_btn_t5", type="primary") or st.session_state.pop("qa_autorun_t5", False)
     if run_qa:
         api_key = get_api_key()
@@ -2490,6 +2521,11 @@ with tabs[6]:
     try:
         from v197_engine import render_peer_lens_bar as _rplb
         _rplb(companies, get_api_key(), gemini_model)
+        from v198_engine import get_earnings_sequence_summary as _gess7
+        _rt7 = _gess7("Q2 FY27", companies).get("read_through", [])
+        if _rt7:
+            with st.expander(f"⏱ Read-Through Watchlist — {len(_rt7)} Exposed Peer(s) Yet to Report (Q2 FY27)", expanded=False):
+                st.dataframe(pd.DataFrame(_rt7), use_container_width=True, hide_index=True)
     except Exception:
         pass
     t6_mode = st.radio("Mode", ["Sector Earnings Pulse", "Company Deep-Dive"], horizontal=True, key="t6_mode")
@@ -2513,9 +2549,12 @@ with tabs[6]:
         dir_c = sec_sum.get("direction_counts", {})
         sc1, sc2, sc3, sc4 = st.columns(4)
         kpi_card(sc1, "Companies Covered", str(sec_sum.get("companies_count", 0)), f"Docs: {sec_sum.get('total_docs', 0)}", "mut")
-        kpi_card(sc2, "UP Quarters", str(dir_c.get("UP", 0)), "Positive momentum", "pos")
-        kpi_card(sc3, "FLAT Quarters", str(dir_c.get("FLAT", 0)), "Mixed / steady", "amb")
-        kpi_card(sc4, "DOWN Quarters", str(dir_c.get("DOWN", 0)), "Margin / rev pressure", "neg")
+        _norm_dc = {"UP": 0, "FLAT": 0, "DOWN": 0}
+        for _dk, _dv in dir_c.items():
+            _norm_dc[normalize_direction(_dk)] = _norm_dc.get(normalize_direction(_dk), 0) + int(_dv or 0)
+        kpi_card(sc2, "UP Quarters", str(_norm_dc.get("UP", 0)), "Positive momentum", "pos")
+        kpi_card(sc3, "FLAT Quarters", str(_norm_dc.get("FLAT", 0)), "Mixed / steady", "amb")
+        kpi_card(sc4, "DOWN Quarters", str(_norm_dc.get("DOWN", 0)), "Margin / rev pressure", "neg")
 
         # Sub-Sector Live Stock Return Strip (0% AI)
         st.markdown("#### Sub-Sector Stock Performance (0% AI — Live Prices)")
@@ -2550,7 +2589,7 @@ with tabs[6]:
                 for _q in _hm_qtrs:
                     _hit = next((r for r in _all_deep_sec if r.get("company_id") == _c and r.get("quarter") == _q), None)
                     if _hit:
-                        _dt = str(_hit.get("direction_tag", "FLAT")).upper()
+                        _dt = normalize_direction(_hit.get("direction_tag", "FLAT"))
                         _row_z.append(_d_map_num.get(_dt, 0))
                         _row_t.append(_dt)
                     else:
@@ -2611,6 +2650,19 @@ with tabs[6]:
     else:
         dd_id = st.selectbox("Select Company for Deep-Dive", options=[c["id"] for c in companies], format_func=lambda x: f"{x} — {comp_by_id[x]['name']}", key="dd_co")
         dd_co = comp_by_id[dd_id]
+        try:
+            from v198_engine import get_variant_view as _gvv, get_revision_log_with_returns as _grl
+            _vv = _gvv(dd_id)
+            if _vv and (_vv.get("consensus_view") or _vv.get("variant_view")):
+                _ks_s = f"{_vv.get('kill_switch_metric')} {_vv.get('kill_switch_op')} {_vv.get('kill_switch_threshold')} ({_vv.get('kill_switch_period')}) — Live: {_vv.get('last_live_value') if _vv.get('last_live_value') is not None else 'N/A'} [{_vv.get('status')}]"
+                _st_col = "error" if _vv.get("status") == "TRIGGERED" else "info"
+                getattr(st, _st_col)(
+                    f"**{_vv.get('stance', 'Neutral')}** · **Market Expects:** {_vv.get('consensus_view') or '—'}  \n"
+                    f"**My Variant View:** {_vv.get('variant_view') or '—'}  \n"
+                    f"**Kill-Switch:** `{_ks_s}` *(edit in Tab 10 → Data)*"
+                )
+        except Exception:
+            pass
         dd_cap = next((r for r in capacity_db.get("manufacturing", []) if r["id"] == dd_id), None) or next((r for r in capacity_db.get("ipp", []) if r["id"] == dd_id), {})
         dd_mem = thesis_db.get("companies", {}).get(dd_id, {})
         dd_for = forensics_db.get("companies", {}).get(dd_id, {})
@@ -2843,12 +2895,19 @@ with tabs[7]:
                             _peer_ctx = _bcpc(ic_co, "Q2 FY27", companies)
                         except Exception:
                             _peer_ctx = ""
+                        _var_ctx = ""
+                        try:
+                            from v198_engine import format_variant_context_for_cio as _fvcc
+                            _var_ctx = _fvcc(ic_co)
+                        except Exception:
+                            _var_ctx = ""
                         debate = run_ic_debate(
                             topic=f"{comp_by_id[ic_co]['name']} ({ic_co}): {ic_q}",
                             company_id=ic_co,
                             api_key=api_key,
                             model=gemini_model,
                             peer_context=_peer_ctx,
+                            variant_context=_var_ctx,
                         )
                         for role, colr, body in [
                             ("🟢 BULL ANALYST", "#16a34a", debate.get("bull", "")),
@@ -3191,3 +3250,49 @@ with tabs[8]:
         st.dataframe(pd.DataFrame(changelog).iloc[::-1], use_container_width=True, hide_index=True)
     render_revert_applied_control()
     render_saved_data_manager()
+
+
+    st.markdown("#### 9. Price-Stamped Revision Log (Read-Only Track Record)")
+    try:
+        from v198_engine import get_revision_log_with_returns as _grl9
+        _revs9 = _grl9(company_id=None, prices_db=prices_db, limit=100)
+        if _revs9:
+            st.dataframe(pd.DataFrame(_revs9)[["event_date_ist", "company_id", "event_type", "old_value", "new_value", "price_at_event", "ret_30d_pct", "ret_since_pct", "alpha_since_pct", "trigger_note"]], use_container_width=True, hide_index=True)
+        else:
+            st.caption("No stance flips, promise slips, or kill-switch triggers logged yet.")
+    except Exception:
+        pass
+
+
+# ==============================================================================
+# TAB 10: DATA HUB (SINGLE SOURCE OF TRUTH)
+# ==============================================================================
+with tabs[9]:
+    try:
+        from v198_engine import render_data_hub_tab as _rdht
+        def _t10_sync():
+            _res_gh = sync_data_files_to_github()
+            if _res_gh.get("ok"):
+                st.session_state["unsynced_changes"] = 0
+                st.session_state["v195_dirty_sync"] = False
+                st.success(_res_gh.get("message", "Synced to GitHub."))
+                st.rerun()
+            else:
+                st.warning(_res_gh.get("message", "Sync failed."))
+        def _t10_reconcile():
+            try:
+                from memory_store import reconcile_db_to_inbox as _rdbi
+                _r = _rdbi()
+                st.success(f"Reconciled: {_r}")
+            except Exception as _re:
+                st.error(f"Reconcile failed: {_re}")
+        _rdht(
+            companies=companies,
+            prices_db=prices_db,
+            api_key=get_api_key(),
+            gemini_model=gemini_model,
+            sync_cb=_t10_sync,
+            reconcile_cb=_t10_reconcile,
+        )
+    except Exception as _t10_ex:
+        st.error(f"Tab 10 Data Hub error: {_t10_ex}")

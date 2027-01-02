@@ -61,7 +61,7 @@ def _call_gemini(prompt: str, api_key: str, model: str = DEFAULT_MODEL) -> str:
     return resp.text or ""
 
 
-def run_ic_debate(topic: str, company_id: str = "ALL", api_key: str | None = None, model: str = DEFAULT_MODEL, peer_context: str = "") -> dict[str, str]:
+def run_ic_debate(topic: str, company_id: str = "ALL", api_key: str | None = None, model: str = DEFAULT_MODEL, peer_context: str = "", variant_context: str = "") -> dict[str, str]:
     """Runs a 3-role Investment Committee debate: Bull Analyst -> Bear/Forensic Analyst -> CIO Synthesizer."""
     api_key = api_key or os.getenv("GEMINI_API_KEY", "")
     if not api_key:
@@ -71,6 +71,8 @@ def run_ic_debate(topic: str, company_id: str = "ALL", api_key: str | None = Non
     pack = _build_evidence_pack(topic, company_id=company_id, max_chunks=10)
     pack_str = json.dumps(pack, indent=2, ensure_ascii=False)[:85000]
     peer_block = f"\nDETERMINISTIC PEER LENS SNAPSHOT (use hard numbers below; cite [PASS] only):\n{peer_context}\n" if peer_context else ""
+    if variant_context:
+        peer_block = f"\nPM VARIANT VIEW & KILL-SWITCH (argue directly against this thesis):\n{variant_context}\n" + peer_block
 
     bull_prompt = f"""
 You are the BULL / GROWTH ANALYST on an Indian Solar Investment Committee.

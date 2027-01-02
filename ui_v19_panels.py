@@ -338,32 +338,47 @@ def render_qoq_financial_charts(fins: list[dict[str, Any]], company_id: str) -> 
     if insights:
         st.markdown("<div class='panel-card' style='padding:10px 14px; margin:6px 0 12px 0; font-size:12.5px;'>" + " &nbsp;·&nbsp; ".join(insights) + "</div>", unsafe_allow_html=True)
 
-    # 2 side-by-side Plotly charts (chronological X-axis + Institutional Light theme)
-    c_l, c_r = st.columns(2)
-    with c_l:
-        fig = go.Figure()
-        fig.add_bar(x=df["period"], y=df["revenue_cr"], name="Revenue (₹ Cr)", marker_color="#0f172a")
-        if "pat_cr" in df.columns:
-            fig.add_bar(x=df["period"], y=df["pat_cr"], name="PAT (₹ Cr)", marker_color="#15803d")
-        if "ebitda_margin_pct" in df.columns:
-            fig.add_scatter(x=df["period"], y=df["ebitda_margin_pct"], name="EBITDA %", yaxis="y2", mode="lines+markers", line=dict(color="#b45309", width=2.5))
-        style_plotly_fig(fig, height=300, y_title="₹ Cr")
-        fig.update_layout(title="Revenue, PAT & EBITDA %", barmode="group", yaxis2=dict(overlaying="y", side="right", showgrid=False, title="Margin %"))
-        st.plotly_chart(fig, use_container_width=True)
-    with c_r:
-        fig2 = go.Figure()
-        if "rm_pct_sales" in df.columns:
-            fig2.add_scatter(x=df["period"], y=df["rm_pct_sales"], name="RM % of Sales", mode="lines+markers", line=dict(color="#dc2626", width=2.5))
-        if "op_ebitda_cr" in df.columns:
-            fig2.add_bar(x=df["period"], y=df["op_ebitda_cr"], name="Core EBITDA (₹ Cr)", marker_color="#0284c7", opacity=0.45)
-        style_plotly_fig(fig2, height=300, y_title="₹ Cr / %")
-        fig2.update_layout(title="Core EBITDA & RM % Cost Ratio", yaxis=dict(title="EBITDA (₹ Cr)"), yaxis2=dict(title="RM %", overlaying="y", side="right", showgrid=False))
-        st.plotly_chart(fig2, use_container_width=True)
-
-    # Warning banner for empty all-None periods (moved out of main table!)
+    # Warning banner ABOVE charts so missing periods are visible first
     if not empty_df.empty:
         miss_p = sorted(empty_df["period"].astype(str).unique().tolist())
         st.warning(f"**{len(miss_p)} Period(s) Need Re-Extraction (`EMPTY / RETRY`):** " + ", ".join(miss_p))
+
+    # 2 side-by-side Plotly charts (chronological X-axis + Institutional Light theme)
+    _bw = 0.35 if len(df) <= 3 else None
+    c_l, c_r = st.columns(2)
+    with c_l:
+        fig = go.Figure()
+        fig.add_bar(x=df["period"], y=df["revenue_cr"], name="Revenue (₹ Cr)", marker_color="#0f172a", width=_bw)
+        if "pat_cr" in df.columns:
+            fig.add_bar(x=df["period"], y=df["pat_cr"], name="PAT (₹ Cr)", marker_color="#15803d", width=_bw)
+        if "ebitda_margin_pct" in df.columns:
+            fig.add_scatter(x=df["period"], y=df["ebitda_margin_pct"], name="EBITDA %", yaxis="y2", mode="lines+markers", line=dict(color="#b45309", width=2.5))
+        style_plotly_fig(fig, height=340, y_title="₹ Cr")
+        fig.update_layout(
+            title=dict(text="Revenue, PAT & EBITDA %", y=0.96),
+            barmode="group",
+            bargap=0.35,
+            legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="center", x=0.5),
+            margin=dict(l=48, r=56, t=48, b=72),
+            yaxis2=dict(overlaying="y", side="right", showgrid=False, title="Margin %", tickformat=".1f", ticksuffix="%"),
+        )
+        st.plotly_chart(fig, use_container_width=True)
+    with c_r:
+        fig2 = go.Figure()
+        if "op_ebitda_cr" in df.columns:
+            fig2.add_bar(x=df["period"], y=df["op_ebitda_cr"], name="Core EBITDA (₹ Cr)", marker_color="#0284c7", opacity=0.55, width=_bw)
+        if "rm_pct_sales" in df.columns:
+            fig2.add_scatter(x=df["period"], y=df["rm_pct_sales"], name="RM % of Sales", yaxis="y2", mode="lines+markers", line=dict(color="#dc2626", width=2.5))
+        style_plotly_fig(fig2, height=340, y_title="₹ Cr")
+        fig2.update_layout(
+            title=dict(text="Core EBITDA & RM % Cost Ratio", y=0.96),
+            bargap=0.45,
+            legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="center", x=0.5),
+            margin=dict(l=48, r=56, t=48, b=72),
+            yaxis=dict(title="EBITDA (₹ Cr)"),
+            yaxis2=dict(title="RM %", overlaying="y", side="right", showgrid=False, tickformat=".1f", ticksuffix="%"),
+        )
+        st.plotly_chart(fig2, use_container_width=True)
 
     # Human-readable table headers + uniform comma / 1-dec / '—'
     col_map = {
@@ -813,12 +828,18 @@ def render_peer_comps_strip(companies: list[dict[str, Any]]) -> None:
         _dso_fmt = f"{float(_dso):.1f} ⚠" if (_dso is not None and pd.notna(_dso) and float(_dso) > 90) else (f"{float(_dso):.1f}" if (_dso is not None and pd.notna(_dso)) else "—")
         _op_gw = cap_row.get("module_gw_live")
         _cell_uc = cap_row.get("cell_gw_uc_planned")
+        _eb_m = latest.get("ebitda_margin_pct")
+        if _eb_m is None and _rev is not None and pd.notna(_rev) and float(_rev) > 0:
+            _eb_raw = latest.get("op_ebitda_cr")
+            if _eb_raw is not None and pd.notna(_eb_raw):
+                _eb_m = round(float(_eb_raw) / float(_rev) * 100.0, 1)
+        _eb_m_fmt = f"{float(_eb_m):.1f}%" if (_eb_m is not None and pd.notna(_eb_m)) else "—"
         rows.append({
             "Company": cid,
             "Period": latest.get("period") or "—",
             "Revenue (₹ Cr)": _rev_fmt,
             "Gross Margin %": latest.get("gross_margin_pct") if latest.get("gross_margin_pct") is not None else "—",
-            "Core EBITDA %": latest.get("ebitda_margin_pct") if latest.get("ebitda_margin_pct") is not None else "—",
+            "Core EBITDA %": _eb_m_fmt,
             "PAT (₹ Cr)": _pat_fmt,
             "DCR %": latest.get("dcr_pct") if latest.get("dcr_pct") is not None else "—",
             "US Exp %": cap_row.get("us_export_pct") if cap_row.get("us_export_pct") is not None else "—",

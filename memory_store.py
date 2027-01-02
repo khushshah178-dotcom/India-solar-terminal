@@ -969,7 +969,8 @@ def get_scorecard_consolidated(period_filter: str | None = None) -> list[dict[st
     for (cid, qtr), rows in grouped.items():
         rows_sorted = sorted(rows, key=lambda x: (-prio.get(x.get("doc_type", ""), 0), x.get("logged_at", "")))
         primary = rows_sorted[0]
-        dirs = {str(x.get("direction_tag", "FLAT")).strip().upper() for x in rows}
+        from solar_analytics_v192 import normalize_direction as _nd
+        dirs = {_nd(x.get("direction_tag", "FLAT")) for x in rows}
         conflict = len(dirs) > 1
         sources = sorted({str(x.get("doc_type", "")).replace("_", " ").title() for x in rows if x.get("doc_type")})
         tags_set: list[str] = []
@@ -983,7 +984,7 @@ def get_scorecard_consolidated(period_filter: str | None = None) -> list[dict[st
             {
                 "company_id": cid,
                 "quarter": qtr,
-                "direction_tag": str(primary.get("direction_tag", "FLAT")).upper(),
+                "direction_tag": _nd(primary.get("direction_tag", "FLAT")),
                 "conflict": conflict,
                 "all_directions": "/".join(sorted(dirs)),
                 "sources": ", ".join(sources),

@@ -459,7 +459,7 @@ def compute_peer_lens(
     """Deterministic Peer Lens calculation — excludes non-PASS rows from all medians."""
     ensure_v197_schema()
     comp_map = {str(c.get("id") or "").upper(): c for c in companies}
-    anchor_layer = str(comp_map.get(anchor_id.upper(), {}).get("layer") or "")
+    anchor_layer = str(comp_map.get(anchor_id.upper(), {}).get("bucket") or comp_map.get(anchor_id.upper(), {}).get("layer") or "")
     target_q = _norm_period(quarter)
 
     if lens.startswith("Capex:"):
@@ -503,14 +503,16 @@ def compute_peer_lens(
     excluded: list[str] = []
     for r in q_rows:
         cid = str(r[0] or "").upper()
-        if sub_sector_only and anchor_layer and str(comp_map.get(cid, {}).get("layer") or "") != anchor_layer:
+        _peer_layer = str(comp_map.get(cid, {}).get("bucket") or comp_map.get(cid, {}).get("layer") or "")
+        if sub_sector_only and anchor_layer and _peer_layer != anchor_layer:
+            excluded.append(f"{cid} (different sub-sector: {_peer_layer or 'N/A'})")
             continue
         if _norm_period(r[1]) != target_q:
             continue
         qa = str(r[8] or "")
         val = {"revenue_cr": r[4], "op_ebitda_cr": r[5], "ebitda_margin_pct": r[6], "pat_cr": r[7]}.get(metric_col)
         if qa != "PASS" or val is None:
-            excluded.append(f"{cid} ({qa or 'No data'})")
+            excluded.append(f"{cid} (missing {lens})" if qa == "PASS" and val is None else f"{cid} (QA: {qa or 'No data'})")
             continue
         included.append({
             "Company": cid,
