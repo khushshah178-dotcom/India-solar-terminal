@@ -775,6 +775,10 @@ def render_data_hub_tab(
             "Reg 33": _fmt_cnt(n_r33, _exp_q),
             "IR PPT": _fmt_cnt(n_ppt, _exp_q),
             "Concall": _fmt_cnt(n_cc, _exp_q),
+            "Missing Quarters": ", ".join(
+                [q_s for q_s in ("Q1 FY25", "Q2 FY25", "Q3 FY25", "Q4 FY25", "Q1 FY26", "Q2 FY26", "Q3 FY26", "Q4 FY26", "Q1 FY27", "Q2 FY27")
+                 if q_s not in {str(f.get("period", "")) for f in filings if f.get("doc_type") == "reg33_result"}]
+            )[-42:] or "None",
             "Latest Qtr": latest_q,
             "Exposure Tagged?": "✓" if exp_ok else "Unknown",
             "QA Flags": n_flagged,
@@ -805,8 +809,7 @@ def render_data_hub_tab(
     st.dataframe(pd.DataFrame(disp_cov), use_container_width=True, hide_index=True)
 
     sel_cid = st.selectbox("Inspect Post-IPO Filing Matrix for Stock", [c["id"] for c in companies], key="d_mat_co")
-    with st.expander(f"📋 Post-IPO Filing Matrix — {sel_cid}", expanded=False):
-        render_post_ipo_filing_matrix(sel_cid, prices_db)
+    render_post_ipo_filing_matrix(sel_cid, prices_db)
 
     # 2. Unified Ingestion Center
     st.markdown("### 2. Unified Ingestion Center (Upload · Wave Runner)")
@@ -923,6 +926,21 @@ def render_data_hub_tab(
             st.session_state["v195_dirty_sync"] = True
             st.success(f"Deleted {c1} empty row(s) from financials_quarterly and {c2} from financials_extracted.")
             st.rerun()
+
+    # 4b. Extraction Rulebook & Audit Scorecard (0% AI)
+    with st.expander("🧾 Extraction Rulebook & Audit Scorecard (PASS / Empty / Duplicate Proof)", expanded=False):
+        try:
+            _ac = get_conn()
+            _fq_stats = _ac.execute(
+                "SELECT company_id, SUM(CASE WHEN qa_status='PASS' THEN 1 ELSE 0 END), SUM(CASE WHEN qa_status='NEEDS_CHECK' THEN 1 ELSE 0 END), SUM(CASE WHEN qa_status='NEEDS_RERUN' THEN 1 ELSE 0 END) FROM financials_quarterly GROUP BY company_id ORDER BY company_id"
+            ).fetchall()
+            _empty_cnt = _ac.execute("SELECT COUNT(*) FROM financials_quarterly WHERE revenue_cr IS NULL AND op_ebitda_cr IS NULL AND pat_cr IS NULL").fetchone()[0]
+            _ac.close()
+            st.caption(f"Empty `None/None/None` rows in `financials_quarterly`: **{_empty_cnt}** (target: 0) · Mode: `CONSOLIDATED · 3M · ₹ Cr`")
+            if _fq_stats:
+                st.dataframe(pd.DataFrame(_fq_stats, columns=["Company", "PASS", "NEEDS_CHECK", "NEEDS_RERUN"]), use_container_width=True, hide_index=True)
+        except Exception as _ae:
+            st.caption(f"Audit scorecard unavailable: {_ae}")
 
     # 5. Sync, Backup & Data Hygiene
     st.markdown("### 5. Sync, Backup & Data Hygiene")

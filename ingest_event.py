@@ -196,7 +196,13 @@ def _extract_json_block(text: str) -> dict[str, Any]:
     except json.JSONDecodeError:
         # Second pass: fix trailing commas before } or ]
         repaired = re.sub(r",\s*([}\]])", r"\1", cleaned)
-        return json.loads(repaired, strict=False)
+        try:
+            return json.loads(repaired, strict=False)
+        except json.JSONDecodeError:
+            # Third pass: insert missing commas between adjacent quoted values / objects across newlines
+            repaired2 = re.sub(r'(["\d\}\]truefalse])\s*\n\s*(")', r'\1,\n\2', repaired)
+            repaired2 = re.sub(r'\}\s*\{', '},{', repaired2)
+            return json.loads(repaired2, strict=False)
 
 
 def _get_company_capacity_row(company_id: str) -> dict[str, Any]:

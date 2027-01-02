@@ -537,7 +537,7 @@ def compute_peer_lens(
         "verdict": verdict,
         "rows": sorted(included, key=lambda x: x[lens], reverse=True),
         "included": [x["Company"] for x in included],
-        "excluded": excluded,
+        "excluded": list(dict.fromkeys(excluded)),
     }
 
 
@@ -576,7 +576,9 @@ def render_peer_lens_bar(companies: list[dict[str, Any]], api_key: str, gemini_m
         f"**Excluded ({len(res['excluded'])}):** {', '.join(res['excluded'][:8]) or 'None'}"
     )
     if res["rows"]:
-        st.dataframe(pd.DataFrame(res["rows"]), use_container_width=True, hide_index=True)
+        _pl_df = pd.DataFrame(res["rows"])
+        st.dataframe(_pl_df, use_container_width=True, hide_index=True)
+        st.download_button("⬇ Export Peer Lens (.csv)", _pl_df.to_csv(index=False).encode("utf-8"), file_name=f"peer_lens_{anchor}_{qtr.replace(' ', '_')}.csv", mime="text/csv", key=f"pl_csv_{anchor}_{qtr}_{lens}")
     if st.button("🧠 Synthesize Why (AI — Cited Passages Only)", key="pl_ai_btn"):
         if not api_key:
             st.warning("Add Gemini API Key in sidebar first.")

@@ -74,7 +74,7 @@ from ui_v19_panels import (
     render_deep_extractor_upload_box,
     transcribe_voice_if_provided,
 )
-APP_VERSION = "v1.9.9"
+APP_VERSION = "v2.0"
 
 def _v195_policy_status(ev: dict) -> str:
     st_raw = str(ev.get("status") or "ACTIVE")
@@ -649,7 +649,14 @@ forensics_db = load_json("forensics.json", {"companies": {}, "metrics_definition
 thesis_db = load_json("thesis_memory.json", {"companies": {}})
 claims_db = load_json("research_claims.json", {"claims": []})
 pending_db = load_json("pending_updates.json", {"proposed_updates": [], "contradictions": [], "suggested_charts": []})
-if not st.session_state.get("v197_init_done"):
+try:
+    from memory_store import DB_PATH as _DB_MTIME_P
+    _db_mtime = _DB_MTIME_P.stat().st_mtime if _DB_MTIME_P.exists() else 0.0
+    _db_date_lbl = datetime.fromtimestamp(_db_mtime, IST).strftime("%Y-%m-%d") if _db_mtime > 0 else "N/A"
+except Exception:
+    _db_mtime, _db_date_lbl = 0.0, "N/A"
+if st.session_state.get("v197_init_mtime") != _db_mtime:
+    st.session_state["v197_init_mtime"] = _db_mtime
     try:
         from v197_engine import ensure_v197_schema as _ev197, sync_legacy_to_v197_tables as _sv197
         _ev197()
@@ -756,7 +763,7 @@ st.markdown(
             <div class="term-subtitle">{len(companies)}-Stock Coverage · NSE / BSE · ₹ Cr · Audited AR &gt; Reg 33 &gt; IR Pres &gt; Concall</div>
         </div>
         <div class="term-header-right">
-            <span class="term-meta">Prices: {last_trade_date} · {_hdr_doc_cnt} Docs ({_hdr_co_cnt}/{len(companies)} Cos)</span>
+            <span class="term-meta">Prices: {last_trade_date} · DB: {_db_date_lbl} · {_hdr_doc_cnt} Docs ({_hdr_co_cnt}/{len(companies)} Cos)</span>
         </div>
     </div>
     """,
@@ -1985,7 +1992,7 @@ with tabs[3]:
 # TAB 5: EARNINGS & CROSS-SECTOR CONCALL BRAIN (2-MODE: CONCALLS | FINANCIALS)
 # ==============================================================================
 with tabs[4]:
-    render_coverage_snapshot(companies, key_prefix='t5_cov')
+    st.caption('📋 **Full 34-company coverage matrix, Wave Scheduler & bulk uploads moved to Tab 10 (`Data`).**')
     t5_mode = "Concalls & Guidance"
     st.caption("ℹ️ **Tab 5 = Qualitative only** (Concalls · IR PPT · Guidance · Promises). Use **Tab 6 (`AR & Reg 33`)** for financials & **Tab 10 (`Data`)** for uploads, Wave Runner & coverage.")
     if t5_mode == "Concalls & Guidance":
@@ -2551,7 +2558,13 @@ with tabs[6]:
         kpi_card(sc1, "Companies Covered", str(sec_sum.get("companies_count", 0)), f"Docs: {sec_sum.get('total_docs', 0)}", "mut")
         _norm_dc = {"UP": 0, "FLAT": 0, "DOWN": 0}
         for _dk, _dv in dir_c.items():
-            _norm_dc[normalize_direction(_dk)] = _norm_dc.get(normalize_direction(_dk), 0) + int(_dv or 0)
+            _dks = str(_dk or "").upper()
+            if "UP" in _dks and "DOWN" not in _dks:
+                _norm_dc["UP"] += int(_dv or 0)
+            elif "DOWN" in _dks and "UP" not in _dks:
+                _norm_dc["DOWN"] += int(_dv or 0)
+            else:
+                _norm_dc[normalize_direction(_dk)] = _norm_dc.get(normalize_direction(_dk), 0) + int(_dv or 0)
         kpi_card(sc2, "UP Quarters", str(_norm_dc.get("UP", 0)), "Positive momentum", "pos")
         kpi_card(sc3, "FLAT Quarters", str(_norm_dc.get("FLAT", 0)), "Mixed / steady", "amb")
         kpi_card(sc4, "DOWN Quarters", str(_norm_dc.get("DOWN", 0)), "Margin / rev pressure", "neg")
@@ -3189,7 +3202,7 @@ with tabs[8]:
                 _pc2.selectbox("Attach To", options=_target_opts, index=_def_idx, key=f"pd_tgt_{_pi}", label_visibility="collapsed")
                 _pc3.checkbox("Tier-1 (Event Study)", value=bool(_ph["is_material"]), key=f"pd_mat_{_pi}")
 
-    st.markdown("#### 6. Sync to GitHub & Safe Undo / Remove Test Data")
+    st.markdown("#### 6. Sync to GitHub *(JSON files only — push large `solar_memory.db` via Git)* & Undo")
     _sy1, _sy2 = st.columns(2)
     with _sy1:
         _gh_ready = is_github_sync_configured()
@@ -3252,7 +3265,7 @@ with tabs[8]:
     render_saved_data_manager()
 
 
-    st.markdown("#### 9. Price-Stamped Revision Log (Read-Only Track Record)")
+    st.markdown("#### 10. Price-Stamped Revision Log (Read-Only Track Record)")
     try:
         from v198_engine import get_revision_log_with_returns as _grl9
         _revs9 = _grl9(company_id=None, prices_db=prices_db, limit=100)

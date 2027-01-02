@@ -837,6 +837,42 @@ def save_financials_extracted(
     conn = get_conn()
     now_iso = datetime.utcnow().isoformat(timespec="seconds") + "Z"
     try:
+            # v2.0 Permanent Guard A: Same-quarter dedup (keep latest doc_id only)
+        try:
+            conn.execute(
+                "DELETE FROM financials_extracted WHERE company_id=? AND UPPER(period)=UPPER(?) AND doc_type=? AND doc_id<>?",
+                (company_id, period, doc_type, doc_id),
+            )
+        except Exception:
+            pass
+        # v2.0 Permanent Guard B: Cross-period 12M-in-Q4 & Q2 6M-vs-3M check
+        try:
+            _p_up = str(period or "").upper().strip()
+            if "Q4" in _p_up and "FY" in _p_up and rev is not None and rev > 0:
+                _fy_tok = _p_up.split("FY")[-1].strip()[:2]
+                _fy_row = conn.execute(
+                    "SELECT revenue_cr FROM financials_extracted WHERE company_id=? AND UPPER(period)=? AND period_type='ANNUAL' AND revenue_cr>0 LIMIT 1",
+                    (company_id, f"FY{_fy_tok}"),
+                ).fetchone()
+                if _fy_row and _fy_row[0] and rev >= 0.85 * float(_fy_row[0]):
+                    period_type = "OTHER_12M"
+                    id_status = "WARN"
+                    id_note = f"{id_note}; 12M-in-Q4 guard: rev >= 0.85x FY{_fy_tok}" if id_note else f"12M-in-Q4 guard: rev >= 0.85x FY{_fy_tok}"
+            elif "Q2" in _p_up and rev is not None and rev > 0:
+                _q_revs = [
+                    float(x[0]) for x in conn.execute(
+                        "SELECT revenue_cr FROM financials_extracted WHERE company_id=? AND period_type='QUARTERLY' AND UPPER(period)<>? AND revenue_cr>0",
+                        (company_id, _p_up),
+                    ).fetchall()
+                ]
+                if len(_q_revs) >= 2:
+                    _q_revs.sort()
+                    _med = _q_revs[len(_q_revs) // 2]
+                    if _med > 0 and 1.85 <= (rev / _med) <= 2.35:
+                        id_status = "WARN"
+                        id_note = f"{id_note}; Possible 6M H1 figure in Q2 slot ({rev/_med:.2f}x median)" if id_note else f"Possible 6M H1 figure in Q2 slot ({rev/_med:.2f}x median)"
+        except Exception:
+            pass
         conn.execute(
             """
             INSERT OR REPLACE INTO financials_extracted (
@@ -1701,3 +1737,20 @@ def reconcile_db_to_inbox(data_dir: Path | None = None) -> dict[str, Any]:
         "staged_count": len(new_props),
         "total_pending": sum(1 for x in pending.get("proposed_updates", []) if x.get("status") == "PENDING"),
     }
+
+
+def has_verified_filing(company_id: str, period: str, doc_type: str) -> bool:
+    """v2.0 pre-flight check: returns True if (company_id, period, doc_type) already has a saved row."""
+    cid = str(company_id or "").upper().strip()
+    per = str(period or "").upper().strip()
+    dt_s = str(doc_type or "").lower().strip()
+    try:
+        conn = get_conn()
+        hit = conn.execute(
+            "SELECT 1 FROM documents WHERE UPPER(company_id)=? AND UPPER(period)=? AND LOWER(doc_type)=? LIMIT 1",
+            (cid, per, dt_s),
+        ).fetchone()
+        conn.close()
+        return bool(hit)
+    except Exception:
+        return False

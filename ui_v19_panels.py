@@ -234,7 +234,11 @@ def render_coverage_snapshot(companies: list[dict[str, Any]], key_prefix: str = 
         unsafe_allow_html=True,
     )
     with st.expander(f"📋 Coverage Snapshot — What's Already Saved vs. Needs Retry ({len(rows)} companies)", expanded=False):
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        _pcs_df = pd.DataFrame(rows)
+    _keep_cols = [col for col in _pcs_df.columns if col in ("Company", "Period") or any(str(val) not in ("—", "", "None", "nan") for val in _pcs_df[col].tolist())]
+    _pcs_df = _pcs_df[_keep_cols]
+    st.dataframe(_pcs_df, use_container_width=True, hide_index=True)
+    st.download_button("⬇ Export Peer Comps (.csv)", _pcs_df.to_csv(index=False).encode("utf-8"), file_name="auto_peer_comps.csv", mime="text/csv", key="pcs_csv_dl")
 
 
 def render_qoq_financial_charts(fins: list[dict[str, Any]], company_id: str) -> None:
