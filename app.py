@@ -74,7 +74,7 @@ from ui_v19_panels import (
     render_deep_extractor_upload_box,
     transcribe_voice_if_provided,
 )
-APP_VERSION = "v2.1"
+APP_VERSION = "v2.2"
 
 def _v195_policy_status(ev: dict) -> str:
     st_raw = str(ev.get("status") or "ACTIVE")
@@ -553,12 +553,22 @@ def render_topic_matrix(company_id: str | None = None, key_prefix: str = "tm") -
     tdf = pd.DataFrame(rows)
     quarters = sort_periods_desc(tdf["quarter"].dropna().unique().tolist())
 
-    view_mode = st.radio(
+    def _classify_fact_type(kn: str, sm: str, basis: str) -> str:
+        txt = f"{kn} {sm}".lower()
+        if any(k in txt for k in ("acquisition", "amalgamation", "reclassif", "board approved", "ceo", "director", "promoter", "stake", "subsidiary", "rating", "equity shares")):
+            return "EVENT"
+        if any(ch in f"{kn} {sm}" for ch in ("₹", "%", "cr", "gw", "mw", "yoy", "qoq", "inr")):
+            return "NUMERIC"
+        return "QUAL" if not basis or basis.upper() in ("QUALITATIVE", "ACTUAL") else basis.upper()[:10]
+
+    tm_c1, tm_c2 = st.columns([3, 1])
+    view_mode = tm_c1.radio(
         "View Mode",
-        ["Single Topic Timeline", "Compare 2 Quarters", "Single Quarter Tearsheet"],
+        ["Single Topic Timeline", "Compare 2 Quarters", "Single Quarter Tearsheet", "Peer Matrix (All Cos)"],
         horizontal=True,
         key=f"{key_prefix}_mode_{company_id or 'ALL'}",
     )
+    hide_dups = tm_c2.toggle("Hide repeated facts", value=True, key=f"{key_prefix}_hdup_{company_id or 'ALL'}")
 
     def _fmt_cell_txt(q_sub: pd.DataFrame) -> str:
         if q_sub.empty:
@@ -574,30 +584,80 @@ def render_topic_matrix(company_id: str | None = None, key_prefix: str = "tm") -
             parts.append(f"{prefix}{kn + ' — ' if kn else ''}{sm}{btag} {cit}".strip())
         return " | ".join(parts)
 
-    if view_mode == "Single Topic Timeline":
-        sel_cat = st.selectbox("Select Rubric Topic", options=RUBRIC_CATEGORIES, key=f"{key_prefix}_cat_{company_id or 'ALL'}")
+    if view_mode == "Peer Matrix (All Cos)":
+        sel_pcat = st.selectbox("Select Topic for Horizontal Peer Comparison", options=RUBRIC_CATEGORIES, key=f"{key_prefix}_pcat_{company_id or 'ALL'}")
+        all_rows = query_topic_entries(company_id="ALL") or rows
+        pdf_all = pd.DataFrame(all_rows)
+        if pdf_all.empty:
+            st.info("No topic entries available for Peer Matrix yet.")
+            return
+        all_qs = sort_periods_desc(pdf_all["quarter"].dropna().unique().tolist())[:6]
+        cat_key = sel_pcat.split(". ")[-1][:10].lower()
+        p_sub = pdf_all[pdf_all["category"].str.lower().str.contains(_re.escape(cat_key), na=False)]
+        if p_sub.empty:
+            st.info(f"No entries logged yet for {sel_pcat}.")
+        else:
+            pm_rows = []
+            for cid_p in sorted(p_sub["company_id"].dropna().unique().tolist()):
+                r_dict = {"Company": cid_p}
+                c_sub = p_sub[p_sub["company_id"] == cid_p]
+                for q_p in all_qs:
+                    qs_df = c_sub[c_sub["quarter"] == q_p]
+                    if qs_df.empty:
+                        r_dict[q_p] = "—"
+                    else:
+                        first_r = qs_df.iloc[0]
+                        kn_p = str(first_r.get("key_numbers") or "").strip()
+                        sm_p = str(first_r.get("summary") or "").strip()
+                        r_dict[q_p] = (kn_p if kn_p else sm_p)[:70] + ("…" if len(kn_p if kn_p else sm_p) > 70 else "")
+                pm_rows.append(r_dict)
+            st.dataframe(pd.DataFrame(pm_rows), use_container_width=True, hide_index=True)
+
+    elif view_mode == "Single Topic Timeline":
+        f1, f2 = st.columns([2.2, 1])
+        sel_cat = f1.selectbox("Select Rubric Topic", options=RUBRIC_CATEGORIES, key=f"{key_prefix}_cat_{company_id or 'ALL'}")
+        sel_ftype = f2.selectbox("Entry Type", ["All Types", "NUMERIC", "EVENT", "QUAL"], key=f"{key_prefix}_ft_{company_id or 'ALL'}")
         cat_sub = tdf[tdf["category"].str.lower().str.contains(_re.escape(sel_cat.split(". ")[-1][:10].lower()), na=False)]
-        found_any = False
+        tbl_rows = []
+        seen_sigs = set()
         for q in quarters:
             q_sub = cat_sub[cat_sub["quarter"] == q]
-            if not q_sub.empty:
-                found_any = True
-                for _, item in q_sub.head(5).iterrows():
-                    kn = str(item.get("key_numbers", "")).strip()
-                    sm = str(item.get("summary", "")).strip()
-                    cit = str(item.get("citation", "")).strip()
-                    basis = str(item.get("metric_basis", "")).strip()
-                    btag = f" <span class='pill pill-amber'>{basis}</span>" if basis and basis != "ACTUAL" else ""
-                    co_tag = f"<span class='pill pill-slate'>{item.get('company_id')}</span> " if (not company_id or company_id == "ALL") else ""
-                    st.markdown(
-                        f"<div class='panel-card' style='padding:8px 12px; margin-bottom:6px; font-size:12.5px; line-height:1.45;'>"
-                        f"<span class='pill pill-blue'>{q}</span> {co_tag}{btag} "
-                        f"<b>{kn}</b>{' — ' if kn and sm else ''}{sm} "
-                        f"<span style='color:#64748b; font-size:11px;'>{cit}</span></div>",
-                        unsafe_allow_html=True,
-                    )
-        if not found_any:
-            st.info(f"No entries logged yet for {sel_cat}.")
+            for _, item in q_sub.iterrows():
+                kn = str(item.get("key_numbers", "")).strip()
+                sm = str(item.get("summary", "")).strip()
+                cit = str(item.get("citation", "")).strip()
+                basis = str(item.get("metric_basis", "")).strip()
+                ftype = _classify_fact_type(kn, sm, basis)
+                if sel_ftype != "All Types" and ftype != sel_ftype:
+                    continue
+                sig = _re.sub(r"[^a-z0-9]", "", (kn or sm).lower())[:38]
+                if hide_dups and sig and sig in seen_sigs:
+                    continue
+                seen_sigs.add(sig)
+                badge_map = {"NUMERIC": "🔵 NUMERIC", "EVENT": "🟣 EVENT", "QUAL": "⚪ QUAL"}
+                row_out = {
+                    "Quarter": q,
+                    "Type": badge_map.get(ftype, ftype),
+                    "Key Figures": kn or "—",
+                    "Takeaway": sm,
+                    "Citation": cit or "—",
+                }
+                if not company_id or company_id == "ALL":
+                    row_out["Company"] = item.get("company_id", "")
+                tbl_rows.append(row_out)
+        if tbl_rows:
+            _tmdf = pd.DataFrame(tbl_rows)
+            st.caption(f"Showing **{len(_tmdf)}** row(s) sorted newest → oldest (Indian FY). Toggle **Hide repeated facts** to inspect duplicates.")
+            st.dataframe(_tmdf, use_container_width=True, hide_index=True)
+            st.download_button(
+                "⬇ Export Topic Timeline (.csv)",
+                data=_tmdf.to_csv(index=False).encode("utf-8"),
+                file_name=f"topic_{company_id or 'ALL'}_{sel_cat.split('.')[0]}.csv",
+                mime="text/csv",
+                key=f"{key_prefix}_csv_{company_id or 'ALL'}_{sel_cat.split('.')[0]}",
+            )
+        else:
+            st.info(f"No entries logged yet for {sel_cat} with current filter.")
     elif view_mode == "Compare 2 Quarters":
         if len(quarters) < 2:
             st.info("Ingest at least 2 quarters to compare side-by-side.")
@@ -2369,100 +2429,155 @@ with tabs[4]:
             else:
                 st.info(f"No Reg 33 / Annual Report filings ingested yet for {sel_co_id}.")
     else:
-        st.markdown(f"### Quarter-by-Quarter 12-Category Topic Matrix — {sel_co_id}")
-        src_caption("**Normalized Database (`solar_memory.db` + `thesis_memory.json`):** Apples-to-apples tracking across all quarters with `[Page X]` citations")
-        render_topic_matrix(company_id=sel_co_id, key_prefix="t5")
-
-        with st.expander("🔍 Cross-Company Topic Comparison (All Ingested Companies)"):
-            cmp_cat = st.selectbox("Compare Topic Across Companies", options=["ALL"] + RUBRIC_CATEGORIES, key="cmp_cat")
-            cmp_rows = query_topic_entries(company_id="ALL", category=cmp_cat)
-            if cmp_rows:
-                st.dataframe(
-                    pd.DataFrame(cmp_rows)[["company_id", "quarter", "category", "metric_basis", "key_numbers", "summary", "citation"]],
-                    use_container_width=True, hide_index=True,
-                )
-            else:
-                st.info("Ingest 2+ companies' concalls to compare management commentary side-by-side here.")
-
-        st.markdown("### Deep Extraction Notes (P&L / Balance Sheet / One-Offs)")
-        src_caption("**Zero-Loss Layer:** Sorted newest → oldest by Indian FY quarter · Expand any quarter to read full drivers & one-offs")
-        deep_rows = sort_rows_by_period_desc(get_filing_deep_notes(company_id=sel_co_id), key="quarter_w2")
-        if deep_rows:
-            for idx_d, dr in enumerate(deep_rows):
-                dtag = str(dr.get("direction_tag", "FLAT") or "FLAT").upper()
-                dpill = "pill-green" if dtag == "UP" else ("pill-red" if dtag == "DOWN" else "pill-amber")
-                hdr = f"{dr.get('quarter','')} · {dr.get('doc_type','')} · {dtag} — {str(dr.get('driver_tags',''))[:80]}"
-                with st.expander(hdr, expanded=(idx_d == 0)):
-                    st.markdown(f"<span class='pill {dpill}'>{dtag}</span> **Driver Tags:** {dr.get('driver_tags','—')}", unsafe_allow_html=True)
-                    st.markdown(f"**P&L / EBITDA / PAT Drivers:** {dr.get('pnl_ebitda_pat_drivers') or '—'}")
-                    st.markdown(f"**Balance Sheet / WC / Cash Flow:** {dr.get('bs_wc_cf_notes') or '—'}")
-                    st.markdown(f"**One-Offs & Accounting:** {dr.get('one_offs_accounting') or '—'}")
-        else:
-            st.info(f"No deep extraction notes yet for {sel_co_id}. Ingest a filing above to populate variance drivers & tags.")
-
-        st.markdown("### Guidance vs. Actuals Ledger")
-        gl_c1, gl_c2, gl_c3 = st.columns([2.2, 1.1, 1.2])
-        gl_c1.caption("Auto-reconciles after **Q4** ingests — or click **Reconcile** anytime to match open targets against actuals.")
-        dedup_gl = gl_c2.checkbox("Latest per target only", value=True, key="gl_dedup_v17")
-        if gl_c3.button("🔄 Reconcile Guidance vs. Actuals", key="rec_guid_btn"):
-            api_key = get_api_key()
-            if not api_key:
-                st.error("Add a Gemini API Key in the sidebar or Secrets first.")
-            else:
-                with st.spinner(f"Reconciling open guidance against actuals for {sel_co_id}..."):
-                    try:
-                        rec_res = reconcile_guidance_vs_actuals(api_key, sel_co_id, model_name=gemini_model)
-                        st.success(f"Reconciled {rec_res if isinstance(rec_res, int) else rec_res.get('updated', 0)} item(s)!")
-                        st.rerun()
-                    except Exception as ex:
-                        st.error(f"Reconciliation failed: {ex}")
-        gl = [
-            g for g in sort_rows_by_period_desc(co_mem.get("guidance_ledger", []), key="period")
-            if not is_uninformative_guidance(g.get("guided_value") or g.get("target") or g.get("guidance") or g.get("value") or g.get("commentary"))
-        ]
-        if gl:
-            if dedup_gl:
-                seen_k = set()
-                gl_show = []
-                for g in gl:
-                    k = (str(g.get("period_target", "")).strip().lower(), str(g.get("metric", "")).strip().lower())
-                    if k not in seen_k:
-                        seen_k.add(k)
-                        gl_show.append(g)
-            else:
-                gl_show = gl
-            st.dataframe(pd.DataFrame(gl_show), use_container_width=True, hide_index=True)
-        else:
-            st.info("Guidance commitments will accumulate here quarter by quarter.")
-
         _t5_cid = sel_co_id if 'sel_co_id' in locals() and sel_co_id else (st.session_state.get('t5_selected_co') or (companies[0]['id'] if companies else 'WAAREEENER'))
         st.session_state['t5_selected_co'] = _t5_cid
-        render_deep_extractor_upload_box(_t5_cid, get_api_key(), gemini_model, allowed_types=['concall_transcript', 'investor_presentation'], key_prefix='t5_deep')
-        render_pre_earnings_tearsheet(_t5_cid)
-        render_concall_3mode_panel(_t5_cid)
-        st.markdown("### Stance Change Log (Append-Only Audit Trail)")
-        src_caption("**Source:** `data/thesis_memory.json` · Collapsible cards — zero text cutoff, highlighted only when stance shifts")
-        scl = sort_rows_by_period_desc(co_mem.get("stance_change_log", []), key="period")
-        scl = [r for r in scl if not is_non_earnings_boilerplate(str(r.get('summary') or r.get('note') or ''))]
-        if scl:
-            def _render_sc_card(_sc_row, _exp=False):
-                _old = str(_sc_row.get("old_stance", "")).strip()
-                _new = str(_sc_row.get("new_stance", "")).strip()
-                _chg = _old and _new and _old != _new
-                _bdg = f"{_old} → {_new}" if _chg else f"{_new or _old} (unchanged)"
-                _hdr = f"{_sc_row.get('period','')} · {_sc_row.get('doc_type','')} · {_bdg}"
-                with st.expander(_hdr, expanded=(_exp or bool(_chg))):
-                    st.markdown(f"**Reason:** {_sc_row.get('reason') or '—'}")
-                    if _sc_row.get("catalyst_or_risk"):
-                        st.markdown(f"**Key Catalyst / Risk:** {_sc_row.get('catalyst_or_risk')}")
-            for _i_s, _r_s in enumerate(scl[:2]):
-                _render_sc_card(_r_s, _exp=(_i_s == 0))
-            if len(scl) > 2:
-                with st.expander(f"Show older entries ({len(scl) - 2})", expanded=False):
-                    for _r_s in scl[2:]:
-                        _render_sc_card(_r_s, _exp=False)
-        else:
-            st.info(f"No stance updates logged yet for {sel_co_id}. Upload or auto-fetch a PDF above.")
+        _t5_sub1, _t5_sub2, _t5_sub3, _t5_sub4 = st.tabs([
+            "1. 12-Category Matrix",
+            "2. Deep Notes (FY-Sorted)",
+            "3. 15-Topic Forensics",
+            "4. Guidance & Stance",
+        ])
+
+        with _t5_sub1:
+            st.markdown(f"#### Quarter-by-Quarter 12-Category Topic Matrix — {sel_co_id}")
+            src_caption("**Normalized Database (`solar_memory.db` + `thesis_memory.json`):** Tabular view with `NUMERIC` / `EVENT` / `QUAL` badges, duplicate suppression & **Peer Matrix** mode.")
+            render_topic_matrix(company_id=sel_co_id, key_prefix="t5")
+            with st.expander("🔍 Cross-Company Raw Topic Table (All Ingested Companies)", expanded=False):
+                cmp_cat = st.selectbox("Filter Topic", options=["ALL"] + RUBRIC_CATEGORIES, key="cmp_cat")
+                cmp_rows = query_topic_entries(company_id="ALL", category=cmp_cat)
+                if cmp_rows:
+                    st.dataframe(
+                        pd.DataFrame(cmp_rows)[["company_id", "quarter", "category", "metric_basis", "key_numbers", "summary", "citation"]],
+                        use_container_width=True, hide_index=True,
+                    )
+                else:
+                    st.info("Ingest 2+ companies' concalls to compare management commentary side-by-side here.")
+
+        with _t5_sub2:
+            st.markdown(f"#### Deep Extraction Notes — {sel_co_id} (P&L · Balance Sheet · One-Offs)")
+            src_caption("**True Indian FY chronological order** (`Q2 FY27 → Q1 FY27 → Q4 FY26…`) · Short tone & source badges (`CC` / `IP` / `R33` / `AR`).")
+            def _short_dir(raw_d: str) -> str:
+                u = str(raw_d or "").upper()
+                if u.startswith("UP"):
+                    return "▲ UP"
+                if u.startswith("DOWN"):
+                    return "▼ DOWN"
+                return "→ FLAT"
+            def _short_src(raw_s: str) -> str:
+                u = str(raw_s or "").lower()
+                if "concall" in u:
+                    return "CC"
+                if "investor" in u or "ir_pres" in u:
+                    return "IP"
+                if "reg33" in u:
+                    return "R33"
+                if "annual" in u or u == "ar":
+                    return "AR"
+                return str(raw_s or "—").upper()[:6]
+            deep_raw = get_filing_deep_notes(company_id=sel_co_id) or []
+            # Sort strictly using actual 'quarter' key (fixes alphabetical Q4->Q3->Q2 bug!)
+            deep_rows = sort_rows_by_period_desc(deep_raw, key="quarter")
+            if deep_rows:
+                df_c1, df_c2 = st.columns(2)
+                dn_src_flt = df_c1.selectbox("Source Filter", ["All", "CC", "IP", "R33", "AR"], key=f"dn_src_{sel_co_id}")
+                dn_tone_flt = df_c2.selectbox("Tone Filter", ["All", "▲ UP", "→ FLAT", "▼ DOWN"], key=f"dn_tone_{sel_co_id}")
+                dn_filtered = []
+                for dr in deep_rows:
+                    sd = _short_dir(dr.get("direction_tag"))
+                    ss = _short_src(dr.get("doc_type"))
+                    if dn_src_flt != "All" and ss != dn_src_flt:
+                        continue
+                    if dn_tone_flt != "All" and sd != dn_tone_flt:
+                        continue
+                    dn_filtered.append({**dr, "_dir": sd, "_src": ss})
+                if not dn_filtered:
+                    st.info("No deep notes match the selected Source / Tone filter.")
+                else:
+                    # Clean overview table first
+                    tbl_dn = [{
+                        "Quarter": r.get("quarter", "—"),
+                        "Src": r["_src"],
+                        "Tone": r["_dir"],
+                        "Driver Tags": str(r.get("driver_tags") or "—")[:65],
+                        "P&L Snapshot": str(r.get("pnl_ebitda_pat_drivers") or "—")[:95] + ("…" if len(str(r.get("pnl_ebitda_pat_drivers") or "")) > 95 else ""),
+                    } for r in dn_filtered]
+                    st.dataframe(pd.DataFrame(tbl_dn), use_container_width=True, hide_index=True)
+
+                    # Side-by-side detail selector (no 20-accordion scroll!)
+                    opt_labels = [f"{i+1}. {r.get('quarter','')} · {r['_src']} · {r['_dir']}" for i, r in enumerate(dn_filtered)]
+                    pick_i = st.selectbox("Inspect Full Structured Note", range(len(opt_labels)), format_func=lambda i: opt_labels[i], key=f"dn_pick_{sel_co_id}")
+                    sel_dr = dn_filtered[pick_i]
+                    dc1, dc2 = st.columns(2)
+                    with dc1:
+                        st.markdown(f"**{sel_dr.get('quarter','')} · `{sel_dr['_src']}` · {sel_dr['_dir']}**")
+                        st.markdown(f"**Driver Tags:** {sel_dr.get('driver_tags') or '—'}")
+                        st.markdown(f"**P&L / EBITDA / PAT Drivers:**\n\n{sel_dr.get('pnl_ebitda_pat_drivers') or '—'}")
+                    with dc2:
+                        st.markdown(f"**Balance Sheet / WC / Cash Flow:**\n\n{sel_dr.get('bs_wc_cf_notes') or '—'}")
+                        st.markdown(f"**One-Offs & Accounting:**\n\n{sel_dr.get('one_offs_accounting') or '—'}")
+            else:
+                st.info(f"No deep extraction notes yet for {sel_co_id}. Ingest a filing to populate variance drivers & tags.")
+
+        with _t5_sub3:
+            st.markdown(f"#### 15-Topic Concall Forensics — {sel_co_id}")
+            render_deep_extractor_upload_box(_t5_cid, get_api_key(), gemini_model, allowed_types=['concall_transcript', 'investor_presentation'], key_prefix='t5_deep')
+            render_pre_earnings_tearsheet(_t5_cid)
+            render_concall_3mode_panel(_t5_cid)
+
+        with _t5_sub4:
+            st.markdown("#### Guidance vs. Actuals Ledger")
+            gl_c1, gl_c2, gl_c3 = st.columns([2.2, 1.1, 1.2])
+            gl_c1.caption("Auto-reconciles after **Q4** ingests — or click **Reconcile** anytime to match open targets against actuals.")
+            dedup_gl = gl_c2.checkbox("Latest per target only", value=True, key="gl_dedup_v17")
+            if gl_c3.button("🔄 Reconcile Guidance vs. Actuals", key="rec_guid_btn"):
+                api_key = get_api_key()
+                if not api_key:
+                    st.error("Add a Gemini API Key in the sidebar or Secrets first.")
+                else:
+                    with st.spinner(f"Reconciling open guidance against actuals for {sel_co_id}..."):
+                        try:
+                            rec_res = reconcile_guidance_vs_actuals(api_key, sel_co_id, model_name=gemini_model)
+                            st.success(f"Reconciled {rec_res if isinstance(rec_res, int) else rec_res.get('updated', 0)} item(s)!")
+                            st.rerun()
+                        except Exception as ex:
+                            st.error(f"Reconciliation failed: {ex}")
+            gl = [
+                g for g in sort_rows_by_period_desc(co_mem.get("guidance_ledger", []), key="period")
+                if not is_uninformative_guidance(g.get("guided_value") or g.get("target") or g.get("guidance") or g.get("value") or g.get("commentary"))
+            ]
+            if gl:
+                if dedup_gl:
+                    seen_k = set()
+                    gl_show = []
+                    for g in gl:
+                        k = (str(g.get("period_target", "")).strip().lower(), str(g.get("metric", "")).strip().lower())
+                        if k not in seen_k:
+                            seen_k.add(k)
+                            gl_show.append(g)
+                else:
+                    gl_show = gl
+                st.dataframe(pd.DataFrame(gl_show), use_container_width=True, hide_index=True)
+            else:
+                st.info("Guidance commitments will accumulate here quarter by quarter.")
+
+            st.markdown("#### Stance Change Log (Append-Only Audit Trail)")
+            shifts_only = st.toggle("Show stance shifts only (hide unchanged)", value=True, key=f"scl_shift_{sel_co_id}")
+            scl = sort_rows_by_period_desc(co_mem.get("stance_change_log", []), key="period")
+            scl = [r for r in scl if not is_non_earnings_boilerplate(str(r.get('summary') or r.get('note') or ''))]
+            if shifts_only:
+                scl_show = [r for r in scl if str(r.get("old_stance", "")).strip() and str(r.get("new_stance", "")).strip() and str(r.get("old_stance", "")).strip() != str(r.get("new_stance", "")).strip()]
+            else:
+                scl_show = scl
+            if scl_show:
+                st.dataframe(pd.DataFrame([{
+                    "Period": r.get("period", "—"),
+                    "Source": r.get("doc_type", "—"),
+                    "Shift": f"{r.get('old_stance','')} → {r.get('new_stance','')}" if r.get("old_stance") != r.get("new_stance") else f"{r.get('new_stance') or r.get('old_stance')} (unchanged)",
+                    "Reason": r.get("reason") or "—",
+                    "Catalyst / Risk": r.get("catalyst_or_risk") or "—",
+                } for r in scl_show]), use_container_width=True, hide_index=True)
+            else:
+                st.info(f"No {'stance shifts' if shifts_only else 'stance updates'} logged yet for {sel_co_id}. Toggle off **Show stance shifts only** to view unchanged entries.")
 
 
 # ==============================================================================
@@ -3168,7 +3283,24 @@ with tabs[8]:
         st.info("No pending updates match your current filters.")
 
     filt_contras = [c for c in contras if matches_filter(c, "CONTRADICTION", default_prio="HIGH")]
-    st.markdown(f"#### 2. Contradictions Flagged ({sum(1 for c in filt_contras if c.get('status')=='PENDING')} Pending)")
+    _live_qa_conflicts = []
+    try:
+        from memory_store import get_conn as _gc_t9
+        _c9 = _gc_t9()
+        _live_qa_conflicts = _c9.execute(
+            "SELECT company_id, period, qa_status, qa_note FROM financials_quarterly WHERE qa_status IN ('NEEDS_CHECK','NEEDS_RERUN','WARN') ORDER BY company_id, period DESC"
+        ).fetchall()
+        _c9.close()
+    except Exception:
+        pass
+    _json_pend_cnt = sum(1 for c in filt_contras if c.get('status') == 'PENDING')
+    st.markdown(f"#### 2. Contradictions Flagged ({_json_pend_cnt} JSON Pending · {len(_live_qa_conflicts)} DB Scorecard Conflicts)")
+    if _live_qa_conflicts:
+        with st.expander(f"⚠️ Live DB Scorecard Conflicts ({len(_live_qa_conflicts)}) — Review in Tab 10 QA Gate", expanded=True):
+            st.dataframe(
+                pd.DataFrame(_live_qa_conflicts, columns=["Company", "Period", "Status", "Conflict / Note"]),
+                use_container_width=True, hide_index=True,
+            )
     if filt_contras:
         st.dataframe(pd.DataFrame(filt_contras), use_container_width=True, hide_index=True)
     else:

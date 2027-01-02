@@ -657,7 +657,11 @@ def render_concall_3mode_panel(company_id: str) -> None:
     with c_top2:
         hide_empty = st.toggle("Hide [NR] / [NA]", value=True, key=f"cc3_hide_{company_id}")
 
-    periods = [r["period"] for r in records]
+    try:
+        from period_utils import sort_periods_desc as _spd_cc
+        periods = _spd_cc([r["period"] for r in records])
+    except Exception:
+        periods = [r["period"] for r in records]
     by_period = {r["period"]: r for r in records}
 
     if mode == "Single Quarter Tearsheet":
@@ -665,16 +669,36 @@ def render_concall_3mode_panel(company_id: str) -> None:
         rec = by_period[sel_p]
         p = rec.get("payload", {})
         defl = p.get("deflection", {})
+        active_cards = filter_cards_hide_empty(p.get("cards", []), hide_empty=hide_empty)
         m1, m2, m3 = st.columns(3)
         m1.metric("Deflection Rate", f"{defl.get('rate_pct', 0.0):.1f}%", f"{defl.get('deflect_count', 0)}/{defl.get('total_questions', 0)} Qs")
         m2.metric("Tone Score (1–10)", f"{p.get('tone_score_1_to_10', 'NR')}")
-        m3.metric("Active Cards", len(filter_cards_hide_empty(p.get("cards", []), hide_empty=hide_empty)))
+        m3.metric("Active Cards", len(active_cards))
         if p.get("channel_inventory_flags"):
             st.warning("Channel Inventory Flags: " + " | ".join(str(x) for x in p["channel_inventory_flags"]))
-        grouped = group_cards_by_topic(p.get("cards", []), hide_empty=hide_empty)
-        for topic, cards in grouped.items():
-            with st.expander(f"{topic} ({len(cards)})", expanded=False):
-                st.dataframe(pd.DataFrame(cards), use_container_width=True, hide_index=True)
+        if not active_cards:
+            st.info(f"No active 15-topic cards for {company_id} {sel_p}.")
+        else:
+            grouped = group_cards_by_topic(p.get("cards", []), hide_empty=hide_empty)
+            topic_opts = ["ALL TOPICS"] + list(grouped.keys())
+            sel_tf = st.selectbox("Filter Topic", topic_opts, key=f"cc3_tf_{company_id}_{sel_p}")
+            flat_rows = []
+            for topic, cards in grouped.items():
+                if sel_tf != "ALL TOPICS" and topic != sel_tf:
+                    continue
+                for c in cards:
+                    if isinstance(c, dict):
+                        flat_rows.append({"Topic": topic, **{k: v for k, v in c.items() if k != "topic"}})
+            if flat_rows:
+                _fdf = pd.DataFrame(flat_rows)
+                st.dataframe(_fdf, use_container_width=True, hide_index=True)
+                st.download_button(
+                    "⬇ Export 15-Topic Forensics (.csv)",
+                    data=_fdf.to_csv(index=False).encode("utf-8"),
+                    file_name=f"concall_forensics_{company_id}_{sel_p.replace(' ', '_')}.csv",
+                    mime="text/csv",
+                    key=f"cc3_csv_{company_id}_{sel_p}",
+                )
 
     elif mode == "Compare 2 Quarters":
         if len(periods) < 2:
